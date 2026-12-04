@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.6.0 — 2026-12-04
+
+- Transport tickets (rail, flight): the expense takes the day of travel printed on the ticket, no longer the day it was
+  bought or invoiced; an outward and return ticket takes the outward. Expenses already read keep their date.
+
 ## 20.0.3.5.7 — 2026-11-06
 
 - Menus: *My Expenses → Expense Sheets* replaces both "Expense Sheet" and "Generated Sheets". It lists the sheets of the

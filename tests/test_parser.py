@@ -955,3 +955,45 @@ ADRIA SANT ALCAMPO
                             "12,00 9,41 78,34 87,75\nSPARA KVITTOT")
         self.assertEqual(result.value('tax_amount'), 9.41)
         self.assertEqual(result.value('tax_rate'), 12.0)
+
+
+@tagged('post_install', '-at_install')
+class TestTravelDate(common.BaseCase):
+    """Tickets: the expense is dated the day of travel. Invented tickets."""
+
+    def read(self, text):
+        return parser.parse(words_from_text(text), today=date(2026, 12, 4)).value('date')
+
+    def test_rail_ticket(self):
+        self.assertEqual(self.read("""
+SNCF Justificatif d'achat
+Voyageur 1 : CAMILLE MARTIN
+Paris Montparnasse - Nantes
+Aller 22/11/2026 a 20:25
+Date de transaction : 23/10/2026 17:25
+Montant total (TTC) : 72,90 EUR
+"""), date(2026, 11, 22))
+
+    def test_airline_invoice_with_a_departure_column(self):
+        self.assertEqual(self.read("""
+DUPLICATA FACTURE du 26/10/2026
+DATE EMISSION  NUMERO  NOM DU PASSAGER  DATE DE DEPART  PRESTATION  MONTANT TTC
+23/10/2026  0570000000000  MARTIN CAMILLE  08/11/2026  Billet BORDEAUX / VENICE  350.44
+TOTAL 350,44 EUR
+"""), date(2026, 11, 8))
+
+    def test_a_receipt_without_a_ticket_keeps_its_date(self):
+        self.assertEqual(self.read("""
+GARAGE DU CENTRE
+Date 23/10/2026
+Aller 22/11/2026
+TOTAL 45,00 EUR
+"""), date(2026, 10, 23))
+
+    def test_a_ticket_without_a_day_of_travel_keeps_its_date(self):
+        self.assertEqual(self.read("""
+SNCF Billet
+Date 23/10/2026
+TOTAL 12,00 EUR
+"""), date(2026, 10, 23))
+
