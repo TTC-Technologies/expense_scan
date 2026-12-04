@@ -640,6 +640,70 @@ def extract_date(lines, today=None, max_age_days=730, order="dmy"):
 
 
 # ---------------------------------------------------------------------------
+# Date of travel
+# ---------------------------------------------------------------------------
+
+#: A transport ticket says so somewhere: without it, "aller" or "departure" mean nothing.
+TICKET_RE = re.compile(
+    r"\b(?:BILLET|E-?TICKET|BOARDING|FLIGHT|PASSAGER|PASSENGER|VOYAGEUR|SNCF|IATA|TRAIN|TGV)\b")
+#: The day of travel on the same line: "Aller 22/11/2026", "Departure: 08/11/2026".
+TRAVEL_LINE_RE = re.compile(
+    r"\b(?:ALLER|OUTBOUND|DATE DE DEPART|DEPARTURE DATE|DATE OF DEPARTURE|DATE DU VOYAGE|DATE DE VOYAGE|"
+    r"TRAVEL DATE|DEPART LE|ABFAHRT)\b[ :.-]{0,4}(?:LE \b|ON \b)?")
+#: The header of a column holding the day of travel (airline invoices).
+TRAVEL_COLUMN_RE = re.compile(r"\b(?:DATE DE DEPART|DEPARTURE DATE|DATE DE|DEPARTURE)\b")
+#: Lines read under that header.
+TRAVEL_COLUMN_LINES = 6
+#: A ticket is rarely bought more than a year ahead.
+TRAVEL_MAX_AHEAD_DAYS = 370
+
+
+def _full_dates(text, order):
+    """Dates written with their year, in a normalised line."""
+    found = []
+    for pattern, kind, _weight in DATE_PATTERNS:
+        if kind in INFERRED_YEAR_KINDS:
+            continue
+        for match in pattern.finditer(text):
+            value = _build_date(kind, match.groups(), date.today(), order)
+            if value:
+                found.append((match.start(), value))
+    return sorted(found)
+
+
+def extract_travel_date(lines, purchase, order="dmy"):
+    """Day of travel printed on a transport ticket, or None.
+
+    ``purchase``: the date chosen for the purchase; the day of travel cannot
+    be before it. A ticket with an outward and a return takes the outward.
+    """
+    texts = [normalize(line.text) for line in lines]
+    if purchase is None or not any(TICKET_RE.search(text) for text in texts):
+        return None
+    latest = purchase + timedelta(days=TRAVEL_MAX_AHEAD_DAYS)
+
+    def plausible(value):
+        return purchase <= value <= latest
+
+    for line, text in zip(lines, texts):
+        keyword = TRAVEL_LINE_RE.search(text)
+        if keyword:
+            for position, value in _full_dates(text, order):
+                if keyword.end() - 1 <= position <= keyword.end() + 6 and plausible(value):
+                    return value, line
+    # "Date of departure" at the head of a column: the dates of the rows below; on a row, the issue date comes first
+    # and the day of travel after it.
+    for index, text in enumerate(texts):
+        if not (TRAVEL_COLUMN_RE.search(text) and "DEPART" in " ".join(texts[index:index + 3])):
+            continue
+        for line, below in zip(lines[index + 1:], texts[index + 1:index + 1 + TRAVEL_COLUMN_LINES]):
+            values = [value for _position, value in _full_dates(below, order) if plausible(value)]
+            if len(values) >= 1 and max(values) > purchase:
+                return max(values), line
+    return None
+
+
+# ---------------------------------------------------------------------------
 # Merchant
 # ---------------------------------------------------------------------------
 
@@ -2141,6 +2205,10 @@ def parse(words, today=None, max_age_days=730, default_currency="EUR", buyers=()
                    or country in MONTH_FIRST_COUNTRIES and currency.value == default_currency)
     scan_date = extract_date(lines, today=today, max_age_days=max_age_days,
                              order="mdy" if month_first else "dmy")
+    # A transport ticket is an expense of the day of travel, not of the day it was bought.
+    travel = extract_travel_date(lines, scan_date.value, order="mdy" if month_first else "dmy")
+    if travel:
+        scan_date = ExtractedField(value=travel[0], confidence=max(scan_date.confidence, 0.8), source=travel[1].text)
     fields = {
         "merchant": extract_merchant(lines, buyers=buyers),
         "date": scan_date,
