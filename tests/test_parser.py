@@ -997,3 +997,30 @@ Date 23/10/2026
 TOTAL 12,00 EUR
 """), date(2026, 10, 23))
 
+
+@tagged('post_install', '-at_install')
+class TestTotalBeforeTax(common.BaseCase):
+    """A VAT table closed by "before tax, tax" must not give the total. Invented receipt."""
+
+    def total(self, text):
+        return parser.parse(words_from_text(text), today=date(2026, 12, 4)).value('total')
+
+    def test_the_amount_including_tax_is_taken(self):
+        self.assertEqual(self.total("""
+BRASSERIE DU PORT
+Du 24-10-2026 14:52
+JUSTIFICATIF 84.20
+          HT      TVA     TTC
+B TVA 20.00   6.04   1.21   7.25
+C TVA 10.00   69.95   7.00   76.95
+              75.99   8.21
+"""), 84.20)
+
+    def test_a_total_including_tax_is_kept(self):
+        self.assertEqual(self.total("""
+BRASSERIE DU PORT
+Le 24/10/2026
+TOTAL TTC 12.00
+TVA 20.00   10.00   2.00   12.00
+"""), 12.00)
+
