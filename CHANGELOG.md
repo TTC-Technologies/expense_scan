@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.6.1 — 2026-12-04
+
+- Receipts whose VAT table ends with the amount before tax and the tax: the total is the amount including tax, no
+  longer the amount before tax.
+
 ## 20.0.3.6.0 — 2026-12-04
 
 - Transport tickets (rail, flight): the expense takes the day of travel printed on the ticket, no longer the day it was

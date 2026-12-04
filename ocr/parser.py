@@ -704,6 +704,46 @@ def extract_travel_date(lines, purchase, order="dmy"):
 
 
 # ---------------------------------------------------------------------------
+# Total read before tax
+# ---------------------------------------------------------------------------
+
+def vat_table_sums(lines):
+    """(before tax, including tax) added over the rows of a VAT table, or None.
+
+    A row ends with three amounts where the first two make the third and the
+    second is a plausible tax on the first: "B 20% 6.04 1.21 7.25".
+    """
+    before = after = 0.0
+    rows = 0
+    for line in lines:
+        values = [float(match.group(0).replace(",", "."))
+                  for match in DECIMAL_AMOUNT_RE.finditer(normalize(line.text))]
+        if len(values) < 3:
+            continue
+        net, tax, gross = values[-3:]
+        if net > 0 and 0.015 <= tax / net <= 0.28 and abs(net + tax - gross) < 0.015:
+            before += net
+            after += gross
+            rows += 1
+    return (round(before, 2), round(after, 2)) if rows else None
+
+
+def total_with_tax(lines, total):
+    """The total including tax, when the total chosen is in fact the amount before tax.
+
+    Some receipts close their VAT table with a line "75.99 8.21" (before tax,
+    tax) under the rows: the first amount is then taken for the total.
+    """
+    sums = vat_table_sums(lines)
+    if not sums or total.value is None:
+        return total
+    before, after = sums
+    if abs(total.value - before) < 0.015 and after - before > 0.015:
+        return ExtractedField(value=after, confidence=min(total.confidence, 0.8), source=total.source)
+    return total
+
+
+# ---------------------------------------------------------------------------
 # Merchant
 # ---------------------------------------------------------------------------
 
@@ -2213,7 +2253,7 @@ def parse(words, today=None, max_age_days=730, default_currency="EUR", buyers=()
         "merchant": extract_merchant(lines, buyers=buyers),
         "date": scan_date,
         "time": extract_time(lines, date_source=scan_date.source),
-        "total": extract_total(lines, currency=currency.value),
+        "total": total_with_tax(lines, extract_total(lines, currency=currency.value)),
         "currency": currency,
         "tax_rate": tax_rate,
         "tax_amount": tax_amount,
