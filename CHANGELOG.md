@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.3.7.0 — 2026-12-09
+
+- Expense list: when one month of the expense date is chosen in the search and the list fits on one page, the
+  arrows of the pager (grey until now) show the previous and the next month, down to twelve months back.
+
 ## 19.0.3.6.1 — 2026-12-04
 
 - Receipts whose VAT table ends with the amount before tax and the tax: the total is the amount including tax, no
