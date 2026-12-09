@@ -13,6 +13,9 @@ import { patch } from "@web/core/utils/patch";
 import { Pager } from "@web/core/pager/pager";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
 
+//: The quick filters of the expense search that are one month, with their offset to the current month.
+const QUICK_MONTHS = { current_month: 0, previous_month: -1 };
+
 //: The oldest month the search offers, in months before the current one.
 const OLDEST = -11;
 
@@ -38,18 +41,28 @@ function chosenMonth(env, props) {
         return null;
     }
     const months = model._getSelectedGeneratorIds(item.id).filter((id) => id.startsWith("month"));
-    const offset = months.length === 1 ? monthOffset(months[0]) : null;
-    return offset === null ? null : { model, item, offset };
+    if (months.length) {
+        const offset = months.length === 1 ? monthOffset(months[0]) : null;
+        return offset === null ? null : { model, item, offset };
+    }
+    // The quick filters "Current month" and "Previous month" are one month as well.
+    const quick = Object.values(model.searchItems || {}).filter(
+        (candidate) => candidate.name in QUICK_MONTHS && model.query.some((element) => element.searchItemId === candidate.id)
+    );
+    return quick.length === 1 && model.query.length && !months.length
+        ? { model, item, offset: QUICK_MONTHS[quick[0].name], quick }
+        : null;
 }
 
-function goToMonth({ model, item, offset }, direction) {
+function goToMonth({ model, item, offset, quick }, direction) {
     const target = offset + direction;
     if (target > 0 || target < OLDEST) {
         return;
     }
     const today = new Date();
     const yearOffset = Math.floor((today.getFullYear() * 12 + today.getMonth() + target) / 12) - today.getFullYear();
-    model.query = model.query.filter((element) => element.searchItemId !== item.id);
+    const dropped = new Set([item.id, ...(quick || []).map((candidate) => candidate.id)]);
+    model.query = model.query.filter((element) => !dropped.has(element.searchItemId));
     model.query.push({ searchItemId: item.id, generatorId: generatorId("month", target) });
     model.query.push({ searchItemId: item.id, generatorId: generatorId("year", yearOffset) });
     model._notify();

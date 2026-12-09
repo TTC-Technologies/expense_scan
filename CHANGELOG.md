@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.3.7.2 — 2026-12-09
+
+- The month arrows also work from the quick filters "Current month" (the default one) and "Previous month": the
+  first click replaces the filter by the month of the expense date, then the arrows go on from there.
+
 ## 19.0.3.7.1 — 2026-12-09
 
 - The month arrows of the expense list also show for a month without any expense (Odoo hides the pager of an empty
