@@ -1,5 +1,10 @@
 # Changelog
 
+## 19.0.3.7.1 — 2026-12-09
+
+- The month arrows of the expense list also show for a month without any expense (Odoo hides the pager of an empty
+  list), so that the months can still be crossed.
+
 ## 19.0.3.7.0 — 2026-12-09
 
 - Expense list: when one month of the expense date is chosen in the search and the list fits on one page, the
