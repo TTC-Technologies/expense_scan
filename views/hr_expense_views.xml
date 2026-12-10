@@ -88,7 +88,12 @@
                         The receipt scan failed, enter the expense by hand.
                         <!-- The technical reason is for the people who can act on it. -->
                         <field name="scan_message" nolabel="1" readonly="1"
-                               groups="hr_expense.group_hr_expense_manager"/>
+                               groups="hr_expense.group_hr_expense_manager"
+                               invisible="expense_scan_error_for_user"/>
+                        <!-- A reason the employee can act on (file type, damaged file) is said to everyone. -->
+                        <field name="expense_scan_error_for_user" invisible="1"/>
+                        <field name="expense_scan_user_message" nolabel="1" readonly="1"
+                               invisible="not expense_scan_error_for_user"/>
                     </span>
                 </div>
             </xpath>

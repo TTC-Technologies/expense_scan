@@ -1,5 +1,16 @@
 # Changelog
 
+## 20.0.3.7.5 — 2026-12-10
+
+- Scan of a file that cannot be read: a Word, Excel or other file type, an empty file, or a damaged image (truncated,
+  renamed) no longer stays "not scanned" without a word. The expense shows the error status and a message the
+  employee can act on (take the photo again, attach a JPEG, PNG, WebP or PDF, or enter it by hand). The technical
+  failures stay shown to the expense managers only, as before.
+- Duplicates: a check point "Duplicate?" shows while the expense is still open when another expense of the employee
+  has the same receipt file, or the same day and amount, whatever its category (Odoo compares only the same category,
+  and only at approval). A refused expense no longer counts; the point clears itself once the date or the amount is
+  corrected.
+
 ## 20.0.3.7.4 — 2026-12-10
 
 - Odoo 20 keeps an expense paid by the employee "approved" until it is reimbursed, its entry already posted (Odoo's

@@ -546,6 +546,12 @@ msgid "<strong>Expense rules</strong>"
 msgstr "<strong>Regras de despesas</strong>"
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "A %(kind)s file cannot be read: attach the receipt as a photo (JPEG, PNG, WebP) or a PDF, or enter the expense by hand."
+msgstr "Um ficheiro %(kind)s não pode ser lido: anexe o recibo como fotografia (JPEG, PNG, WebP) ou PDF, ou introduza a despesa à mão."
+
+#. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_export_column__cell
 msgid ""
 "A column letter (\"B\"): each expense's value, row by row. A cell (\"K4\"): "
@@ -821,6 +827,12 @@ msgid "An older date is ignored: usually a warranty or loyalty card date."
 msgstr ""
 "Uma data mais antiga é ignorada: normalmente a de uma garantia ou de um "
 "cartão de fidelização."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Another expense has the same receipt, or the same day and amount: check that this receipt was not entered twice."
+msgstr "Outra despesa tem o mesmo recibo, ou o mesmo dia e montante: verifique que este recibo não foi introduzido duas vezes."
 
 #. module: expense_scan
 #. odoo-javascript
@@ -1548,6 +1560,12 @@ msgstr ""
 "projetos; um gestor de projeto ou um administrador mantém a lista completa."
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Duplicate?"
+msgstr "Duplicado?"
+
+#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__scan_duration
 msgid "Duration (s)"
 msgstr "Duração (s)"
@@ -1978,6 +1996,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_sheet_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:expense_scan.project_project_view_form_expense_budget
 #: model_terms:ir.ui.view,arch_db:expense_scan.report_expense_sheet
+#: model:ir.model.fields,field_description:expense_scan.field_expense_scan_sheet_archive__scope
 msgid "Expenses"
 msgstr "Despesas"
 
@@ -3120,6 +3139,7 @@ msgstr "Nada a corrigir: o IVA recuperável já é o pedido."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/expense_sheet.py:0
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
 msgid "Nothing to produce: none of these expenses has a receipt."
 msgstr "Nada a produzir: nenhuma destas despesas tem recibo."
 
@@ -3408,6 +3428,7 @@ msgstr "Por noite"
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_sheet_archive_view_form
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_sheet_archive_view_search
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_sheet_wizard_view_form
+#: model:ir.model.fields,field_description:expense_scan.field_expense_scan_sheet_archive__period_label
 msgid "Period"
 msgstr "Período"
 
@@ -3579,6 +3600,7 @@ msgstr "Projeto com tarefas"
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_policy__project_ids
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_sheet_wizard__project_ids
+#: model:ir.model.fields,field_description:expense_scan.field_expense_scan_sheet_archive__project_ids
 msgid "Projects"
 msgstr "Projetos"
 
@@ -4224,9 +4246,19 @@ msgid "Scan details"
 msgstr "Detalhes da digitalização"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_error_for_user
+msgid "Scan error the employee can fix"
+msgstr "Erro de digitalização que o funcionário pode corrigir"
+
+#. module: expense_scan
 #: model:ir.model.fields.selection,name:expense_scan.selection__hr_expense__scan_state__error
 msgid "Scan failed"
 msgstr "Falha na digitalização"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_user_message
+msgid "Scan problem"
+msgstr "Problema de digitalização"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_enabled
@@ -4816,6 +4848,12 @@ msgstr ""
 "O suplemento soma-se ao limite quando o recibo menciona uma destas cidades."
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "The file is damaged or is not an image: take the photo again, or attach the receipt as a JPEG, PNG or PDF."
+msgstr "O ficheiro está danificado ou não é uma imagem: tire a fotografia de novo, ou anexe o recibo em JPEG, PNG ou PDF."
+
+#. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/retouch_dialog.js:0
 msgid "The flattening failed."
@@ -4900,6 +4938,16 @@ msgstr ""
 #: code:addons/expense_scan/models/hr_expense_invoicing.py:0
 msgid "The re-invoicing of %s can no longer change."
 msgstr "A refaturação de %s já não pode mudar."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_user_message
+msgid "The reason of a failed scan the employee can fix themselves."
+msgstr "O motivo de uma digitalização falhada que o funcionário pode corrigir por si."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_error_for_user
+msgid "The reason of the failed scan is shown to everyone: a file type that cannot be read, an empty or damaged file. Other reasons are technical, for the expense managers."
+msgstr "O motivo da digitalização falhada é mostrado a todos: um tipo de ficheiro que não pode ser lido, um ficheiro vazio ou danificado. Os outros motivos são técnicos, para os responsáveis pelas despesas."
 
 #. module: expense_scan
 #. odoo-javascript
@@ -5811,6 +5859,7 @@ msgstr "aplanado"
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/expense_sheet.py:0
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
 msgid "from %(start)s to %(end)s"
 msgstr "de %(start)s a %(end)s"
 
@@ -6172,6 +6221,7 @@ msgstr "Carro 7 CV ou mais"
 
 #. module: expense_scan
 #: model:ir.ui.menu,name:expense_scan.menu_expense_scan_sheets
+#: model:ir.actions.act_window,name:expense_scan.expense_scan_sheet_archive_action
 msgid "Expense Sheets"
 msgstr "Folhas de despesas"
 
