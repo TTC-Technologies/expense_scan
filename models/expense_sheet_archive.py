@@ -160,8 +160,14 @@ class ExpenseScanSheetArchive(models.Model):
         self.ensure_one()
         # The files hold the receipts: only of expenses the user still reads, and of all of them (Odoo hides
         # from the user the expenses they may not read, which would make a sheet short of some).
-        if not self.env.su and self.sudo().expense_ids - self.expense_ids:
-            raise AccessError(_("This expense sheet holds expenses you may no longer read."))
+        if not self.env.su:
+            self.flush_recordset(['expense_ids'])
+            field = self._fields['expense_ids']
+            self.env.cr.execute('SELECT "%s" FROM "%s" WHERE "%s" = %%s' % (field.column2, field.relation, field.column1),
+                                [self.id])
+            held = [row[0] for row in self.env.cr.fetchall()]
+            if self.env['hr.expense'].search_count([('id', 'in', held)]) < len(held):
+                raise AccessError(_("This expense sheet holds expenses you may no longer read."))
         have = set(self.attachment_ids.mapped('expense_scan_kind'))
         template = self._expense_scan_template()
         expenses = self.expense_ids.sudo()
