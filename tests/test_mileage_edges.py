@@ -4,7 +4,8 @@
 """Mileage scales at their limits: the turn of the year, a refused trip, a trip edited in the form,
 a trip moved to another vehicle, an empty trip, another company."""
 from odoo import fields
-from odoo.tests import Form, tagged
+from odoo.exceptions import AccessError
+from odoo.tests import Form, new_test_user, tagged
 
 from .test_mileage_scale import ELECTRIC, THERMAL, MileageScaleCase, formula
 
@@ -124,3 +125,39 @@ class TestExpenseMileageEdges(MileageScaleCase):
         # A company that has its categories keeps them when its country changes.
         other.country_id = self.env.ref('base.fr')
         self.assertEqual(len(other.expense_mileage_vehicle_ids), 1)
+
+    # -- decimals and rounding --------------------------------------------------------------
+
+    def test_decimal_trips_add_up_to_the_scale_of_the_year_to_the_cent(self):
+        trips = [self.trip(km, '2031-03-%02d' % (day + 1)) for day, km in enumerate([12.3, 45.75, 0.4, 333.3, 7.05])]
+        total = sum(trip.total_amount_currency for trip in trips)
+        self.assertAlmostEqual(total, formula(ELECTRIC, 12.3 + 45.75 + 0.4 + 333.3 + 7.05), delta=0.03)
+
+    def test_a_tenth_of_a_kilometre_across_the_threshold(self):
+        self.trip(4999.95, '2031-02-01')
+        crossing = self.trip(0.1, '2031-03-01')
+        self.assertAlmostEqual(crossing.total_amount_currency,
+                               round(formula(ELECTRIC, 5000.05) - formula(ELECTRIC, 4999.95), 2), delta=0.01)
+
+    def test_a_leap_day_belongs_to_its_year(self):
+        self.trip(6000, '2032-02-29')
+        self.assertAlmostEqual(self.trip(100, '2032-12-31').total_amount_currency, 100 * 0.408, places=2)
+        self.assertAlmostEqual(self.trip(100, '2033-01-01').total_amount_currency, 100 * 0.727, places=2)
+
+    # -- an employee without any expense role -----------------------------------------------
+
+    def test_an_employee_enters_a_trip_paid_by_the_scale_of_their_own_vehicle(self):
+        user = new_test_user(self.env, login='km_plain_zz', groups='base.group_user')
+        self.employee.user_id = user
+        with Form(self.env['hr.expense'].with_user(user)) as form:
+            form.product_id = self.mileage
+            form.date = '2031-03-10'
+            form.quantity = 100
+            self.assertAlmostEqual(form.total_amount_currency, 100 * 0.727, places=2)
+        expense = form.record
+        self.assertEqual(expense.sudo().expense_vehicle_id, self.zoe)
+        # Their own vehicle is theirs to read; a colleague's is not.
+        self.assertEqual(self.env['expense.employee.vehicle'].with_user(user).search([]), self.zoe)
+        colleague = self.env['hr.employee'].create({'name': "Collègue"})
+        with self.assertRaises(AccessError):
+            self.env['expense.employee.vehicle'].with_user(user).create({'name': "Pas à moi", 'employee_id': colleague.id})
