@@ -417,3 +417,15 @@ class TestMileageRoute(common.TransactionCase):
             trip.expense_scan_round_trip = True
         self.assertAlmostEqual(trip.total_amount_currency, 100 * 0.6 + 50.8 * 0.3, places=2)
         self.assertAlmostEqual(later.total_amount_currency, 10 * 0.3, places=2)
+
+    def test_an_employee_cannot_move_a_shared_place(self):
+        """A station or an office serves the routes of everyone: only HR changes it."""
+        with self.assertRaises(AccessError):
+            self.station.with_user(self.user).write({'latitude': 0.0, 'longitude': 0.0})
+        # The places they entered themselves, and their home, stay theirs to correct.
+        mine = self.env['expense.scan.place'].with_user(self.user).create({
+            'name': "Client Zz", 'latitude': 43.7, 'longitude': 1.5})
+        mine.write({'name': "Client Zz (siège)"})
+        home = self.env['expense.scan.place'].search([('employee_id', '=', self.employee.id)])
+        home.with_user(self.user).write({'name': "Maison"})
+        self.assertEqual(home.name, "Maison")

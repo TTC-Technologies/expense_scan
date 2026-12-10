@@ -161,3 +161,22 @@ class TestExpenseMileageEdges(MileageScaleCase):
         colleague = self.env['hr.employee'].create({'name': "Collègue"})
         with self.assertRaises(AccessError):
             self.env['expense.employee.vehicle'].with_user(user).create({'name': "Pas à moi", 'employee_id': colleague.id})
+
+
+@tagged('post_install', '-at_install')
+class TestSheetArchiveRights(MileageScaleCase):
+
+    def test_a_sheet_of_several_people_is_not_read_by_each_of_them(self):
+        anna = new_test_user(self.env, login='sheet_anna_zz', groups='base.group_user')
+        bruno = new_test_user(self.env, login='sheet_bruno_zz', groups='base.group_user')
+        employees = self.env['hr.employee'].create([
+            {'name': "Anna Zz", 'user_id': anna.id}, {'name': "Bruno Zz", 'user_id': bruno.id}])
+        Archive = self.env['expense.scan.sheet.archive']
+        team = Archive.create({'name': "Équipe", 'company_id': self.company.id, 'employee_ids': [(6, 0, employees.ids)]})
+        alone = Archive.create({'name': "Anna seule", 'company_id': self.company.id,
+                                'employee_ids': [(6, 0, employees[0].ids)]})
+        self.assertEqual(Archive.with_user(anna).search([('id', 'in', (team | alone).ids)]), alone)
+        self.assertFalse(Archive.with_user(bruno).search([('id', 'in', (team | alone).ids)]))
+        # The one who made it keeps it.
+        team.user_id = anna
+        self.assertEqual(Archive.with_user(anna).search([('id', '=', team.id)]), team)

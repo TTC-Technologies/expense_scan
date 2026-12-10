@@ -37,7 +37,10 @@
     <record id="expense_scan_sheet_archive_own_rule" model="ir.rule">
         <field name="name">Generated expense sheets: one's own</field>
         <field name="model_id" ref="model_expense_scan_sheet_archive"/>
-        <field name="domain_force">['|', ('user_id', '=', user.id), ('employee_ids.user_id', '=', user.id)]</field>
+        <!-- A sheet made for several people shows the receipts of each: an employee reads it only when it
+             holds nobody else's expenses. -->
+        <field name="domain_force">['|', ('user_id', '=', user.id), '&amp;', ('employee_ids.user_id', '=', user.id),
+            ('employee_ids', 'not any', [('user_id', '!=', user.id)])]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
     </record>
     <record id="expense_scan_sheet_archive_approver_rule" model="ir.rule">
@@ -65,6 +68,19 @@
         <field name="model_id" ref="model_expense_scan_place"/>
         <field name="domain_force">['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+    </record>
+    <!-- A shared place (office, station, customer) serves everyone's routes: an employee changes only
+         their home and the places they entered; HR changes the others. -->
+    <record id="expense_scan_place_own_write_rule" model="ir.rule">
+        <field name="name">Places: an employee changes their home and the places they entered</field>
+        <field name="model_id" ref="model_expense_scan_place"/>
+        <field name="domain_force">['|', ('employee_id.user_id', '=', user.id),
+            '&amp;', ('employee_id', '=', False), ('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
     <record id="expense_scan_place_approver_rule" model="ir.rule">
         <field name="name">Places: all, for HR</field>
