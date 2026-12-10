@@ -35,3 +35,4 @@ from . import test_guests
 from . import test_corrections
 from . import test_mileage_route
 from . import test_mileage_scale
+from . import test_mileage_edges

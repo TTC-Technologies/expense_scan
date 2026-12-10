@@ -20,8 +20,8 @@ def formula(brackets, distance):
     return distance * line[1] + line[2]
 
 
-@tagged('post_install', '-at_install')
-class TestExpenseMileageScale(common.TransactionCase):
+class MileageScaleCase(common.TransactionCase):
+    """A company with a 4 CV thermal and electric scale for 2031, an employee with an electric car."""
 
     @classmethod
     def setUpClass(cls):
@@ -56,6 +56,10 @@ class TestExpenseMileageScale(common.TransactionCase):
         return self.env['hr.expense'].create(dict({
             'name': "Déplacement", 'employee_id': (employee or self.employee).id,
             'product_id': self.mileage.id, 'quantity': km, 'date': date}, **values))
+
+
+@tagged('post_install', '-at_install')
+class TestExpenseMileageScale(MileageScaleCase):
 
     # -- the scales ---------------------------------------------------------------------------
 

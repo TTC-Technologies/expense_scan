@@ -148,11 +148,11 @@ class ExpenseMileageScale(models.Model):
         return True
 
     @api.model
-    def _expense_scan_scale_init(self):
+    def _expense_scan_scale_init(self, companies=None):
         """The scales to start with, for the companies that have no vehicle yet: those of their country."""
         year = fields.Date.context_today(self).year
         Vehicle = self.env['expense.mileage.vehicle'].sudo()
-        for company in self.env['res.company'].search([]):
+        for company in (companies if companies is not None else self.env['res.company'].sudo().search([])):
             if Vehicle.search_count([('company_id', '=', company.id)]):
                 continue
             code = company.country_id.code
@@ -177,6 +177,10 @@ class ExpenseMileageScale(models.Model):
                         'vehicle_id': vehicle.id, 'year': year, 'method': method,
                         'line_ids': [(0, 0, {'distance_from': start, 'rate': rate, 'fixed': fixed})
                                      for start, rate, fixed in brackets]})
+            # The vehicles of the employees entered before the categories existed take theirs now.
+            for car in self.env['expense.employee.vehicle'].sudo().with_context(active_test=False).search(
+                    [('company_id', '=', company.id), ('scale_vehicle_id', '=', False)]):
+                car.scale_vehicle_id = Vehicle._category_for(company, car.fiscal_power, car.electric)
 
 
 class ExpenseMileageScaleLine(models.Model):
@@ -198,6 +202,20 @@ class ResCompany(models.Model):
     _inherit = 'res.company'
 
     expense_mileage_vehicle_ids = fields.One2many('expense.mileage.vehicle', 'company_id', string="Vehicles")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        companies = super().create(vals_list)
+        # A company created after the installation starts with the scales of its country too.
+        self.env['expense.mileage.scale']._expense_scan_scale_init(companies.sudo())
+        return companies
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'country_id' in vals:
+            # The country is often entered after the name: the scales come with it, if the company has none.
+            self.env['expense.mileage.scale']._expense_scan_scale_init(self.sudo())
+        return result
 
 
 class ExpenseEmployeeVehicle(models.Model):
@@ -314,13 +332,15 @@ class HrExpense(models.Model):
             ('employee_id', '=', self.employee_id.id), ('state', '!=', 'refused'),
             ('date', '>=', fields.Date.from_string('%s-01-01' % year)),
             ('date', '<=', fields.Date.from_string('%s-12-31' % year))])
+        # In the form, the expense is a copy of the saved one: the saved one is not a trip before it.
+        own_id = self._origin.id
         for other in others:
-            if self.id and other.id == self.id:
+            if own_id and other.id == own_id:
                 continue
             if other._expense_scan_vehicle() != vehicle:
                 continue
             # The expenses are ordered by date, then by creation: a new one is the latest of its day.
-            if (other.date, other.id) < (date, self.id or float('inf')):
+            if (other.date, other.id) < (date, own_id or float('inf')):
                 before += other.quantity
         return before
 
@@ -399,8 +419,9 @@ class HrExpense(models.Model):
         return expenses
 
     def write(self, vals):
-        scale_keys = {'quantity', 'date', 'employee_id', 'product_id', 'state', 'expense_vehicle_id',
-                      'expense_company_vehicle'} & set(vals)
+        # The state follows the approval: a refused trip no longer counts in the distance of the year.
+        scale_keys = {'quantity', 'date', 'employee_id', 'product_id', 'state', 'approval_state',
+                      'expense_vehicle_id', 'expense_company_vehicle'} & set(vals)
         # The later trips of the vehicle the expense leaves (another vehicle, a company vehicle, another date).
         left = self.browse()
         if scale_keys:

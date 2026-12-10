@@ -1,5 +1,29 @@
 # Changelog
 
+## 20.0.3.7.3 — 2026-12-10
+
+- Mileage scales: a refused trip no longer counts in the distance of the year, and the later draft trips of the
+  vehicle are priced again at once (the refusal goes through the approval, which the module did not follow).
+- Mileage scales: a trip already saved and edited in its form is no longer counted among the trips before it, so the
+  amount shown while editing is the one saved.
+- Mileage scales: a company created after the installation, or whose country is entered later, starts with the
+  scales of its country (France, United Kingdom), as the companies present at the installation did; the vehicles of
+  its employees entered before take their category.
+
+## 20.0.3.7.2 — 2026-12-09
+
+- The month arrows also work from the quick filters "Current month" (the default one) and "Previous month": the
+  first click replaces the filter by the month of the expense date, then the arrows go on from there.
+
+## 20.0.3.7.1 — 2026-12-09
+
+- The month arrows of the expense list also show for a month without any expense (Odoo hides the pager of an empty
+  list), so that the months can still be crossed.
+
+## 20.0.3.7.0 — 2026-12-09
+
+- Expense list: when one month of the expense date is chosen in the search and the list fits on one page, the
+  arrows of the pager (grey until now) show the previous and the next month, down to twelve months back.
 ## 20.0.3.6.1 — 2026-12-04
 
 - Receipts whose VAT table ends with the amount before tax and the tax: the total is the amount including tax, no
