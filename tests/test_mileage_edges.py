@@ -117,7 +117,7 @@ class TestExpenseMileageEdges(MileageScaleCase):
         car = self.env['expense.employee.vehicle'].create({
             'name': "208", 'employee_id': worker.id, 'fiscal_power': 5})
         self.assertFalse(car.scale_vehicle_id)
-        other.country_id = self.env.ref('base.gb')
+        other.country_id = self.env.ref('base.uk')
         self.assertTrue(other.expense_mileage_vehicle_ids)
         # The vehicle entered before takes the category of the country now (a single one in the United Kingdom).
         self.assertEqual(car.scale_vehicle_id.company_id, other)
