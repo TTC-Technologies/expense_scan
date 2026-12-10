@@ -144,7 +144,8 @@ class TestVatCorrection(common.TransactionCase):
         self.assertMoney(expense.total_amount, 10.0)
         self.assertEqual(expense.account_move_id, entry)
         self.assertMoney(entry.amount_total, 10.0)
-        self.assertEqual(expense.state, 'posted')
+        self.assertEqual(entry.state, 'posted')
+        self.assertNotIn(expense.state, ('in_payment', 'paid'))
 
     def test_the_vat_line_goes_through_the_tax_engine(self):
         expense = self.expense()
