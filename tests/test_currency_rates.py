@@ -152,7 +152,9 @@ class TestEcbRates(common.TransactionCase):
             'name': "Lucka", 'employee_id': self.employee.id, 'product_id': self.product.id,
             'currency_id': self.xtz.id, 'total_amount_currency': 10.0, 'date': date(2024, 11, 28)})
         self.assertAlmostEqual(expense.total_amount, 2.5)
-        expense.action_submit()
+        # Submitted, not posted (submitting would approve and post it at once where nobody approves).
+        expense.approval_state = 'submitted'
+        self.assertFalse(expense.account_move_id)
         self.run_task_with_history(unit)
         self.assertAlmostEqual(expense.total_amount, 5.0)
 
