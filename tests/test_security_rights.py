@@ -8,7 +8,7 @@ import base64
 import unittest
 
 from odoo import Command
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import common, new_test_user, tagged
 
 #: The smallest PNG: a receipt as far as the access rights go.
@@ -197,7 +197,7 @@ class TestSecurityRights(common.TransactionCase):
             'name': "Sheet of Bob", 'company_id': self.company.id, 'user_id': self.bob.id,
             'employee_ids': [Command.set(self.bob_employee.ids)],
             'expense_ids': [Command.set(self.bob_expense.ids)]})
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(AccessError):
             mine.with_user(self.bob).write({'expense_ids': [Command.link(self.alice_expense.id)]})
         mine.with_user(self.bob).write({'name': "Sheet of Bob, renamed"})
         # A sheet that holds an expense its user no longer reads does not give out its receipts.
@@ -239,15 +239,14 @@ class TestSecurityRights(common.TransactionCase):
     def test_a_posted_expense_is_not_changed_through_the_api(self):
         if not self.company.chart_template:
             raise unittest.SkipTest("no chart of accounts")
-        expense = self.expense(self.alice_employee)
+        expense = self.expense(self.alice_employee, reinvoice_mode='none')
         expense.action_submit()
         expense._do_approve()
-        expense.action_post()
+        expense._post_without_wizard()
         self.assertTrue(expense.account_move_id)
         for user in (self.boss, self.chief):
             for values in ({'total_amount_currency': 999.0}, {'quantity': 3}, {'date': '2020-01-01'},
                            {'employee_id': self.bob_employee.id}, {'product_id': self.product.id}):
-                with self.subTest(user=user.login, values=values), \
-                        self.assertRaises((AccessError, UserError, ValidationError)):
+                with self.subTest(user=user.login, values=values), self.assertRaises(UserError):
                     expense.with_user(user).write(values)
         self.assertEqual(expense.total_amount_currency, 25.0)

@@ -1,5 +1,19 @@
 # Changelog
 
+## 19.0.3.7.6 — 2026-12-10
+
+- Rights: a generated expense sheet is made by the module only. An employee could create one, or change one of
+  theirs, through the API with the expenses of a colleague, then build its files and read their receipts. Its user
+  now only renames it, and the files are built only from expenses the user still reads.
+- Rights: once posted, an expense keeps its amount, quantity, date, employee, category, currency and payment mode,
+  whoever writes through the API (Odoo checked only the taxes, the account, the analytic distribution and the
+  manager); an approved one too, for a user who may no longer edit it.
+- Rights: the manager who approves for a team reads the personal vehicles of its people, but no longer changes their
+  fiscal power or the distance already driven (the employee, HR and the expense managers do).
+- Multi-company: the vehicle categories, the mileage scales and their brackets belong to their company; a user of
+  another company no longer reads them.
+- The VAT entries of an expense open only for those who read the expense.
+
 ## 19.0.3.7.5 — 2026-12-10
 
 - Mileage scales: the trips already submitted or approved keep their amount, and the next trip of the vehicle

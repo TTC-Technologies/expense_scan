@@ -348,6 +348,12 @@ msgstr "%s tillhör ett annat företag."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
+msgid "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask an expense manager."
+msgstr "%s kan inte längre ändras: utgiften är godkänd eller bokförd. Återställ den till utkast först, eller fråga en utgiftsansvarig."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
 msgid ""
 "%s covers read: a business meal. Write the names and companies of the guests"
 " in the notes."
@@ -3357,6 +3363,12 @@ msgid ""
 msgstr ""
 "Bara godkända eller bokförda utlägg kan betalas:\n"
 "%s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "Only the name of a generated expense sheet can be changed."
+msgstr "Endast namnet på en skapad utgiftsrapport kan ändras."
 
 #. module: expense_scan
 #. odoo-javascript

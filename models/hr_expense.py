@@ -323,7 +323,27 @@ class HrExpense(models.Model):
         for expense in self:
             expense.expense_scan_todo_pending = bool(expense._expense_scan_open_codes())
 
+    #: What an expense is worth, when and to whom: fixed once it is posted, and for a user who may no longer
+    #: edit it (Odoo checks only the taxes, the analytic distribution, the account and the manager).
+    EXPENSE_SCAN_LOCKED_FIELDS = frozenset({
+        'total_amount_currency', 'total_amount', 'price_unit', 'quantity', 'product_uom_id', 'currency_id',
+        'date', 'employee_id', 'product_id', 'payment_mode', 'company_id', 'tax_amount_currency', 'tax_amount'})
+
+    def _expense_scan_amounts_locked(self):
+        """True if the amount of the expense may not be changed by the current user."""
+        self.ensure_one()
+        return (not self.is_editable or self.state in ('posted', 'in_payment', 'paid')
+                or self.sudo().account_move_id.state == 'posted')
+
     def write(self, vals):
+        if not self.env.su and self.EXPENSE_SCAN_LOCKED_FIELDS & set(vals):
+            # The rights first: a refusal of access says nothing of an expense the user may not see.
+            self.check_access('write')
+            locked = self.filtered(lambda expense: expense.id and expense._expense_scan_amounts_locked())
+            if locked:
+                raise UserError(_(
+                    "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask "
+                    "an expense manager.", ", ".join(locked.mapped(lambda e: e.name or e.display_name))))
         # Typing a date settles the doubt about the day. The scan writes the state itself, with the rest.
         if 'date' in vals and 'expense_scan_date_state' not in vals:
             self.filtered(lambda e: e.expense_scan_date_state == 'missing').write(

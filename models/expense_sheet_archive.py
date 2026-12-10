@@ -10,7 +10,7 @@ record, whose history then says to whom it went.
 """
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
 
@@ -119,6 +119,14 @@ class ExpenseScanSheetArchive(models.Model):
         archive._expense_scan_add_files(files)
         return archive
 
+    def write(self, vals):
+        # A sheet is what the module made of expenses the user could read: its expenses, people, files and
+        # period are not changed through the API, or it would hand out the receipts of others.
+        if not self.env.su and set(vals) - {'name'} and not self.env.user.has_group(
+                'hr_expense.group_hr_expense_manager'):
+            raise AccessError(_("Only the name of a generated expense sheet can be changed."))
+        return super().write(vals)
+
     def _expense_scan_add_files(self, files):
         """Attach the files, replacing those of the same format."""
         self.ensure_one()
@@ -130,7 +138,7 @@ class ExpenseScanSheetArchive(models.Model):
             'res_id': self.id,
             'expense_scan_kind': kind,
         } for file_name, content, kind in files])
-        self.attachment_ids = [(6, 0, (self.attachment_ids - replaced).ids + attachments.ids)]
+        self.sudo().attachment_ids = [(6, 0, (self.attachment_ids - replaced).ids + attachments.ids)]
         replaced.unlink()
 
     @api.depends('attachment_ids.expense_scan_kind')
@@ -150,6 +158,8 @@ class ExpenseScanSheetArchive(models.Model):
     def action_expense_scan_complete_formats(self):
         """Build the formats this sheet does not have yet, from the expenses it was made of."""
         self.ensure_one()
+        # The files hold the receipts: only of expenses the user still reads.
+        self.expense_ids.check_access('read')
         have = set(self.attachment_ids.mapped('expense_scan_kind'))
         template = self._expense_scan_template()
         expenses = self.expense_ids.sudo()

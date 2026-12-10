@@ -101,11 +101,39 @@
         <field name="domain_force">['|', '|', ('employee_id.user_id', '=', user.id),
             ('employee_id.expense_manager_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- The fiscal power and the distance already driven set what the employee is paid: entered by the
+         employee, HR or the expense managers, not by the manager who approves. -->
+    <record id="expense_employee_vehicle_own_write_rule" model="ir.rule">
+        <field name="name">Personal vehicles: an employee changes their own</field>
+        <field name="model_id" ref="model_expense_employee_vehicle"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="False"/>
     </record>
     <record id="expense_employee_vehicle_manager_rule" model="ir.rule">
         <field name="name">Personal vehicles: all for managers</field>
         <field name="model_id" ref="model_expense_employee_vehicle"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('hr_expense.group_hr_expense_manager')), (4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <!-- Vehicle categories and their scales belong to a company. -->
+    <record id="expense_mileage_vehicle_company_rule" model="ir.rule">
+        <field name="name">Mileage vehicle categories: multi-company</field>
+        <field name="model_id" ref="model_expense_mileage_vehicle"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="expense_mileage_scale_company_rule" model="ir.rule">
+        <field name="name">Mileage scales: multi-company</field>
+        <field name="model_id" ref="model_expense_mileage_scale"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="expense_mileage_scale_line_company_rule" model="ir.rule">
+        <field name="name">Mileage scale brackets: multi-company</field>
+        <field name="model_id" ref="model_expense_mileage_scale_line"/>
+        <field name="domain_force">[('scale_id.company_id', 'in', company_ids)]</field>
     </record>
 </odoo>

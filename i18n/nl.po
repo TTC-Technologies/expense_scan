@@ -353,6 +353,12 @@ msgstr "%s behoort tot een ander bedrijf."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
+msgid "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask an expense manager."
+msgstr "%s kan niet meer worden gewijzigd: de uitgave is goedgekeurd of geboekt. Zet hem eerst terug naar concept, of vraag het een onkostenbeheerder."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
 msgid ""
 "%s covers read: a business meal. Write the names and companies of the guests"
 " in the notes."
@@ -3393,6 +3399,12 @@ msgid ""
 msgstr ""
 "Alleen goedgekeurde of geboekte declaraties kunnen worden betaald:\n"
 "%s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "Only the name of a generated expense sheet can be changed."
+msgstr "Alleen de naam van een gegenereerde onkostennota kan worden gewijzigd."
 
 #. module: expense_scan
 #. odoo-javascript
