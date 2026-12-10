@@ -30,7 +30,12 @@ jobs:
         id: version
         run: |
           ref="${{ github.base_ref || github.ref_name }}"
-          case "$ref" in 20.0*) echo "odoo=20.0" >> "$GITHUB_OUTPUT" ;; *) echo "odoo=19.0" >> "$GITHUB_OUTPUT" ;; esac
+          # Odoo 20 is pinned to the sources of the lab: its expense flow still changes upstream
+          # ("simplify the expense flow", after October 2026); the port follows it on its own.
+          case "$ref" in
+            20.0*) echo "odoo=4e2ffb3a01358895ecfee792dec3b1e5d8de5cbd" >> "$GITHUB_OUTPUT"; echo "name=20.0" >> "$GITHUB_OUTPUT" ;;
+            *) echo "odoo=19.0" >> "$GITHUB_OUTPUT"; echo "name=19.0" >> "$GITHUB_OUTPUT" ;;
+          esac
 
       - uses: actions/checkout@v4
         with:
@@ -75,5 +80,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tests-log-${{ steps.version.outputs.odoo }}
+          name: tests-log-${{ steps.version.outputs.name }}
           path: tests.log

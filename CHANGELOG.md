@@ -9,6 +9,10 @@
 - Mileage scales: a company created after the installation, or whose country is entered later, starts with the
   scales of its country (France, United Kingdom), as the companies present at the installation did; the vehicles of
   its employees entered before take their category.
+- Rights: an employee no longer changes a shared place of the routes (office, station, customer), which served the
+  routes of everyone; they still correct their home and the places they entered. HR changes the others.
+- Rights: a generated sheet made for several people is no longer readable by each of them (it holds the receipts of
+  all); an employee reads the sheets of their own expenses only, and those they generated.
 
 ## 20.0.3.7.2 — 2026-12-09
 

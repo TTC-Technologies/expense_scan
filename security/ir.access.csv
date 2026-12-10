@@ -16,11 +16,12 @@ expense_scan_export_template_company_rule,Excel export templates: multi-company,
 expense_scan_export_column_company_rule,Excel export columns: multi-company,expense.scan.export.column,,crud,"['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]"
 access_expense_scan_correction_manager,expense.scan.correction.manager,expense.scan.correction,hr_expense.group_hr_expense_manager,r,
 expense_scan_correction_company_rule,Scan corrections: multi-company,expense.scan.correction,,crud,"[('company_id', 'in', company_ids)]"
-access_expense_scan_sheet_archive_user,Generated expense sheets: one's own,expense.scan.sheet.archive,base.group_user,cru,"['|', ('user_id', '=', user.id), ('employee_ids.user_id', '=', user.id)]"
+access_expense_scan_sheet_archive_user,Generated expense sheets: one's own,expense.scan.sheet.archive,base.group_user,cru,"['|', ('user_id', '=', user.id), '&', ('employee_ids.user_id', '=', user.id), ('employee_ids', 'not any', [('user_id', '!=', user.id)])]"
 access_expense_scan_sheet_archive_manager,Generated expense sheets: all,expense.scan.sheet.archive,hr_expense.group_hr_expense_manager,crud,
 access_expense_scan_sheet_archive_approver,Generated expense sheets: those of the people followed,expense.scan.sheet.archive,hr_expense.group_hr_expense_team_approver,r,"['|', ('employee_ids.expense_manager_id', '=', user.id), ('employee_ids.parent_id.user_id', '=', user.id)]"
 expense_scan_sheet_archive_company_rule,Generated expense sheets: multi-company,expense.scan.sheet.archive,,crud,"[('company_id', 'in', company_ids)]"
-access_expense_scan_place_user,Places: homes are private,expense.scan.place,base.group_user,cru,"['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]"
+access_expense_scan_place_user,Places: homes are private,expense.scan.place,base.group_user,cr,"['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]"
+access_expense_scan_place_user_write,Places: an employee changes their home and the places they entered,expense.scan.place,base.group_user,u,"['|', ('employee_id.user_id', '=', user.id), '&', ('employee_id', '=', False), ('create_uid', '=', user.id)]"
 access_expense_scan_place_manager,Places: expense managers,expense.scan.place,hr_expense.group_hr_expense_manager,crud,"['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]"
 access_expense_scan_place_hr,Places: all for HR,expense.scan.place,hr.group_hr_user,r,
 expense_scan_place_company_rule,Places: multi-company,expense.scan.place,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
