@@ -61,20 +61,32 @@ class HrExpense(models.Model):
         currency_field='company_currency_id',
         compute='_compute_expense_scan_reinvoiced_amount',
         store=True,
-        help="Amount incl. tax of a re-invoiced expense; zero otherwise. Its "
-             "total at the bottom of the list is what goes to the customers.",
+        help="Cost of a re-invoiced expense for the company; zero otherwise: "
+             "without the VAT the company recovers, with the VAT it cannot. "
+             "Its total at the bottom of the list is what goes to the customers.",
     )
 
-    @api.depends('reinvoice_mode', 'total_amount')
+    def _expense_scan_reinvoice_base(self):
+        """What the customer is charged for this expense.
+
+        The VAT of the expense is recovered by the company when a purchase tax
+        applies: the cost is then the amount without it, and the customer
+        invoice carries its own VAT. With no tax (train, plane without
+        recoverable VAT) the cost is the whole amount.
+        """
+        self.ensure_one()
+        return self.total_amount - self.tax_amount
+
+    @api.depends('reinvoice_mode', 'total_amount', 'tax_amount')
     def _compute_expense_scan_reinvoiced_amount(self):
         for expense in self:
             expense.expense_scan_reinvoiced_amount = (
-                expense.total_amount if expense.reinvoice_mode == 'project' else 0.0)
+                expense._expense_scan_reinvoice_base() if expense.reinvoice_mode == 'project' else 0.0)
 
     #: Fields whose change can move an expense onto or off the order line.
     SYNC_FIELDS = frozenset({
         'reinvoice_mode', 'project_id', 'approval_state', 'total_amount',
-        'total_amount_currency', 'tax_ids', 'quantity', 'price_unit',
+        'total_amount_currency', 'tax_ids', 'tax_amount', 'quantity', 'price_unit',
         'currency_id', 'company_id', 'date', 'product_id', 'employee_id',
     })
 
@@ -366,7 +378,7 @@ class HrExpense(models.Model):
         self._expense_scan_flag_waiting(order, waiting)
         counted = self._expense_scan_counted(projects, company, order)
         # Refunds can leave a negative total: the line never goes below zero.
-        amount = max(sum(counted.mapped('total_amount')), 0.0)
+        amount = max(sum(expense._expense_scan_reinvoice_base() for expense in counted), 0.0)
         if order.currency_id != company.currency_id:
             amount = company.currency_id._convert(
                 amount, order.currency_id, company, order.date_order or fields.Date.context_today(self))

@@ -209,15 +209,30 @@ class TestInvoicing(common.TransactionCase):
         self.approve(expense)
         self.assertEqual(self.line.qty_delivered, 0.0)
 
-    def test_the_amount_re_invoiced_includes_tax(self):
+    def _purchase_tax_20(self):
         tax = self.env['account.tax'].search([
             ('type_tax_use', '=', 'purchase'), ('amount_type', '=', 'percent'), ('amount', '=', 20.0),
             ('company_id', '=', self.company.id)], limit=1)
         if not tax:
             self.skipTest("no 20 % purchase tax")
-        expense = self.expense(120.0, tax_ids=[Command.set(tax.ids)])
+        return tax
+
+    def test_the_amount_re_invoiced_leaves_out_the_vat_the_company_recovers(self):
+        """The VAT is recovered by the company: the customer is charged the cost, then his own VAT."""
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount - expense.tax_amount)
+        self.assertGreater(expense.tax_amount, 0.0)
         self.approve(expense)
-        self.assertEqual(self.line.qty_delivered, 120.0)
+        self.assertEqual(self.line.qty_delivered, expense.total_amount - expense.tax_amount)
+        self.assertLess(self.line.qty_delivered, 120.0)
+
+    def test_the_amount_re_invoiced_is_the_whole_amount_without_vat(self):
+        """No tax on the expense (train, plane without recoverable VAT): the cost is the whole amount."""
+        expense = self.expense(92.51, tax_ids=[Command.clear()])
+        self.assertEqual(expense.tax_amount, 0.0)
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 92.51)
+        self.approve(expense)
+        self.assertEqual(self.line.qty_delivered, 92.51)
 
     def test_existing_price_is_respected(self):
         self.line.price_unit = 2.0
@@ -491,7 +506,7 @@ class TestInvoicing(common.TransactionCase):
             'group_ids': [Command.set([self.env.ref('base.group_user').id])]})
 
     def test_the_line_added_by_the_module_keeps_the_order_tax(self):
-        """The expenses are billed at their amount incl. tax, then the order's VAT applies on it."""
+        """The expenses are billed at their cost, then the order's VAT applies on it."""
         tax = self.env['account.tax'].create({'name': "TVA ligne frais", 'amount': 20.0, 'type_tax_use': 'sale'})
         # The product the module puts on a new line: the first expense product of the base.
         self.env['hr.expense']._expense_scan_line_product(self.env.company).taxes_id = [Command.set(tax.ids)]
