@@ -63,15 +63,21 @@ class TestMileageScaleLimits(MileageScaleCase):
         self.assertAlmostEqual(self.year_total(second, third), formula(ELECTRIC, 2100), delta=0.02)
 
     def test_a_trip_is_never_negative_when_the_year_is_already_overpaid(self):
-        first = self.trip(4000, '2031-02-01')
-        second = self.trip(2000, '2031-03-01')
-        first.sudo().write({'approval_state': 'submitted'})
-        self.approve(second)
-        first.sudo()._do_refuse("Not a business trip")
-        # 2000 km paid with the second-bracket rates is more than the scale of 2000 + 1 km: nothing to add.
-        self.assertGreater(second.total_amount_currency, 0.0)
-        third = self.trip(1, '2031-04-01')
-        self.assertGreaterEqual(third.total_amount_currency, 0.0)
+        first = self.trip(1000, '2031-02-01')
+        self.approve(first)
+        # The car was entered as electric by mistake: the thermal scale of 1001 km is less than what is paid.
+        self.zoe.write({'electric': False, 'scale_vehicle_id': self.thermal.id})
+        second = self.trip(1, '2031-03-01')
+        self.assertEqual(second.total_amount_currency, 0.0)
+        self.assertAlmostEqual(first.total_amount_currency, 727.0, places=2)
+
+    def test_an_approved_trip_refused_reprices_the_drafts_dated_before_it(self):
+        march = self.trip(6000, '2031-03-01')
+        march.sudo().write({'approval_state': 'submitted'})
+        february = self.trip(100, '2031-02-01')
+        self.assertAlmostEqual(february.total_amount_currency, 100 * 0.408, places=2)
+        march.sudo()._do_refuse("Not a business trip")
+        self.assertAlmostEqual(february.total_amount_currency, 100 * 0.727, places=2)
 
     def test_the_starting_distance_counts_as_paid_by_its_scale(self):
         self.zoe.write({'start_km': 4000.0, 'start_year': 2031})

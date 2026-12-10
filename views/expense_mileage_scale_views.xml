@@ -87,6 +87,7 @@
             <list string="Vehicles" editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="vehicle_type"/>
                 <field name="electric"/>
                 <field name="power_from"/>
                 <field name="power_to"/>

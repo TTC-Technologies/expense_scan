@@ -574,6 +574,12 @@ msgstr ""
 "toujours une date de garantie ou de carte de fidélité."
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+msgid "A distance cannot be negative: enter the distance driven."
+msgstr "Une distance ne peut pas être négative : saisissez la distance parcourue."
+
+#. module: expense_scan
 #: model:ir.model.constraint,message:expense_scan.constraint_expense_scan_place_check_coordinates
 msgid "A latitude lies between -90 and 90, a longitude between -180 and 180."
 msgstr ""
@@ -1000,6 +1006,12 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_employee_vehicle__vehicle_type__car
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_mileage_vehicle__vehicle_type__car
+msgid "Car"
+msgstr "Voiture"
+
+#. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense_scale.py:0
 msgid "Car %s"
@@ -1009,6 +1021,11 @@ msgstr "Voiture %s"
 #: model:ir.model.fields.selection,name:expense_scan.selection__expense_scan_policy_rule__family__car_rental
 msgid "Car rental"
 msgstr "Location de véhicule"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_expense_mileage_vehicle__vehicle_type
+msgid "Cars, motorcycles and mopeds have their own scales, whatever their fiscal power."
+msgstr "Voitures, motos et cyclomoteurs ont chacun leur barème, quelle que soit leur puissance fiscale."
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_policy_rule__product_ids
@@ -2910,10 +2927,44 @@ msgid "Monthly expense tracking"
 msgstr "Suivi mensuel des frais"
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_employee_vehicle__vehicle_type__moped
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_mileage_vehicle__vehicle_type__moped
+msgid "Moped (50 cm3 or less)"
+msgstr "Cyclomoteur (50 cm3 ou moins)"
+
+#. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/xml/status_bar_patch.xml:0
 msgid "More"
 msgstr "Plus"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_employee_vehicle__vehicle_type__motorcycle
+#: model:ir.model.fields.selection,name:expense_scan.selection__expense_mileage_vehicle__vehicle_type__motorcycle
+msgid "Motorcycle"
+msgstr "Moto"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+msgid "Motorcycle 1 or 2 CV"
+msgstr "Moto 1 ou 2 CV"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+msgid "Motorcycle 3 to 5 CV"
+msgstr "Moto 3 à 5 CV"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_scale.py:0
+msgid "Motorcycle over 5 CV"
+msgstr "Moto plus de 5 CV"
 
 #. module: expense_scan
 #. odoo-python
@@ -5461,6 +5512,8 @@ msgstr "Remettre droit les tickets couchés"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_export_column__kind
+#: model:ir.model.fields,field_description:expense_scan.field_expense_employee_vehicle__vehicle_type
+#: model:ir.model.fields,field_description:expense_scan.field_expense_mileage_vehicle__vehicle_type
 msgid "Type"
 msgstr "Type"
 

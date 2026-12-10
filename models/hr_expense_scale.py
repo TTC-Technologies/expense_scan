@@ -44,8 +44,38 @@ FRANCE_ELECTRIC = {
     '6 CV': (6, 6, [(0, 0.798, 0.0), (5000, 0.449, 1748.0), (20000, 0.536, 0.0)]),
     '7 CV and more': (7, 0, [(0, 0.836, 0.0), (5000, 0.473, 1818.0), (20000, 0.564, 0.0)]),
 }
-#: HMRC approved mileage rates, cars and vans (miles).
+#: Motorcycles over 50 cm3, then mopeds (50 cm3 or less), thermal; the electric ones are raised by 20 %.
+FRANCE_MOTORCYCLE = {
+    'Motorcycle 1 or 2 CV': (0, 2, [(0, 0.395, 0.0), (3000, 0.099, 891.0), (6000, 0.248, 0.0)]),
+    'Motorcycle 3 to 5 CV': (3, 5, [(0, 0.468, 0.0), (3000, 0.082, 1158.0), (6000, 0.275, 0.0)]),
+    'Motorcycle over 5 CV': (6, 0, [(0, 0.606, 0.0), (3000, 0.079, 1583.0), (6000, 0.343, 0.0)]),
+}
+FRANCE_MOPED = {'Moped': (0, 0, [(0, 0.315, 0.0), (3000, 0.079, 711.0), (6000, 0.198, 0.0)])}
+#: HMRC approved mileage rates (miles): cars and vans, motorcycles.
 UNITED_KINGDOM = {'Car or van': (0, 0, [(0, 0.45, 0.0), (10000, 0.25, 0.0)])}
+UNITED_KINGDOM_MOTORCYCLE = {'Motorcycle': (0, 0, [(0, 0.24, 0.0)])}
+
+VEHICLE_TYPES = [('car', "Car"), ('motorcycle', "Motorcycle"), ('moped', "Moped (50 cm3 or less)")]
+
+
+def _electric(table):
+    """The same scale raised by 20 %, the French increase of the 100 % electric vehicles."""
+    return {name: (power_from, power_to,
+                   [(start, round(rate * 1.2, 3), round(fixed * 1.2)) for start, rate, fixed in brackets])
+            for name, (power_from, power_to, brackets) in table.items()}
+
+
+def _country_scales(code):
+    """The scales of a country: [(vehicle type, electric, method, {category: (power from, to, brackets)})]."""
+    if code == 'FR':
+        return [('car', False, 'formula', FRANCE_THERMAL), ('car', True, 'formula', FRANCE_ELECTRIC),
+                ('motorcycle', False, 'formula', FRANCE_MOTORCYCLE),
+                ('motorcycle', True, 'formula', _electric(FRANCE_MOTORCYCLE)),
+                ('moped', False, 'formula', FRANCE_MOPED), ('moped', True, 'formula', _electric(FRANCE_MOPED))]
+    if code == 'GB':
+        return [('car', False, 'marginal', UNITED_KINGDOM),
+                ('motorcycle', False, 'marginal', UNITED_KINGDOM_MOTORCYCLE)]
+    return []
 
 
 class ExpenseMileageVehicle(models.Model):
@@ -58,6 +88,9 @@ class ExpenseMileageVehicle(models.Model):
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one('res.company', required=True, default=lambda self: self.env.company, index=True)
     electric = fields.Boolean(string="Electric", help="For 100 % electric vehicles.")
+    vehicle_type = fields.Selection(
+        VEHICLE_TYPES, string="Type", required=True, default='car',
+        help="Cars, motorcycles and mopeds have their own scales, whatever their fiscal power.")
     power_from = fields.Integer(
         string="Fiscal power from", help="The vehicles of the employees whose fiscal power is in this range "
         "take the category by themselves (the employee can still choose another one).")
@@ -67,9 +100,10 @@ class ExpenseMileageVehicle(models.Model):
     _unique_name = models.Constraint('unique(company_id, name)', "This category already exists in the company.")
 
     @api.model
-    def _category_for(self, company, power, electric):
-        """The category of a vehicle of this fiscal power and fuel: the closest range that holds the power."""
-        candidates = self.sudo().search([('company_id', '=', company.id), ('electric', '=', bool(electric))],
+    def _category_for(self, company, power, electric, vehicle_type='car'):
+        """The category of a vehicle of this type, fiscal power and fuel: the closest range that holds the power."""
+        candidates = self.sudo().search([('company_id', '=', company.id), ('electric', '=', bool(electric)),
+                                         ('vehicle_type', '=', vehicle_type or 'car')],
                                         order='power_from desc, id')
         if not power:
             # No power entered: only the categories that do not depend on it (one scale for every vehicle).
@@ -150,37 +184,52 @@ class ExpenseMileageScale(models.Model):
     @api.model
     def _expense_scan_scale_init(self, companies=None):
         """The scales to start with, for the companies that have no vehicle yet: those of their country."""
-        year = fields.Date.context_today(self).year
         Vehicle = self.env['expense.mileage.vehicle'].sudo()
         for company in (companies if companies is not None else self.env['res.company'].sudo().search([])):
             if Vehicle.search_count([('company_id', '=', company.id)]):
                 continue
-            code = company.country_id.code
-            sets = []
-            if code == 'FR':
-                sets = [(False, 'formula', FRANCE_THERMAL), (True, 'formula', FRANCE_ELECTRIC)]
-            elif code == 'GB':
-                sets = [(False, 'marginal', UNITED_KINGDOM)]
-            sequence = 10
-            for electric, method, vehicles in sets:
-                for name, (power_from, power_to, brackets) in vehicles.items():
-                    label = {
-                        '3 CV or less': _("Car 3 CV or less"), '4 CV': _("Car 4 CV"), '5 CV': _("Car 5 CV"),
-                        '6 CV': _("Car 6 CV"), '7 CV and more': _("Car 7 CV or more"),
-                    }.get(name, name) if code == 'FR' else name
-                    vehicle = Vehicle.create({
-                        'name': label + (" " + _("(electric)") if electric else ""),
-                        'company_id': company.id, 'sequence': sequence, 'electric': electric,
-                        'power_from': power_from, 'power_to': power_to})
-                    sequence += 10
-                    self.sudo().create({
-                        'vehicle_id': vehicle.id, 'year': year, 'method': method,
-                        'line_ids': [(0, 0, {'distance_from': start, 'rate': rate, 'fixed': fixed})
-                                     for start, rate, fixed in brackets]})
-            # The vehicles of the employees entered before the categories existed take theirs now.
-            for car in self.env['expense.employee.vehicle'].sudo().with_context(active_test=False).search(
-                    [('company_id', '=', company.id), ('scale_vehicle_id', '=', False)]):
-                car.scale_vehicle_id = Vehicle._category_for(company, car.fiscal_power, car.electric)
+            self._expense_scan_scale_create(company, _country_scales(company.country_id.code))
+
+    @api.model
+    def _expense_scan_scale_init_two_wheelers(self, companies=None):
+        """The motorcycle and moped scales, for the companies set up before they existed (once: a company
+        that has a two-wheeler category keeps what it has)."""
+        Vehicle = self.env['expense.mileage.vehicle'].sudo()
+        for company in (companies if companies is not None else self.env['res.company'].sudo().search([])):
+            if not Vehicle.search_count([('company_id', '=', company.id)]) or Vehicle.search_count(
+                    [('company_id', '=', company.id), ('vehicle_type', '!=', 'car')]):
+                continue
+            self._expense_scan_scale_create(
+                company, [scales for scales in _country_scales(company.country_id.code) if scales[0] != 'car'])
+
+    def _expense_scan_scale_create(self, company, sets):
+        year = fields.Date.context_today(self).year
+        Vehicle = self.env['expense.mileage.vehicle'].sudo()
+        french = company.country_id.code == 'FR'
+        sequence = max(Vehicle.search([('company_id', '=', company.id)]).mapped('sequence') or [0]) + 10
+        for vehicle_type, electric, method, vehicles in sets:
+            for name, (power_from, power_to, brackets) in vehicles.items():
+                label = {
+                    '3 CV or less': _("Car 3 CV or less"), '4 CV': _("Car 4 CV"), '5 CV': _("Car 5 CV"),
+                    '6 CV': _("Car 6 CV"), '7 CV and more': _("Car 7 CV or more"),
+                    'Motorcycle 1 or 2 CV': _("Motorcycle 1 or 2 CV"),
+                    'Motorcycle 3 to 5 CV': _("Motorcycle 3 to 5 CV"),
+                    'Motorcycle over 5 CV': _("Motorcycle over 5 CV"),
+                    'Moped': _("Moped (50 cm3 or less)"), 'Motorcycle': _("Motorcycle"),
+                }.get(name, name) if french or vehicle_type != 'car' else name
+                vehicle = Vehicle.create({
+                    'name': label + (" " + _("(electric)") if electric else ""),
+                    'company_id': company.id, 'sequence': sequence, 'electric': electric,
+                    'vehicle_type': vehicle_type, 'power_from': power_from, 'power_to': power_to})
+                sequence += 10
+                self.sudo().create({
+                    'vehicle_id': vehicle.id, 'year': year, 'method': method,
+                    'line_ids': [(0, 0, {'distance_from': start, 'rate': rate, 'fixed': fixed})
+                                 for start, rate, fixed in brackets]})
+        # The vehicles of the employees entered before the categories existed take theirs now.
+        for car in self.env['expense.employee.vehicle'].sudo().with_context(active_test=False).search(
+                [('company_id', '=', company.id), ('scale_vehicle_id', '=', False)]):
+            car.scale_vehicle_id = Vehicle._category_for(company, car.fiscal_power, car.electric, car.vehicle_type)
 
 
 class ExpenseMileageScaleLine(models.Model):
@@ -232,6 +281,7 @@ class ExpenseEmployeeVehicle(models.Model):
     plate = fields.Char(string="Registration number")
     fiscal_power = fields.Integer(string="Fiscal power", help="Fiscal horsepower on the registration certificate.")
     electric = fields.Boolean(string="Electric", help="100 % electric vehicle: its own scale.")
+    vehicle_type = fields.Selection(VEHICLE_TYPES, string="Type", required=True, default='car')
     scale_vehicle_id = fields.Many2one(
         'expense.mileage.vehicle', string="Scale category", compute='_compute_scale_vehicle', store=True,
         readonly=False, domain="[('company_id', '=', company_id)]",
@@ -245,11 +295,11 @@ class ExpenseEmployeeVehicle(models.Model):
              "(the year below).")
     start_year = fields.Integer(string="Year of that distance")
 
-    @api.depends('fiscal_power', 'electric', 'company_id')
+    @api.depends('fiscal_power', 'electric', 'vehicle_type', 'company_id')
     def _compute_scale_vehicle(self):
         for vehicle in self:
             category = self.env['expense.mileage.vehicle']._category_for(
-                vehicle.company_id or self.env.company, vehicle.fiscal_power, vehicle.electric)
+                vehicle.company_id or self.env.company, vehicle.fiscal_power, vehicle.electric, vehicle.vehicle_type)
             if category or not vehicle.scale_vehicle_id:
                 vehicle.scale_vehicle_id = category
 
@@ -263,6 +313,18 @@ class ExpenseEmployeeVehicle(models.Model):
         for vehicle in self:
             if vehicle.start_km < 0:
                 raise ValidationError(_("The distance already driven cannot be negative."))
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {'fiscal_power', 'electric', 'vehicle_type', 'scale_vehicle_id', 'start_km', 'start_year'} & set(vals):
+            # Another category or starting distance: the trips not submitted yet are priced again, in their order.
+            trips = self.env['hr.expense'].sudo().search(
+                [('expense_vehicle_id', 'in', self.ids), ('state', '=', 'draft')], order='date, id')
+            for trip in trips:
+                price = trip._expense_scan_scale_price_unit()
+                if price is not None and abs(price - trip.price_unit) > 1e-9:
+                    trip.price_unit = price
+        return result
 
 
 class HrEmployee(models.Model):
@@ -323,11 +385,23 @@ class HrExpense(models.Model):
     def _expense_scan_scale_distance_before(self):
         """Distance of the year driven with the vehicle before this expense: the starting distance and the
         earlier trips."""
+        return self._expense_scan_scale_position()[0]
+
+    def _expense_scan_scale_position(self):
+        """Distance of the year counted before this trip, and the amount already paid for it.
+
+        The trips already submitted or approved come first, whatever their date: their amount no longer
+        moves. A draft trip dated before them is priced after them, so that the year stays the scale of its
+        distance. The draft trips come next, by date and order of entry. The starting distance of the vehicle
+        counts as paid by the scale.
+        """
         self.ensure_one()
         vehicle = self._expense_scan_vehicle()
+        scale = self._expense_scan_scale_of()
         date = self.date or fields.Date.context_today(self)
         year = date.year
-        before = vehicle.start_km if vehicle.start_year == year else 0.0
+        distance = vehicle.start_km if vehicle.start_year == year else 0.0
+        paid = scale.amount(distance) if scale and distance else 0.0
         others = self.sudo().search([
             ('employee_id', '=', self.employee_id.id), ('state', '!=', 'refused'),
             ('date', '>=', fields.Date.from_string('%s-01-01' % year)),
@@ -340,18 +414,20 @@ class HrExpense(models.Model):
             if other._expense_scan_vehicle() != vehicle:
                 continue
             # The expenses are ordered by date, then by creation: a new one is the latest of its day.
-            if (other.date, other.id) < (date, own_id or float('inf')):
-                before += other.quantity
-        return before
+            if other.state != 'draft' or (other.date, other.id) < (date, own_id or float('inf')):
+                distance += other.quantity
+                paid += other.quantity * other.price_unit
+        return distance, paid
 
     def _expense_scan_scale_price_unit(self):
-        """Price per unit that makes the amount of this trip the scale after it less the scale before it."""
+        """Price per unit that makes the amount paid for the year, this trip included, the scale of the
+        distance driven: the scale after the trip less what is paid before it (never below zero)."""
         self.ensure_one()
         scale = self._expense_scan_scale_of()
         if not scale or not self.quantity or self.quantity <= 0:
             return None
-        before = self._expense_scan_scale_distance_before()
-        amount = scale.amount(before + self.quantity) - scale.amount(before)
+        before, paid = self._expense_scan_scale_position()
+        amount = max(scale.amount(before + self.quantity) - paid, 0.0)
         return amount / self.quantity
 
     def _expense_scan_apply_scale(self):
@@ -373,15 +449,20 @@ class HrExpense(models.Model):
                 other.price_unit = price
 
     def _expense_scan_later_scale_expenses(self):
-        """The draft mileage expenses of the same vehicle in the same year, after this one."""
+        """The draft mileage expenses of the same vehicle in the same year priced after this one: those after
+        it, or all of them if it is no longer a draft (the trips submitted come before the drafts)."""
         self.ensure_one()
         vehicle = self._expense_scan_vehicle()
         if not vehicle or not self.date:
             return self.browse()
+        year = self.date.year
         later = self.sudo().search([
             ('employee_id', '=', self.employee_id.id), ('state', '=', 'draft'), ('id', '!=', self.id),
-            ('date', '>=', self.date), ('date', '<=', fields.Date.from_string('%s-12-31' % self.date.year))])
-        return later.filtered(lambda e: (e.date, e.id) > (self.date, self.id) and e._expense_scan_vehicle() == vehicle)
+            ('date', '>=', fields.Date.from_string('%s-01-01' % year)),
+            ('date', '<=', fields.Date.from_string('%s-12-31' % year))])
+        everyone = self.state != 'draft'
+        return later.filtered(lambda e: (everyone or (e.date, e.id) > (self.date, self.id))
+                              and e._expense_scan_vehicle() == vehicle)
 
     # ------------------------------------------------------------------
     # The hooks
@@ -411,6 +492,12 @@ class HrExpense(models.Model):
                     price = expense._expense_scan_default_unit_price()
                 if price is not None:
                     expense.price_unit = price
+
+    @api.constrains('quantity', 'product_id')
+    def _check_expense_scan_distance(self):
+        for expense in self:
+            if expense.quantity < 0 and expense.product_id and expense._expense_scan_is_distance():
+                raise ValidationError(_("A distance cannot be negative: enter the distance driven."))
 
     @api.model_create_multi
     def create(self, vals_list):
