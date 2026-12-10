@@ -792,11 +792,13 @@ msgstr "Kwota trudna do odczytania na paragonie: sprawdź ją."
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
 msgid ""
-"Amount incl. tax of a re-invoiced expense; zero otherwise. Its total at the "
-"bottom of the list is what goes to the customers."
+"Cost of a re-invoiced expense for the company; zero otherwise: without the "
+"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
+"the list is what goes to the customers."
 msgstr ""
-"Kwota brutto refakturowanego wydatku, w przeciwnym razie zero. Suma na dole "
-"listy trafia do klientów."
+"Koszt refakturowanego wydatku dla firmy, w przeciwnym razie zero: bez VAT, "
+"który firma odzyskuje, z VAT, jeśli nie może go odzyskać. Suma na dole listy "
+"to kwota, która trafia do klientów."
 
 #. module: expense_scan
 #. odoo-python

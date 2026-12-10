@@ -785,11 +785,13 @@ msgstr "Beløpet er vanskelig å lese på kvitteringen: kontroller det."
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
 msgid ""
-"Amount incl. tax of a re-invoiced expense; zero otherwise. Its total at the "
-"bottom of the list is what goes to the customers."
+"Cost of a re-invoiced expense for the company; zero otherwise: without the "
+"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
+"the list is what goes to the customers."
 msgstr ""
-"Beløp inkl. mva for et viderefakturert utlegg, ellers null. Summen nederst i"
-" listen er det som går til kundene."
+"Kostnad for en viderefakturert utgift for selskapet, ellers null: uten mva. "
+"som selskapet får tilbake, med mva. hvis det ikke kan få den tilbake. Summen "
+"nederst i listen er det som går til kundene."
 
 #. module: expense_scan
 #. odoo-python
