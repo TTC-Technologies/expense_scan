@@ -284,9 +284,10 @@ and a **To**, and offers a **Return trip** switch.
   is looked up on the map and kept for the next times.
 - **Distance**: the road route between the two places. In France, from the
   Géoplateforme of the IGN (road network of the BD TOPO, public, no key),
-  fastest or shortest route as set; abroad, or when it does not answer, from
-  an OSRM server. The expense says which service measured it. The kilometres
-  stay editable for a detour made for the job. When no route
+  shortest route by default, fastest as set; abroad, or when it does not
+  answer, from an OSRM server. The expense says which service measured it.
+  The kilometres stay editable for a detour made for the job, with its
+  reason. When no route
   service answers, the straight line lengthened by a quarter, marked as an
   estimate.
 - **Receipt**: a picture of the route, with both places, the distance and

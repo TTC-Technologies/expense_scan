@@ -142,10 +142,11 @@ class ResCompany(models.Model):
     )
     expense_scan_route_optimization = fields.Selection(
         [('fastest', "Fastest"), ('shortest', "Shortest")],
-        string="Route", default='fastest', required=True,
-        help="The route measured by the IGN: the fastest one, as most drivers "
-             "take, or the shortest one, often by smaller roads. The other "
-             "route service gives the fastest one only.",
+        string="Route", default='shortest', required=True,
+        help="The route measured by the IGN: the shortest one, the distance a "
+             "control accepts without other reason, or the fastest one, as most "
+             "drivers take. The other route service gives the fastest one only. "
+             "A longer trip is declared by the employee, with its reason.",
     )
     expense_scan_route_url = fields.Char(
         string="Route service",
