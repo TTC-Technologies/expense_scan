@@ -117,3 +117,63 @@ class TestEcbRates(common.TransactionCase):
                              return_value=history.getvalue()):
             self.Currency._cron_expense_scan_ecb_rates()
         self.assertAlmostEqual(expense.total_amount, 5.0)
+
+    # -- a gap in the rates, a rate from later ----------------------------------------------
+
+    def run_task_with_history(self, unit):
+        """The daily task, with a history where XTZ is worth half the company currency on 2024-11-28."""
+        import io
+        import zipfile
+        history = io.BytesIO()
+        with zipfile.ZipFile(history, 'w') as archive:
+            archive.writestr('eurofxref-hist.csv', (
+                "Date,USD,SEK,XTZ,\n2024-11-28,1.05,11.5,%s,\n2024-01-10,1.04,11.4,%s,\n" % (2 * unit, 4 * unit)))
+        daily = ECB_XML % {'xtz': '3.0'}
+        Model = type(self.Currency)
+        with patch.object(Model, '_expense_scan_ecb_download', autospec=True, return_value=daily), \
+                patch.object(Model, '_expense_scan_ecb_history_download', autospec=True,
+                             return_value=history.getvalue()):
+            self.Currency._cron_expense_scan_ecb_rates()
+
+    def unit(self):
+        unit = {'EUR': 1.0, 'USD': 1.05, 'SEK': 11.5}.get(self.company.currency_id.name)
+        if not unit:
+            self.skipTest("company currency not in the sample")
+        self.company.expense_scan_ecb_rates = True
+        return unit
+
+    def test_a_gap_longer_than_the_daily_file_is_filled(self):
+        """The task stopped for months: a receipt of the gap takes its day's rate, not the last one before."""
+        unit = self.unit()
+        # A rate from before the gap: XTZ worth a quarter of the company currency.
+        self.env['res.currency.rate'].create({'currency_id': self.xtz.id, 'company_id': self.company.id,
+                                              'name': '2024-01-10', 'rate': 4.0})
+        expense = self.env['hr.expense'].create({
+            'name': "Lucka", 'employee_id': self.employee.id, 'product_id': self.product.id,
+            'currency_id': self.xtz.id, 'total_amount_currency': 10.0, 'date': date(2024, 11, 28)})
+        self.assertAlmostEqual(expense.total_amount, 2.5)
+        expense.action_submit()
+        self.run_task_with_history(unit)
+        self.assertAlmostEqual(expense.total_amount, 5.0)
+
+    def test_an_amount_converted_by_hand_is_kept(self):
+        unit = self.unit()
+        self.env['res.currency.rate'].create({'currency_id': self.xtz.id, 'company_id': self.company.id,
+                                              'name': '2024-01-10', 'rate': 4.0})
+        expense = self.env['hr.expense'].create({
+            'name': "Hand", 'employee_id': self.employee.id, 'product_id': self.product.id,
+            'currency_id': self.xtz.id, 'total_amount_currency': 10.0, 'date': date(2024, 11, 28)})
+        expense.total_amount = 4.2
+        self.run_task_with_history(unit)
+        self.assertAlmostEqual(expense.total_amount, 4.2)
+
+    def test_a_rate_from_after_the_expense_does_not_count(self):
+        expense = self.env['hr.expense'].create({
+            'name': "Senare", 'employee_id': self.employee.id, 'product_id': self.product.id,
+            'currency_id': self.xtz.id, 'total_amount_currency': 10.0, 'date': date(2024, 11, 28)})
+        self.env['res.currency.rate'].create({'currency_id': self.xtz.id, 'company_id': self.company.id,
+                                              'name': '2025-03-01', 'rate': 2.0})
+        self.assertTrue(expense._expense_scan_missing_rate())
+        self.env['res.currency.rate'].create({'currency_id': self.xtz.id, 'company_id': self.company.id,
+                                              'name': '2024-11-20', 'rate': 2.0})
+        self.assertFalse(expense._expense_scan_missing_rate())

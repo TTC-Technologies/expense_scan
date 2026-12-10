@@ -530,8 +530,9 @@ class HrExpense(models.Model):
             # posting time, where the lack of a rate prevents carrying the
             # tax into the entry.
             return False
+        # A refund carries a negative total and a negative tax: the ceiling is compared in absolute value.
         if self.currency_id.compare_amounts(
-                self.scan_tax_amount, ceiling + TAX_ROUNDING_MARGIN) > 0:
+                abs(self.scan_tax_amount), abs(ceiling) + TAX_ROUNDING_MARGIN) > 0:
             self.scan_tax_amount = self.currency_id.round(ceiling)
             return True
         return False
@@ -563,7 +564,10 @@ class HrExpense(models.Model):
         for expense in self:
             if not expense.scan_tax_amount:
                 continue
-            if expense.scan_tax_amount < 0:
+            # The tax has the sign of the total: negative only on a refund, as on a credit note.
+            if expense.total_amount_currency < 0 < expense.scan_tax_amount:
+                raise ValidationError(_("On a refund, the receipt tax is negative, like the total."))
+            if expense.scan_tax_amount < 0 <= expense.total_amount_currency:
                 raise ValidationError(_("The receipt tax cannot be negative."))
             ceiling = expense._expense_scan_tax_ceiling()
             if ceiling is None:
@@ -573,7 +577,7 @@ class HrExpense(models.Model):
                 # rate prevents carrying the tax.
                 continue
             if expense.currency_id.compare_amounts(
-                    expense.scan_tax_amount, ceiling + TAX_ROUNDING_MARGIN) > 0:
+                    abs(expense.scan_tax_amount), abs(ceiling) + TAX_ROUNDING_MARGIN) > 0:
                 money = expense._expense_scan_money
                 raise ValidationError(_(
                     "Impossible receipt tax: %(entered)s is above the maximum of "
@@ -2188,9 +2192,9 @@ class HrExpense(models.Model):
             _logger.info("expense_scan: timings expense=%s %s", self.id, result.timer)
 
     def _expense_scan_missing_rate(self, currency_id=None):
-        """Tell whether the expense currency has no exchange rate in Odoo.
+        """Tell whether the expense currency has no exchange rate in Odoo on the date of the expense or before.
 
-        Odoo then converts one for one, without a warning.
+        Odoo then converts one for one, or at a rate from later, without a warning.
         """
         self.ensure_one()
         currency = self.env['res.currency'].browse(currency_id) if currency_id \
@@ -2198,8 +2202,10 @@ class HrExpense(models.Model):
         company = self.company_id or self.env.company
         if not currency or currency == company.currency_id:
             return False
+        # A rate dated after the expense does not count: Odoo would convert at its oldest rate, from later.
+        date = self.date or fields.Date.context_today(self)
         return not self.env['res.currency.rate'].sudo().search_count([
-            ('currency_id', '=', currency.id),
+            ('currency_id', '=', currency.id), ('name', '<=', date),
             '|', ('company_id', '=', False), ('company_id', 'parent_of', company.id),
         ], limit=1)
 

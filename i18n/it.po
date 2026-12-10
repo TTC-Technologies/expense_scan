@@ -4976,6 +4976,12 @@ msgid "The receipt tax cannot be negative."
 msgstr "L'imposta della ricevuta non può essere negativa."
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "On a refund, the receipt tax is negative, like the total."
+msgstr "In un rimborso, l'IVA dello scontrino è negativa, come il totale."
+
+#. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/retouch_dialog.js:0
 msgid "The retouch could not be saved. Try again."
