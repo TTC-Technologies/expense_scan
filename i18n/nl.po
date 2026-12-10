@@ -292,6 +292,12 @@ msgstr "%(label)s %(rate)s %%"
 
 #. module: expense_scan
 #. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "%(name)s: the route measures %(km)s km, %(declared)s km are declared. Give the reason of the difference (a detour for the job, a road closed...)."
+msgstr "%(name)s: de route meet %(km)s km, er zijn %(declared)s km opgegeven. Geef de reden van het verschil (een omweg voor het werk, een afgesloten weg...)."
+
+#. module: expense_scan
+#. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "%(rate)s — %(amount)s"
 msgstr "%(rate)s — %(amount)s"
@@ -1528,6 +1534,11 @@ msgid "Description taken from the expense of the same trip: %s"
 msgstr "Omschrijving overgenomen van de declaratie van dezelfde reis: %s"
 
 #. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Detour for the job, road closed..."
+msgstr "Omweg voor het werk, afgesloten weg..."
+
+#. module: expense_scan
 #: model:ir.model.fields.selection,name:expense_scan.selection__expense_scan_policy_rule__meal_period__dinner
 msgid "Dinner"
 msgstr "Diner"
@@ -1579,6 +1590,11 @@ msgstr "Reeds gereden afstand"
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_employee_vehicle_view_form
 msgid "Distance already driven this year"
 msgstr "Dit jaar reeds gereden afstand"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_corrected
+msgid "Distance changed"
+msgstr "Afstand gewijzigd"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_project_domain
@@ -3846,6 +3862,11 @@ msgstr ""
 " die scan trager."
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_reason
+msgid "Reason of the distance"
+msgstr "Reden van de afstand"
+
+#. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "Receipt"
@@ -4881,6 +4902,11 @@ msgid "The distance counts twice: there and back."
 msgstr "De afstand telt dubbel: heen en terug."
 
 #. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_corrected
+msgid "The distance declared is not the one of the route measured."
+msgstr "De opgegeven afstand is niet die van de gemeten route."
+
+#. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
 msgid ""
 "The distance of a mileage expense from its start and its end, with the route"
@@ -5163,8 +5189,8 @@ msgstr "De wegafstand van een rit in Frankrijk komt van de Géoplateforme van he
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_optimization
 #: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_optimization
-msgid "The route measured by the IGN: the fastest one, as most drivers take, or the shortest one, often by smaller roads. The other route service gives the fastest one only."
-msgstr "De route die het IGN meet: de snelste, zoals de meeste bestuurders rijden, of de kortste, vaak over kleinere wegen. De andere routedienst geeft alleen de snelste."
+msgid "The route measured by the IGN: the shortest one, the distance a control accepts without other reason, or the fastest one, as most drivers take. The other route service gives the fastest one only. A longer trip is declared by the employee, with its reason."
+msgstr "De route die het IGN meet: de kortste, de afstand die een controle zonder verdere reden aanvaardt, of de snelste, zoals de meeste bestuurders rijden. De andere routedienst geeft alleen de snelste. Een langere rit geeft de werknemer op, met de reden."
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_policy__partner_ids
@@ -5793,6 +5819,11 @@ msgstr "Herkomst van de regels, datum van de laatste update..."
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
 msgid "Which software reads the receipts, and how"
 msgstr "Welke software de bonnen leest en hoe"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_reason
+msgid "Why the distance declared differs from the route measured: a detour for the job, a road closed, a stop on the way. Asked when the kilometres are changed by hand."
+msgstr "Waarom de opgegeven afstand afwijkt van de gemeten route: een omweg voor het werk, een afgesloten weg, een stop onderweg. Gevraagd wanneer de kilometers met de hand worden gewijzigd."
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_policy

@@ -5,7 +5,7 @@
 
 The services are faked: the tests make no network request.
 """
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import common, tagged
 
 from ..route import geo
@@ -89,7 +89,7 @@ class TestMileageIgn(TestMileageRoute):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.company.write({'expense_scan_route_ign': True, 'expense_scan_route_optimization': 'fastest'})
+        cls.env.company.write({'expense_scan_route_ign': True, 'expense_scan_route_optimization': 'shortest'})
 
     def measure(self, **fake):
         fake, patched = self.fake(**fake)
@@ -123,10 +123,51 @@ class TestMileageIgn(TestMileageRoute):
         self.assertEqual(expense.expense_scan_route_source, 'osrm')
         self.assertFalse([url for url in fake.urls if "/navigation/itineraire" in url])
 
-    def test_the_shortest_route_is_asked(self):
-        self.env.company.expense_scan_route_optimization = 'shortest'
+    def test_the_shortest_route_by_default(self):
+        """A control accepts the shortest route without other reason: a new company measures it."""
+        company = self.env['res.company'].create({'name': "Société Zz Itinéraire"})
+        self.assertEqual((company.expense_scan_route_optimization, company.expense_scan_route_ign), ('shortest', True))
         _expense, fake = self.measure(ign=ign_answer(distance=74776.8))
         self.assertTrue(any("optimization=shortest" in url for url in fake.urls))
+
+    def test_the_fastest_route_when_set(self):
+        self.env.company.expense_scan_route_optimization = 'fastest'
+        _expense, fake = self.measure(ign=ign_answer())
+        self.assertTrue(any("optimization=fastest" in url for url in fake.urls))
+
+    def test_a_distance_changed_by_hand_needs_its_reason(self):
+        expense, _fake = self.measure(ign=ign_answer())
+        self.assertFalse(expense.expense_scan_route_corrected)
+        with self.assertRaises(ValidationError):
+            expense.quantity = 82.0
+        expense.write({'quantity': 82.0, 'expense_scan_route_reason': "Détour par le fournisseur de Gaillac"})
+        self.assertTrue(expense.expense_scan_route_corrected)
+        self.assertEqual((expense.expense_scan_route_km, expense.quantity), (76.3, 82.0), "the route stays as measured")
+        # A reason that is only spaces is none.
+        with self.assertRaises(ValidationError):
+            expense.expense_scan_route_reason = "   "
+
+    def test_a_distance_declared_in_the_form_is_kept(self):
+        fake, patched = self.fake(ign=ign_answer())
+        with patched:
+            form = self.form()
+            form.expense_scan_route_from_id = self.station
+            form.expense_scan_route_to_id = self.albi
+            self.assertEqual(form.quantity, 76.3)
+            form.quantity = 90.0
+            self.assertTrue(form.expense_scan_route_corrected)
+            form.expense_scan_route_reason = "Route du Tarn fermée, déviation"
+            expense = form.save()
+        self.assertEqual((expense.quantity, expense.expense_scan_route_km), (90.0, 76.3))
+
+    def test_other_places_measure_again_and_drop_the_reason(self):
+        expense, fake = self.measure(ign=ign_answer())
+        expense.write({'quantity': 82.0, 'expense_scan_route_reason': "Détour"})
+        fake, patched = self.fake(ign=ign_answer(distance=12000.0, end="1.367800,43.635000"))
+        blagnac = self.env['expense.scan.place'].create({'name': "Blagnac", 'latitude': 43.635, 'longitude': 1.3678})
+        with patched:
+            expense.expense_scan_route_to_id = blagnac
+        self.assertEqual((expense.quantity, expense.expense_scan_route_reason), (12.0, False))
 
     def test_a_return_trip_doubles_the_rounded_distance(self):
         """One way rounded to 100 m, then doubled: 76.249 km gives 76.2 and 152.4, not 152.5."""
@@ -154,8 +195,10 @@ class TestMileageIgn(TestMileageRoute):
 
     def test_the_same_route_keeps_its_source(self):
         expense, _fake = self.measure(ign=ign_answer())
+        expense.write({'quantity': 80.0, 'expense_scan_route_reason': "Détour par le dépôt"})
         fake, patched = self.fake(down=True)
         with patched:
             action = expense.action_expense_scan_same_route()
         again = self.env['hr.expense'].browse(action['res_id'])
-        self.assertEqual((again.expense_scan_route_source, again.quantity), ('ign', 76.3))
+        self.assertEqual((again.expense_scan_route_source, again.quantity, again.expense_scan_route_reason),
+                         ('ign', 80.0, "Détour par le dépôt"))

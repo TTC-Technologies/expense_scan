@@ -12,7 +12,7 @@ import logging
 import time
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.modules import module as odoo_module
 from odoo.tools import file_path, format_date
 
@@ -29,6 +29,8 @@ _COUNTRIES = {}
 #: Fields that change the route, hence its picture; the places change its distance.
 PLACE_FIELDS = {'expense_scan_route_from_id', 'expense_scan_route_to_id'}
 ROUTE_FIELDS = PLACE_FIELDS | {'expense_scan_round_trip'}
+#: Fields after which a distance declared by hand is checked for its reason.
+REASON_FIELDS = ROUTE_FIELDS | {'quantity', 'expense_scan_route_km', 'expense_scan_route_reason'}
 
 
 class HrExpense(models.Model):
@@ -67,6 +69,13 @@ class HrExpense(models.Model):
     #: Last description written from the route: the module may rewrite it,
     #: not one the employee typed.
     expense_scan_route_name = fields.Char(copy=False)
+    expense_scan_route_corrected = fields.Boolean(
+        string="Distance changed", compute='_compute_expense_scan_route_corrected',
+        help="The distance declared is not the one of the route measured.")
+    expense_scan_route_reason = fields.Char(
+        string="Reason of the distance", copy=False,
+        help="Why the distance declared differs from the route measured: a detour for the job, a road "
+             "closed, a stop on the way. Asked when the kilometres are changed by hand.")
     expense_scan_route_summary = fields.Char(
         string="Route", compute='_compute_expense_scan_route_summary')
 
@@ -75,6 +84,31 @@ class HrExpense(models.Model):
         for expense in self:
             expense.expense_scan_mileage = bool(expense.product_id) \
                 and expense._expense_scan_is_distance()
+
+    @api.depends('expense_scan_mileage', 'expense_scan_route_km', 'expense_scan_round_trip', 'quantity')
+    def _compute_expense_scan_route_corrected(self):
+        for expense in self:
+            expense.expense_scan_route_corrected = bool(
+                expense.expense_scan_mileage and expense.expense_scan_route_km
+                and abs(expense.quantity - expense._expense_scan_route_distance()) >= 0.05)
+
+    def _expense_scan_route_distance(self):
+        """The distance of the route measured, return trip counted."""
+        self.ensure_one()
+        return round(self.expense_scan_route_km, 1) * (2 if self.expense_scan_round_trip else 1)
+
+    def _check_expense_scan_route_reason(self):
+        """A distance declared other than the route's needs its reason.
+
+        Checked once the route has set the distance again (a return trip switched doubles it), not by a
+        constraint, which would see the distance before.
+        """
+        for expense in self:
+            if expense.expense_scan_route_corrected and not (expense.expense_scan_route_reason or '').strip():
+                raise ValidationError(_(
+                    "%(name)s: the route measures %(km)s km, %(declared)s km are declared. Give the reason "
+                    "of the difference (a detour for the job, a road closed...).",
+                    name=expense.name, km=expense._expense_scan_route_distance(), declared=expense.quantity))
 
     @api.depends('expense_scan_route_km', 'expense_scan_route_minutes', 'expense_scan_round_trip',
                  'expense_scan_route_estimated', 'expense_scan_route_source')
@@ -152,6 +186,7 @@ class HrExpense(models.Model):
         self.expense_scan_route_roads = self._expense_scan_roads_json(route)
         if self.expense_scan_mileage:
             self.quantity = round(route.km, 1) * factor
+            self.expense_scan_route_reason = False
         if self._expense_scan_route_may_rename():
             self.name = self.expense_scan_route_name = self._expense_scan_route_name()
 
@@ -204,6 +239,7 @@ class HrExpense(models.Model):
             'expense_scan_route_path': self.expense_scan_route_path,
             'expense_scan_route_roads': self.expense_scan_route_roads,
             'expense_scan_route_name': self.expense_scan_route_name,
+            'expense_scan_route_reason': self.expense_scan_route_reason,
         })
         return {
             'type': 'ir.actions.act_window',
@@ -218,8 +254,11 @@ class HrExpense(models.Model):
         expenses = super().create(vals_list)
         for expense, vals in zip(expenses, vals_list):
             if expense.expense_scan_route_from_id and expense.expense_scan_route_to_id:
-                # The form sends the distance it found; another caller does not.
-                expense._expense_scan_draw_route(measure='expense_scan_route_km' not in vals)
+                # The form sends the distance it found; another caller does not. A distance declared with
+                # its reason is the employee's: kept.
+                expense._expense_scan_draw_route(measure='expense_scan_route_km' not in vals,
+                                                 keep_quantity=bool(vals.get('expense_scan_route_reason')))
+        expenses._check_expense_scan_route_reason()
         return expenses
 
     def write(self, vals):
@@ -230,12 +269,15 @@ class HrExpense(models.Model):
             self.filtered(lambda e: e.expense_scan_route_from_id and e.expense_scan_route_to_id) \
                 ._expense_scan_draw_route(measure=bool(PLACE_FIELDS & set(vals))
                                           and 'expense_scan_route_km' not in vals)
+        if REASON_FIELDS & set(vals):
+            self._check_expense_scan_route_reason()
         return result
 
-    def _expense_scan_draw_route(self, measure=False):
+    def _expense_scan_draw_route(self, measure=False, keep_quantity=False):
         """Picture of the route, attached as the receipt; replaces the previous one.
 
         ``measure``: find the distance again (places changed without it).
+        ``keep_quantity``: the distance declared stays, with its reason.
         """
         for expense in self.with_context(expense_scan_drawing_route=True):
             route = None
@@ -250,11 +292,11 @@ class HrExpense(models.Model):
                     'expense_scan_route_path': expense._expense_scan_path_json(route),
                     'expense_scan_route_roads': expense._expense_scan_roads_json(route),
                 }
-            if expense.expense_scan_mileage:
+            if expense.expense_scan_mileage and not keep_quantity:
                 factor = 2 if expense.expense_scan_round_trip else 1
                 quantity = values.get('expense_scan_route_km', expense.expense_scan_route_km) * factor
                 if abs(quantity - expense.quantity) > 0.001:
-                    values['quantity'] = quantity
+                    values.update(quantity=quantity, expense_scan_route_reason=False)
             # The form names the expense as it goes; an import or another caller does not.
             if expense._expense_scan_route_may_rename():
                 name = expense._expense_scan_route_name()

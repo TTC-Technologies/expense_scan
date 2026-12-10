@@ -140,6 +140,10 @@
                 <field name="expense_scan_route_name" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_path" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_roads" invisible="1" force_save="1"/>
+                <field name="expense_scan_route_corrected" invisible="1"/>
+                <field name="expense_scan_route_reason" invisible="not expense_scan_route_corrected"
+                       required="expense_scan_route_corrected" readonly="not is_editable"
+                       placeholder="Detour for the job, road closed..."/>
                 <div colspan="2" class="text-muted small mb-2"
                      invisible="not expense_scan_mileage or not expense_scan_route_summary">
                     <field name="expense_scan_route_summary" class="d-inline"/>
