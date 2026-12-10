@@ -788,11 +788,13 @@ msgstr "Importe difícil de leer en el recibo: compruébelo."
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
 msgid ""
-"Amount incl. tax of a re-invoiced expense; zero otherwise. Its total at the "
-"bottom of the list is what goes to the customers."
+"Cost of a re-invoiced expense for the company; zero otherwise: without the "
+"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
+"the list is what goes to the customers."
 msgstr ""
-"Importe con impuestos de un gasto refacturado; cero en otro caso. Su total "
-"al pie de la lista es lo que va a los clientes."
+"Coste de un gasto refacturado para la empresa, cero en caso contrario: sin "
+"el IVA que la empresa recupera, con el IVA si no puede recuperarlo. Su total "
+"al final de la lista es lo que se factura a los clientes."
 
 #. module: expense_scan
 #. odoo-python

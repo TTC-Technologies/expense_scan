@@ -798,11 +798,13 @@ msgstr "Montant peu lisible sur le ticket : vérifiez-le."
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
 msgid ""
-"Amount incl. tax of a re-invoiced expense; zero otherwise. Its total at the "
-"bottom of the list is what goes to the customers."
+"Cost of a re-invoiced expense for the company; zero otherwise: without the "
+"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
+"the list is what goes to the customers."
 msgstr ""
-"Montant TTC d'une dépense refacturée, zéro sinon. Son total en bas de liste "
-"est ce qui part chez les clients."
+"Coût d'une dépense refacturée pour la société, zéro sinon : hors TVA si la "
+"société la récupère, TVA comprise sinon. Son total en bas de liste est ce "
+"qui part chez les clients."
 
 #. module: expense_scan
 #. odoo-python
