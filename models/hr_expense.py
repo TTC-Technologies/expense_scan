@@ -27,7 +27,16 @@ from .hr_expense_category import CONFIRMED_STATES
 _logger = logging.getLogger(__name__)
 
 SUPPORTED_IMAGE_PREFIX = 'image/'
+
 PDF_MIMETYPE = 'application/pdf'
+
+
+def _expense_scan_is_damaged_image(error):
+    """An image file that no decoder can open (truncated, renamed, not an image)."""
+    return type(error).__name__ == 'UnidentifiedImageError' or (
+        isinstance(error, OSError) and 'cannot identify image' in str(error))
+
+
 #: Extra pages converted and read on a PDF whose first page gives no total:
 #: a multi-page invoice carries it at the foot of the last one. Capped, like
 #: the other input limits, to bound the processing time.
@@ -117,6 +126,13 @@ class HrExpense(models.Model):
         index=True,
     )
     scan_message = fields.Char(string="Scan details", readonly=True, copy=False)
+    expense_scan_user_message = fields.Char(
+        string="Scan problem", compute='_compute_expense_scan_user_message',
+        help="The reason of a failed scan the employee can fix themselves.")
+    expense_scan_error_for_user = fields.Boolean(
+        string="Scan error the employee can fix", readonly=True, copy=False,
+        help="The reason of the failed scan is shown to everyone: a file type that cannot be read, an "
+             "empty or damaged file. Other reasons are technical, for the expense managers.")
     scan_todo = fields.Char(string="Fields to check", readonly=True, copy=False)
     #: A receipt without a printed date keeps the date of the day. The expense says so until someone has
     #: entered the date, or confirmed that the day is the right one: it must not slip onto the wrong
@@ -273,6 +289,7 @@ class HrExpense(models.Model):
         'category': lambda expense: expense._expense_scan_changed('product_id'),
         'currency': lambda expense: expense._expense_scan_changed('currency_id'),
         'currency_rate': lambda expense: not expense._expense_scan_missing_rate(),
+        'duplicate': lambda expense: not expense._expense_scan_duplicates(),
         # Guests named, or the category changed: not a business meal after all.
         'guests': lambda expense: bool((expense.description or '').strip())
         or expense._expense_scan_changed('product_id'),
@@ -289,7 +306,7 @@ class HrExpense(models.Model):
     #: Field under which the hint of each point is shown.
     HINT_PLACES = {
         'date': 'date',
-        'total': 'total', 'currency': 'total', 'currency_rate': 'total',
+        'total': 'total', 'currency': 'total', 'currency_rate': 'total', 'duplicate': 'total',
         'tax_amount': 'tax', 'tax_total': 'tax', 'tax_category': 'tax',
         'category': 'category',
         'reinvoice': 'reinvoice',
@@ -1517,6 +1534,7 @@ class HrExpense(models.Model):
         for expense in self:
             attachment = expense._expense_scan_source_attachment(from_original)
             if not attachment:
+                expense._expense_scan_flag_unsupported(force)
                 continue
             if not force and expense.scan_state in ('done', 'partial'):
                 continue
@@ -1542,10 +1560,21 @@ class HrExpense(models.Model):
                 # included.
                 raise
             except Exception as error:  # noqa: BLE001
-                _logger.exception("Receipt scan failed (expense %s)", expense.id)
+                # The reasons the employee can act on are said to them; the others stay for the managers.
+                for_user = isinstance(error, UserError) or _expense_scan_is_damaged_image(error)
+                if for_user:
+                    _logger.info("Receipt scan of expense %s not possible: %s", expense.id, error)
+                else:
+                    _logger.exception("Receipt scan failed (expense %s)", expense.id)
+                if _expense_scan_is_damaged_image(error):
+                    message = _("The file is damaged or is not an image: take the photo again, or attach the "
+                                "receipt as a JPEG, PNG or PDF.")
+                else:
+                    message = str(error)[:250]
                 expense.write({
                     'scan_state': 'error',
-                    'scan_message': str(error)[:250],
+                    'scan_message': message,
+                    'expense_scan_error_for_user': for_user,
                     'scan_todo': False,
                     'expense_scan_todo_codes': False,
                     'expense_scan_hints': False,
@@ -1568,6 +1597,55 @@ class HrExpense(models.Model):
         if not attachment or not self._expense_scan_readable(attachment):
             return self.env['ir.attachment']
         return attachment
+
+    @api.depends('scan_message', 'expense_scan_error_for_user')
+    def _compute_expense_scan_user_message(self):
+        # scan_message is kept for the managers (field group): the reason meant for everyone is read here.
+        for expense in self:
+            expense.expense_scan_user_message = expense.sudo().scan_message                 if expense.expense_scan_error_for_user else False
+
+    def _expense_scan_duplicates(self, date=None, total=None):
+        """Other expenses of the employee that look like this one: the same receipt file, or the same day and
+        amount whatever the category (Odoo's own check wants the same category, often guessed by the scan).
+
+        A mileage expense is left out: the same trip is often driven twice a day.
+        """
+        self.ensure_one()
+        Expense = self.sudo().with_context(active_test=False)
+        own = self._origin.id or 0
+        if not self.employee_id or self._expense_scan_is_distance():
+            return Expense.browse()
+        found = Expense.browse()
+        date = date or self.date
+        total = total if total else self.total_amount_currency
+        if date and total:
+            found = Expense.search([
+                ('id', '!=', own), ('employee_id', '=', self.employee_id.id), ('date', '=', date),
+                ('total_amount_currency', '=', total), ('currency_id', '=', self.currency_id.id),
+                ('state', '!=', 'refused')], limit=5)
+        checksums = (self.sudo().attachment_ids | self.sudo().scan_original_attachment_id).mapped('checksum')
+        if own and checksums:
+            files = self.env['ir.attachment'].sudo().search([
+                ('res_model', '=', 'hr.expense'), ('res_id', '!=', own), ('checksum', 'in', checksums),
+                # The original photo is a field attachment, left out of a search unless asked.
+                '|', ('res_field', '=', False), ('res_field', '!=', False)])
+            found |= Expense.browse(files.mapped('res_id')).exists().filtered(
+                lambda e: e.employee_id == self.employee_id and e.state != 'refused')
+        return found
+
+    def _expense_scan_flag_unsupported(self, force=False):
+        """A receipt in a file type the scan cannot read (HEIC, Word, Excel...): said, not left "Not scanned"."""
+        self.ensure_one()
+        attachment = self.message_main_attachment_id or self.attachment_ids[:1]
+        if not attachment or (not force and self.scan_state != 'none'):
+            return
+        kind = (attachment.name or '').rpartition('.')[2].upper() if '.' in (attachment.name or '')             else (attachment.mimetype or '?')
+        self.write({
+            'scan_state': 'error',
+            'scan_message': _("A %(kind)s file cannot be read: attach the receipt as a photo (JPEG, PNG, WebP) "
+                              "or a PDF, or enter the expense by hand.", kind=kind),
+            'expense_scan_error_for_user': True,
+        })
 
     @staticmethod
     def _expense_scan_readable(attachment):
@@ -2122,6 +2200,10 @@ class HrExpense(models.Model):
                 # tags: checked after writing, since the recognised category
                 # may bring one.
                 check_category_tax = True
+        if self._expense_scan_duplicates(result.value('date'), result.value('total')):
+            items.append((_("Duplicate?"), 'duplicate',
+                          _("Another expense has the same receipt, or the same day and amount: check that "
+                            "this receipt was not entered twice.")))
         items += self._expense_scan_watched(result, company, items)
         # A field entered by hand before the scan only needs checking when it
         # differs from the receipt.
@@ -2133,6 +2215,7 @@ class HrExpense(models.Model):
         speaker = self.with_context(lang=self._expense_scan_policy_lang())
         values.update({
             'scan_state': 'partial' if items else 'done',
+            'expense_scan_error_for_user': False,
             'scan_engine': result.engine,
             'scan_duration': result.duration,
             'scan_score': round(result.mean_score * 100.0, 1),
