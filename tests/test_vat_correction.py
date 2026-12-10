@@ -436,7 +436,9 @@ class TestVatCorrection(common.TransactionCase):
 
     def test_no_warning_before_the_reimbursement(self):
         expense = self.expense()
-        self.assertEqual(expense.state, 'posted')
+        # Posted, not reimbursed: Odoo 20 keeps the expense "approved" until then.
+        self.assertEqual(expense.account_move_id.state, 'posted')
+        self.assertNotIn(expense.state, ('in_payment', 'paid'))
         wizard = self.wizard(expense)
         self.assertFalse(wizard.needs_confirmation)
         self.assertFalse(wizard.cycle_warning)

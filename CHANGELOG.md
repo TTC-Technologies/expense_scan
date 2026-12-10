@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.0.3.7.4 — 2026-12-10
+
+- Odoo 20 keeps an expense paid by the employee "approved" until it is reimbursed, its entry already posted (Odoo's
+  "simplify the expense flow" of October 2026): its VAT can be corrected as soon as the entry is posted, and its
+  re-invoicing is locked from then on, as before with the "posted" state.
+
 ## 20.0.3.7.3 — 2026-12-10
 
 - Mileage scales: a refused trip no longer counts in the distance of the year, and the later draft trips of the

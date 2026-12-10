@@ -575,7 +575,8 @@ class HrExpense(models.Model):
         self.ensure_one()
         if not self.is_editable and not self.env.su:
             raise AccessError(_("You cannot edit this expense."))
-        if self.state in ('posted', 'in_payment', 'paid', 'refused') or self.expense_scan_invoice_id:
+        # An expense is locked once its entry is posted, even when Odoo 20 still shows it approved.
+        if self.state in ('posted', 'in_payment', 'paid', 'refused') or self.expense_scan_invoice_id                 or self.sudo().account_move_id.state == 'posted':
             raise UserError(_("The re-invoicing of %s can no longer change.", self.name))
         if choice == 'todo' and self.state == 'approved':
             raise UserError(_("%s is approved: its re-invoicing has to stay decided.", self.name))

@@ -220,7 +220,8 @@ class HrExpense(models.Model):
         self.check_access('read')
         for expense in self.sudo():
             name = expense.name or expense.display_name
-            if expense.state not in POSTED_STATES:
+            # Odoo 20 keeps an expense paid by the employee "approved" until it is reimbursed, its entry posted.
+            if expense.state not in POSTED_STATES and expense.account_move_id.state != 'posted':
                 raise UserError(_("%s is not posted: its VAT cannot be corrected yet.", name))
             if expense.account_move_id.state != 'posted':
                 raise UserError(_("The journal entry of %s is not posted.", name))
