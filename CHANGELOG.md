@@ -6,8 +6,9 @@
   vehicle are priced again at once (the refusal goes through the approval, which the module did not follow).
 - Mileage scales: a trip already saved and edited in its form is no longer counted among the trips before it, so the
   amount shown while editing is the one saved.
-- Mileage scales: the vehicles of the employees entered before the company had its categories take their category
-  when the categories are created.
+- Mileage scales: a company created after the installation, or whose country is entered later, starts with the
+  scales of its country (France, United Kingdom), as the companies present at the installation did; the vehicles of
+  its employees entered before take their category.
 
 ## 19.0.3.7.2 — 2026-12-09
 
