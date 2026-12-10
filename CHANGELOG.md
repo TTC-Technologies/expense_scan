@@ -15,6 +15,10 @@
   all); an employee reads the sheets of their own expenses only, and those they generated.
 - Receipt tax of a refund: an expense with a negative total carries a negative tax, as on a credit note (it was
   refused); a tax of the other sign than the total is refused.
+- ECB rates: a gap in the rates of any length (the task stopped for longer than the ninety days of the daily file) is
+  filled with the rate of each receipt's day, for the expenses not posted yet; a posted expense, or an amount
+  converted by hand, is left. A rate dated after the expense no longer counts as a rate: the check point "no exchange
+  rate" shows.
 
 ## 19.0.3.7.2 — 2026-12-09
 

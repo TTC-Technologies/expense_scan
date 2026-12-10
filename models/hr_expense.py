@@ -2188,9 +2188,9 @@ class HrExpense(models.Model):
             _logger.info("expense_scan: timings expense=%s %s", self.id, result.timer)
 
     def _expense_scan_missing_rate(self, currency_id=None):
-        """Tell whether the expense currency has no exchange rate in Odoo.
+        """Tell whether the expense currency has no exchange rate in Odoo on the date of the expense or before.
 
-        Odoo then converts one for one, without a warning.
+        Odoo then converts one for one, or at a rate from later, without a warning.
         """
         self.ensure_one()
         currency = self.env['res.currency'].browse(currency_id) if currency_id \
@@ -2198,8 +2198,10 @@ class HrExpense(models.Model):
         company = self.company_id or self.env.company
         if not currency or currency == company.currency_id:
             return False
+        # A rate dated after the expense does not count: Odoo would convert at its oldest rate, from later.
+        date = self.date or fields.Date.context_today(self)
         return not self.env['res.currency.rate'].sudo().search_count([
-            ('currency_id', '=', currency.id),
+            ('currency_id', '=', currency.id), ('name', '<=', date),
             '|', ('company_id', '=', False), ('company_id', 'parent_of', company.id),
         ], limit=1)
 

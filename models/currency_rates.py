@@ -32,6 +32,8 @@ ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
 #: than the rates already known.
 ECB_HISTORY_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
 ECB_TIMEOUT = 15
+#: Days without a published rate that are not a gap: a weekend, or Easter (Thursday to Tuesday).
+ECB_CLOSED_DAYS = 5
 
 
 def parse_ecb(xml_text):
@@ -101,25 +103,36 @@ class ResCurrency(models.Model):
 
     @api.model
     def _expense_scan_backfill_old_expenses(self, companies):
-        """Rate of its own day for a draft expense older than the rates known.
+        """Rate of its own day for an expense not posted yet, whatever the gap in the rates known.
 
-        Without it, Odoo converts a receipt of 2024 at the oldest rate it
-        has, from months later. The whole history is downloaded only then,
-        and only the rates of the days concerned are created.
+        Without it, Odoo converts a receipt of 2024 at the oldest rate it has, from months later; and
+        when the task stopped for longer than the ninety days of the daily file, the receipts of that gap
+        at the last rate before it. The whole history is downloaded only then, and only the rates of the
+        days concerned are created. A posted expense is never touched, nor an amount converted by hand.
         """
         Rate = self.env['res.currency.rate'].sudo()
         history = None
         for company in companies:
             expenses = self.env['hr.expense'].sudo().search([
-                ('company_id', '=', company.id), ('state', '=', 'draft'),
+                ('company_id', '=', company.id), ('state', 'in', ('draft', 'submitted', 'approved')),
                 ('currency_id', '!=', company.currency_id.id), ('date', '!=', False)])
-            old = self.env['hr.expense']
+            old = []
             for expense in expenses:
+                if expense.account_move_id.state == 'posted':
+                    continue
                 known = Rate.search([('currency_id', '=', expense.currency_id.id),
                                      ('company_id', '=', company.id),
-                                     ('name', '<=', expense.date)], limit=1)
-                if not known:
-                    old |= expense
+                                     ('name', '<=', expense.date)], order='name desc', limit=1)
+                # The ECB publishes on working days: a few days without a rate are the weekend or a
+                # holiday (Easter: Thursday to Tuesday), more is a gap.
+                if known and (expense.date - known.name).days <= ECB_CLOSED_DAYS:
+                    continue
+                automatic = expense.currency_id._convert(
+                    expense.total_amount_currency, company.currency_id, company, expense.date)
+                company_currency = company.currency_id
+                by_hand = company_currency.compare_amounts(expense.total_amount, automatic) != 0                     and company_currency.compare_amounts(expense.total_amount, expense.total_amount_currency) != 0
+                if not by_hand:
+                    old.append(expense)
             if not old:
                 continue
             if history is None:
@@ -136,8 +149,7 @@ class ResCurrency(models.Model):
                 day = max(days)
                 self._expense_scan_create_ecb_rates(
                     {day: history[day]}, company, expense.currency_id)
-                # Converted before at a later rate: converted again at the
-                # rate of its day.
+                # Converted before at another day's rate: converted again at the rate of its day.
                 expense.total_amount = expense.currency_id._convert(
                     expense.total_amount_currency, company.currency_id, company, expense.date)
 
