@@ -39,3 +39,4 @@ from . import test_mileage_edges
 from . import test_scan_edges
 from . import test_mileage_limits
 from . import test_security_rights
+from . import test_mileage_ign

@@ -54,6 +54,10 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.expense_scan_ecb_rates', readonly=False)
     expense_scan_route_url = fields.Char(
         related='company_id.expense_scan_route_url', readonly=False)
+    expense_scan_route_ign = fields.Boolean(
+        related='company_id.expense_scan_route_ign', readonly=False)
+    expense_scan_route_optimization = fields.Selection(
+        related='company_id.expense_scan_route_optimization', readonly=False)
     expense_scan_geocoder_url = fields.Char(
         related='company_id.expense_scan_geocoder_url', readonly=False)
     expense_scan_map_tiles_url = fields.Char(

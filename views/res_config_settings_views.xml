@@ -73,7 +73,16 @@
                          company_dependent="1"
                          help="The distance of a mileage expense from its start and its end, with the route picture as the receipt">
                     <div class="content-group">
-                        <div class="row mt-2">
+                        <div class="mt-2">
+                            <field name="expense_scan_route_ign"/>
+                            <label for="expense_scan_route_ign"/>
+                        </div>
+                        <div class="row" invisible="not expense_scan_route_ign">
+                            <label for="expense_scan_route_optimization" class="col-lg-4 o_light_label"/>
+                            <field name="expense_scan_route_optimization" class="col-lg-8" widget="radio"
+                                   options="{'horizontal': true}"/>
+                        </div>
+                        <div class="row">
                             <label for="expense_scan_route_url" class="col-lg-4 o_light_label"/>
                             <field name="expense_scan_route_url" class="col-lg-8"
                                    placeholder="empty: straight line + 25 %"/>

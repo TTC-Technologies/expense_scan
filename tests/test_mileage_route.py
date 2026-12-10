@@ -23,13 +23,17 @@ OSRM = {"code": "Ok", "routes": [{"distance": 75415.7, "duration": 3190.8,
 class FakeMap:
     """Answers of the map services, and the requests made."""
 
-    def __init__(self, route=OSRM, places=None, down=False):
+    def __init__(self, route=OSRM, places=None, down=False, ign=None, ign_down=False):
         self.route, self.places, self.down, self.urls = route, places or {}, down, []
+        self.ign, self.ign_down = ign, ign_down
 
     def __call__(self, url):
         self.urls.append(url)
-        if self.down:
+        if self.down or (self.ign_down and "/navigation/itineraire" in url):
             raise OSError("service unreachable")
+        if "/navigation/itineraire" in url:
+            # Without an answer set, the Géoplateforme says it found no route.
+            return json.dumps(self.ign or {"message": "no Route matched with those values"}).encode()
         if "/route/v1/" in url:
             return json.dumps(self.route).encode()
         for text, (lat, lon, label) in self.places.items():
