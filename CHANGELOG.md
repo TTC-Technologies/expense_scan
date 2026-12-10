@@ -2,9 +2,10 @@
 
 ## 20.0.3.7.7 — 2026-12-10
 
-- Rights: a generated expense sheet is made by the module only. An employee could create one, or change one of
-  theirs, through the API with the expenses of a colleague, then build its files and read their receipts. Its user
-  now only renames it, and the files are built only from expenses the user still reads.
+- Rights: a generated expense sheet is made by the module only. An employee could create one through the API, or
+  change one of theirs, with the expenses or the people of a colleague. Its user now only renames it; the files
+  are built again only if the user still reads all its expenses (Odoo hid the others, and the sheet came out short
+  of them).
 - Rights: once posted, an expense keeps its amount, quantity, date, employee, category, currency and payment mode,
   whoever writes through the API (Odoo checked only the taxes, the account, the analytic distribution and the
   manager); an approved one too, for a user who may no longer edit it.
