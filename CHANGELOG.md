@@ -1,5 +1,18 @@
 # Changelog
 
+## 19.0.3.8.0 — 2026-12-10
+
+- Mileage by route: a trip in France is measured by the Géoplateforme of the IGN, the French public map service
+  (road network of the BD TOPO, open licence Etalab 2.0, no key). Abroad, or when it does not answer, the OSRM
+  server measures it as before, then the straight line. The Géoplateforme brings a place out of France to the
+  nearest French road without saying so: an end moved by more than a kilometre sends the trip to OSRM.
+- Mileage by route: the IGN measures the shortest route by default, the distance a control accepts without other
+  reason; the settings can choose the fastest one, or switch the IGN off. The expense keeps which service measured
+  it, shown next to the distance and written on the route picture.
+- Mileage by route: a distance declared other than the route's asks for its reason (a detour for the job, a road
+  closed), kept with the expense and with the same trip made again. A distance typed in the form with its reason
+  is no longer replaced by the route's when the expense is saved.
+
 ## 19.0.3.7.6 — 2026-12-10
 
 - Rights: a generated expense sheet is made by the module only. An employee could create one through the API, or

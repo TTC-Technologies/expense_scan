@@ -287,6 +287,12 @@ msgstr "%(label)s %(rate)s %%"
 
 #. module: expense_scan
 #. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "%(name)s: the route measures %(km)s km, %(declared)s km are declared. Give the reason of the difference (a detour for the job, a road closed...)."
+msgstr "%(name)s: rutten mäter %(km)s km, %(declared)s km har angetts. Ange skälet till skillnaden (en omväg i tjänsten, en avstängd väg...)."
+
+#. module: expense_scan
+#. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "%(rate)s — %(amount)s"
 msgstr "%(rate)s — %(amount)s"
@@ -1509,6 +1515,11 @@ msgid "Description taken from the expense of the same trip: %s"
 msgstr "Beskrivningen hämtad från utlägget för samma resa: %s"
 
 #. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Detour for the job, road closed..."
+msgstr "Omväg i tjänsten, avstängd väg..."
+
+#. module: expense_scan
 #: model:ir.model.fields.selection,name:expense_scan.selection__expense_scan_policy_rule__meal_period__dinner
 msgid "Dinner"
 msgstr "Middag"
@@ -1560,6 +1571,11 @@ msgstr "Redan körd sträcka"
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_employee_vehicle_view_form
 msgid "Distance already driven this year"
 msgstr "Redan körd sträcka i år"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_corrected
+msgid "Distance changed"
+msgstr "Ändrat avstånd"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_project_domain
@@ -2116,6 +2132,11 @@ msgid "Fast: about three times faster, a few more receipts to correct."
 msgstr "Snabb: ungefär tre gånger snabbare, några fler kvitton att rätta."
 
 #. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_route_optimization__fastest
+msgid "Fastest"
+msgstr "Snabbaste"
+
+#. module: expense_scan
 #: model:expense.scan.export.template,name:expense_scan.export_template_basic
 msgid "Fiche de frais (modèle de base)"
 msgstr ""
@@ -2491,6 +2512,11 @@ msgstr "Jag har kontrollerat med min redovisningskonsult"
 #: model:ir.model.fields,field_description:expense_scan.field_res_currency_rate__id
 msgid "ID"
 msgstr "ID"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__hr_expense__expense_scan_route_source__ign
+msgid "IGN Géoplateforme"
+msgstr "IGN Géoplateforme"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_sheet_archive__message_needaction
@@ -3258,16 +3284,15 @@ msgid "OCR model folder"
 msgstr "Mapp för OCR-modeller"
 
 #. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__hr_expense__expense_scan_route_source__osrm
+msgid "OSRM"
+msgstr "OSRM"
+
+#. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_url
 #: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_url
-msgid ""
-"OSRM server that gives the road distance of a mileage expense. The public "
-"one is meant for light use: a company with many routes runs its own. Empty: "
-"the straight line, lengthened by a quarter."
-msgstr ""
-"OSRM-server som ger vägsträckan för en milersättning. Den offentliga är "
-"avsedd för lätt användning: ett företag med många resvägar kör en egen. Tom:"
-" fågelvägen, förlängd med en fjärdedel."
+msgid "OSRM server that gives the road distance of a mileage expense outside France, or when the IGN does not answer. The public one is meant for light use: a company with many routes runs its own. Empty: the straight line, lengthened by a quarter."
+msgstr "OSRM-server som ger vägavståndet för en milersättning utanför Frankrike, eller när IGN inte svarar. Den offentliga är avsedd för lätt användning: ett företag med många rutter kör en egen. Tom: den raka linjen, förlängd med en fjärdedel."
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_wide_split
@@ -3801,6 +3826,11 @@ msgstr ""
 "skanningen långsammare."
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_reason
+msgid "Reason of the distance"
+msgstr "Skäl till avståndet"
+
+#. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "Receipt"
@@ -4139,8 +4169,15 @@ msgstr "Rotera åt höger"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_summary
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_route_optimization
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_route_optimization
 msgid "Route"
 msgstr "Resväg"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_source
+msgid "Route measured by"
+msgstr "Rutt mätt av"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_path
@@ -4166,6 +4203,18 @@ msgstr "Vägtjänst"
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route: IGN Géoplateforme (BD TOPO) · map data © OpenStreetMap contributors"
+msgstr "Rutt: IGN Géoplateforme (BD TOPO) · kartdata © OpenStreetMap-bidragsgivare"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route: IGN Géoplateforme (BD TOPO) · map © %s"
+msgstr "Rutt: IGN Géoplateforme (BD TOPO) · karta © %s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route: OSRM · map data © OpenStreetMap contributors"
 msgstr "Resväg: OSRM · kartdata © OpenStreetMaps bidragsgivare"
 
@@ -4180,6 +4229,12 @@ msgstr "Resväg: OSRM · karta © %s"
 #: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route: OSRM · map © IGN – Plan IGN"
 msgstr ""
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_route_ign
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_route_ign
+msgid "Routes in France by the IGN"
+msgstr "Rutter i Frankrike via IGN"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_policy_rule__name
@@ -4392,6 +4447,11 @@ msgstr "Andel av läsningarna som ändrats av någon, ifyllda fält inräknade."
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_export_template__sheet_name
 msgid "Sheet"
 msgstr "Blad"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_route_optimization__shortest
+msgid "Shortest"
+msgstr "Kortaste"
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
@@ -4795,6 +4855,11 @@ msgid "The distance counts twice: there and back."
 msgstr "Sträckan räknas två gånger: dit och tillbaka."
 
 #. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_corrected
+msgid "The distance declared is not the one of the route measured."
+msgstr "Det angivna avståndet är inte den uppmätta ruttens."
+
+#. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
 msgid ""
 "The distance of a mileage expense from its start and its end, with the route"
@@ -5058,6 +5123,18 @@ msgid "The retouched image is too large (%(size)d MB, limit %(max)d MB)."
 msgstr "Den redigerade bilden är för stor (%(size)d MB, gräns %(max)d MB)."
 
 #. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_ign
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_ign
+msgid "The road distance of a trip in France comes from the Géoplateforme of the IGN, the French public map service (road network of the BD TOPO, open licence, no key). Abroad, or when it does not answer, the route service below is asked."
+msgstr "Vägavståndet för en resa i Frankrike kommer från IGN:s Géoplateforme, den franska offentliga karttjänsten (vägnätet i BD TOPO, öppen licens, ingen nyckel). Utomlands, eller när den inte svarar, tillfrågas ruttjänsten nedan."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_optimization
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_optimization
+msgid "The route measured by the IGN: the shortest one, the distance a control accepts without other reason, or the fastest one, as most drivers take. The other route service gives the fastest one only. A longer trip is declared by the employee, with its reason."
+msgstr "Rutten som IGN mäter: den kortaste, avståndet som en kontroll godtar utan annan motivering, eller den snabbaste, som de flesta förare kör. Den andra ruttjänsten ger bara den snabbaste. En längre resa anges av den anställde, med sitt skäl."
+
+#. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_policy__partner_ids
 msgid ""
 "The rules apply to the projects of these customers and of their branches."
@@ -5081,6 +5158,11 @@ msgid ""
 "The selected expenses do not all have the same answer. Which one should they"
 " all take?"
 msgstr "De valda utläggen har inte samma svar. Vilket ska de alla få?"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_source
+msgid "The service that gave the distance; empty when it was estimated or typed."
+msgstr "Tjänsten som gav avståndet; tomt när det uppskattades eller skrevs in."
 
 #. module: expense_scan
 #. odoo-python
@@ -5670,6 +5752,11 @@ msgstr "Var reglerna kommer ifrån, datum för senaste uppdatering..."
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
 msgid "Which software reads the receipts, and how"
 msgstr "Vilket program som läser kvittona och hur"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_reason
+msgid "Why the distance declared differs from the route measured: a detour for the job, a road closed, a stop on the way. Asked when the kilometres are changed by hand."
+msgstr "Varför det angivna avståndet skiljer sig från den uppmätta rutten: en omväg i tjänsten, en avstängd väg, ett stopp på vägen. Krävs när kilometrarna ändras för hand."
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_policy

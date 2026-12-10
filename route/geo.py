@@ -3,9 +3,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 """Geocoding, road distance and route picture.
 
-The services are OpenStreetMap's: a Nominatim search for the addresses and
-an OSRM server for the route, both replaceable in the settings by one's
-own. Their data is © OpenStreetMap contributors (ODbL): the picture says it.
+The addresses are searched by Nominatim, OpenStreetMap's geocoder. The route in
+France comes from the Géoplateforme of the IGN (road network of the BD TOPO,
+open licence Etalab 2.0, no key); elsewhere, or when it does not answer, from
+an OSRM server on OpenStreetMap's data (ODbL). Each can be replaced in the
+settings by one's own; the picture says whose the route is.
 The map under the route comes from the national map of the country the route is in
 (France, Switzerland, Spain, Germany: open data, no key), or from any tile server set
 instead.
@@ -13,6 +15,7 @@ instead.
 import io
 import json
 import math
+import re
 import urllib.parse
 from dataclasses import dataclass, field
 from typing import List, Tuple
@@ -23,6 +26,13 @@ ROAD_FACTOR = 1.25
 EARTH_RADIUS_KM = 6371.0088
 #: Longest route believed for one expense.
 MAX_ROUTE_KM = 3000.0
+#: Route service of the Géoplateforme (IGN): France, overseas included; 10 requests a second per address.
+IGN_ROUTE = "https://data.geopf.fr/navigation/itineraire"
+#: Furthest the Géoplateforme may move an end of the route to reach its roads. Further, the place is not
+#: in France: the service takes the nearest French road instead of saying so (Barcelona ends near the border).
+IGN_SNAP_KM = 1.0
+#: The numbers of roads among the names the Géoplateforme gives ("N88", "A 61", "D 820").
+ROAD_NUMBER = re.compile(r"^(A|N|D|M|E|RN|RD)\s?(\d+[A-Z]?)$")
 #: Plan IGN of the Géoplateforme: France and its borders, open licence (Etalab 2.0), no key needed.
 IGN_TILES = ("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0"
              "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png"
@@ -145,6 +155,52 @@ def road_route(fetch, base, start, end):
                  roads=main_roads(best, km))
 
 
+def ign_route_url(base, start, end, optimization="fastest"):
+    params = {"resource": "bdtopo-osrm", "profile": "car", "optimization": optimization,
+              "start": "%.6f,%.6f" % (start.lon, start.lat), "end": "%.6f,%.6f" % (end.lon, end.lat),
+              "geometryFormat": "polyline", "getSteps": "true", "distanceUnit": "meter", "timeUnit": "second"}
+    return "%s?%s" % (base.rstrip("/?"), urllib.parse.urlencode(params))
+
+
+def _lon_lat(text):
+    try:
+        lon, lat = (float(value) for value in str(text).split(","))
+    except (TypeError, ValueError):
+        return None
+    return lat, lon
+
+
+def ign_route(fetch, base, start, end, optimization="fastest"):
+    """The road route of the Géoplateforme from ``start`` to ``end``, or ``None``.
+
+    ``None`` too when an end lies out of its roads (another country): the
+    service would answer with the nearest French road.
+    """
+    data = json.loads(fetch(ign_route_url(base, start, end, optimization)))
+    if not isinstance(data, dict) or not data.get("distance"):
+        return None
+    for asked, found in ((start, data.get("start")), (end, data.get("end"))):
+        found = _lon_lat(found)
+        if found is None or haversine_km((asked.lat, asked.lon), found) > IGN_SNAP_KM:
+            return None
+    km = float(data["distance"]) / 1000.0
+    if not 0 < km <= MAX_ROUTE_KM:
+        return None
+    path = simplify(decode_polyline(data["geometry"])) if isinstance(data.get("geometry"), str) else []
+    steps = [step for portion in data.get("portions") or [] for step in portion.get("steps") or []]
+    return Route(km=km, minutes=float(data.get("duration") or 0.0) / 60.0,
+                 path=path or [(start.lat, start.lon), (end.lat, end.lon)], source="ign",
+                 roads=main_roads({"legs": [{"steps": [
+                     dict(step, ref=road_number((step.get("attributes") or {}).get("name"))) for step in steps]}]},
+                     km))
+
+
+def road_number(name):
+    """The number of a road in a name of the Géoplateforme ("N88" gives "N 88"), or ``""``."""
+    match = ROAD_NUMBER.match(str(name or "").strip().upper())
+    return "%s %s" % match.groups() if match else ""
+
+
 def simplify(path, share=3000.0):
     """The path without the points the picture would not show (Ramer-Douglas-Peucker).
 
@@ -248,12 +304,19 @@ def estimated_route(start, end):
                  path=[(start.lat, start.lon), (end.lat, end.lon)], estimated=True)
 
 
-def find_route(fetch, base, start, end):
-    """Road route if the service answers, otherwise the estimate."""
-    if base:
+def find_route(fetch, base, start, end, ign=None, optimization="fastest"):
+    """Road route of the first service that answers, otherwise the estimate.
+
+    ``ign``: address of the Géoplateforme, asked first; ``base``: the OSRM
+    server, asked when the Géoplateforme has no route (abroad) or does not
+    answer. OSRM gives the fastest route only.
+    """
+    for service, url in ((ign_route, ign), (road_route, base)):
+        if not url:
+            continue
         try:
-            found = road_route(fetch, base, start, end)
-        except Exception:  # noqa: BLE001 - a service down falls back on the estimate
+            found = service(fetch, url, start, end, optimization) if service is ign_route                 else service(fetch, url, start, end)
+        except Exception:  # noqa: BLE001 - a service down falls back on the next one
             found = None
         if found:
             return found
