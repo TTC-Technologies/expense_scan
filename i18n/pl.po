@@ -346,6 +346,12 @@ msgstr "%s należy do innej firmy."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
+msgid "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask an expense manager."
+msgstr "Nie można już zmienić %s: wydatek jest zatwierdzony lub zaksięgowany. Najpierw przywróć go do wersji roboczej albo zwróć się do osoby zarządzającej wydatkami."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
 msgid ""
 "%s covers read: a business meal. Write the names and companies of the guests"
 " in the notes."
@@ -3369,6 +3375,12 @@ msgid ""
 msgstr ""
 "Można opłacić tylko wydatki zatwierdzone lub zaksięgowane:\n"
 "%s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "Only the name of a generated expense sheet can be changed."
+msgstr "Można zmienić tylko nazwę wygenerowanego zestawienia wydatków."
 
 #. module: expense_scan
 #. odoo-javascript

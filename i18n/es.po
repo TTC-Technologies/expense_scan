@@ -347,6 +347,12 @@ msgstr "%s pertenece a otra empresa."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
+msgid "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask an expense manager."
+msgstr "%s ya no se puede modificar: está aprobado o contabilizado. Vuelva a ponerlo en borrador primero, o pregunte a un responsable de gastos."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
 msgid ""
 "%s covers read: a business meal. Write the names and companies of the guests"
 " in the notes."
@@ -3374,6 +3380,12 @@ msgid ""
 msgstr ""
 "Solo se pueden pagar gastos aprobados o contabilizados:\n"
 "%s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "Only the name of a generated expense sheet can be changed."
+msgstr "Solo se puede modificar el nombre de una hoja de gastos generada."
 
 #. module: expense_scan
 #. odoo-javascript

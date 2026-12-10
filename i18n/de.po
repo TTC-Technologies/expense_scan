@@ -352,6 +352,12 @@ msgstr "%s gehört zu einem anderen Unternehmen."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
+msgid "%s can no longer be changed: it is approved or posted. Reset it to draft first, or ask an expense manager."
+msgstr "%s kann nicht mehr geändert werden: Die Ausgabe ist genehmigt oder gebucht. Setzen Sie sie zuerst auf Entwurf zurück, oder wenden Sie sich an einen Spesenverantwortlichen."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
 msgid ""
 "%s covers read: a business meal. Write the names and companies of the guests"
 " in the notes."
@@ -3401,6 +3407,12 @@ msgid ""
 msgstr ""
 "Nur genehmigte oder gebuchte Ausgaben können bezahlt werden:\n"
 "%s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "Only the name of a generated expense sheet can be changed."
+msgstr "Nur der Name einer erstellten Spesenabrechnung kann geändert werden."
 
 #. module: expense_scan
 #. odoo-javascript

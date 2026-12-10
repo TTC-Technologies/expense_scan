@@ -189,6 +189,7 @@ class HrExpense(models.Model):
 
     def action_expense_scan_open_vat_moves(self):
         self.ensure_one()
+        self.check_access('read')
         return self._expense_scan_vat_moves_action(self.sudo().expense_scan_vat_move_ids)
 
     @api.model
