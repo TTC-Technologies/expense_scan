@@ -120,11 +120,13 @@ class TestExpenseMileageEdges(MileageScaleCase):
         self.assertFalse(car.scale_vehicle_id)
         other.country_id = self.env.ref('base.uk')
         self.assertTrue(other.expense_mileage_vehicle_ids)
-        # The vehicle entered before takes the category of the country now (a single one in the United Kingdom).
+        # The vehicle entered before takes the category of the country now (a single one for cars in the
+        # United Kingdom).
         self.assertEqual(car.scale_vehicle_id.company_id, other)
         # A company that has its categories keeps them when its country changes.
+        categories = other.expense_mileage_vehicle_ids
         other.country_id = self.env.ref('base.fr')
-        self.assertEqual(len(other.expense_mileage_vehicle_ids), 1)
+        self.assertEqual(other.expense_mileage_vehicle_ids, categories)
 
     # -- decimals and rounding --------------------------------------------------------------
 

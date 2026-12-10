@@ -1,5 +1,20 @@
 # Changelog
 
+## 20.0.3.7.6 — 2026-12-10
+
+- Mileage scales: the trips already submitted or approved keep their amount, and the next trip of the vehicle
+  makes the amount paid for the year the scale of the distance driven. A trip entered late, dated before trips
+  already approved, no longer pays its kilometres at the rate of the first bracket; a trip refused after a later
+  one was approved, or a category corrected during the year, is settled on the next trip. A trip is never
+  negative.
+- Mileage scales: a new fiscal power, fuel, category or starting distance of a vehicle prices again its trips not
+  submitted yet.
+- Mileage scales: motorcycles and mopeds have their own scales, French (motorcycles of 1 or 2 CV, 3 to 5 CV, over
+  5 CV, mopeds of 50 cm3 or less, and their electric ones raised by 20 %) and British (24 p a mile). The vehicles
+  and the categories have a type (car, motorcycle, moped); the French and British companies already set up get the
+  two-wheeler scales at the update.
+- A distance cannot be negative.
+
 ## 20.0.3.7.5 — 2026-12-10
 
 - Scan of a file that cannot be read: a Word, Excel or other file type, an empty file, or a damaged image (truncated,
