@@ -24,6 +24,11 @@ class TestAccountingFields(common.TransactionCase):
             [(False, 'form')])['views']['form']['arch']
 
     def test_a_manager_without_analytic_accounting_sees_neither(self):
+        # A database where analytic or full accounting is switched on gives these groups to every internal user.
+        group_user = self.env.ref('base.group_user')
+        group_user.implied_ids -= (self.env.ref('analytic.group_analytic_accounting')
+                                   + self.env.ref('account.group_account_readonly')
+                                   + self.env.ref('account.group_account_user'))
         arch = self.form(self.user('manager', 'hr_expense.group_hr_expense_manager'))
         self.assertNotIn('name="analytic_distribution"', arch)
         self.assertNotIn('name="account_id"', arch)
