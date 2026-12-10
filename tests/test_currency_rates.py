@@ -127,7 +127,8 @@ class TestEcbRates(common.TransactionCase):
         history = io.BytesIO()
         with zipfile.ZipFile(history, 'w') as archive:
             archive.writestr('eurofxref-hist.csv', (
-                "Date,USD,SEK,XTZ,\n2024-11-28,1.05,11.5,%s,\n2024-01-10,1.04,11.4,%s,\n" % (2 * unit, 4 * unit)))
+                "Date,USD,SEK,XTZ,\n2024-11-28,1.05,11.5,%s,\n2024-11-27,1.05,11.5,%s,\n"
+                "2024-01-10,1.04,11.4,%s,\n" % (2 * unit, 2 * unit, 4 * unit)))
         daily = ECB_XML % {'xtz': '3.0'}
         Model = type(self.Currency)
         with patch.object(Model, '_expense_scan_ecb_download', autospec=True, return_value=daily), \
