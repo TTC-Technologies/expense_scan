@@ -105,7 +105,9 @@ class TestExpenseMileageScale(MileageScaleCase):
             'name': "Société FR test", 'country_id': self.env.ref('base.fr').id})
         self.env['expense.mileage.scale']._expense_scan_scale_init()
         vehicles = france.expense_mileage_vehicle_ids
-        self.assertEqual(len(vehicles), 10)
+        # Cars (5 thermal, 5 electric), motorcycles (3 and 3) and mopeds (1 and 1).
+        self.assertEqual(len(vehicles), 18)
+        self.assertEqual(len(vehicles.filtered(lambda vehicle: vehicle.vehicle_type == 'car')), 10)
         electric = self.env['expense.mileage.vehicle']._category_for(france, 4, True)
         self.assertIn('4 CV', electric.name)
         self.assertTrue(electric.electric)
@@ -118,7 +120,7 @@ class TestExpenseMileageScale(MileageScaleCase):
         scale.line_ids.filtered(lambda line: line.distance_from == 0).rate = 0.8
         self.env['expense.mileage.scale']._expense_scan_scale_init()
         self.assertIn(0.8, scale.line_ids.mapped('rate'))
-        self.assertEqual(len(france.expense_mileage_vehicle_ids), 10)
+        self.assertEqual(len(france.expense_mileage_vehicle_ids), 18)
 
     # -- the expenses -------------------------------------------------------------------------
 
