@@ -13,6 +13,8 @@
   routes of everyone; they still correct their home and the places they entered. HR changes the others.
 - Rights: a generated sheet made for several people is no longer readable by each of them (it holds the receipts of
   all); an employee reads the sheets of their own expenses only, and those they generated.
+- Receipt tax of a refund: an expense with a negative total carries a negative tax, as on a credit note (it was
+  refused); a tax of the other sign than the total is refused.
 
 ## 19.0.3.7.2 — 2026-12-09
 

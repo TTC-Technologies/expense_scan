@@ -526,8 +526,9 @@ class HrExpense(models.Model):
             # posting time, where the lack of a rate prevents carrying the
             # tax into the entry.
             return False
+        # A refund carries a negative total and a negative tax: the ceiling is compared in absolute value.
         if self.currency_id.compare_amounts(
-                self.scan_tax_amount, ceiling + TAX_ROUNDING_MARGIN) > 0:
+                abs(self.scan_tax_amount), abs(ceiling) + TAX_ROUNDING_MARGIN) > 0:
             self.scan_tax_amount = self.currency_id.round(ceiling)
             return True
         return False
@@ -559,7 +560,10 @@ class HrExpense(models.Model):
         for expense in self:
             if not expense.scan_tax_amount:
                 continue
-            if expense.scan_tax_amount < 0:
+            # The tax has the sign of the total: negative only on a refund, as on a credit note.
+            if expense.total_amount_currency < 0 < expense.scan_tax_amount:
+                raise ValidationError(_("On a refund, the receipt tax is negative, like the total."))
+            if expense.scan_tax_amount < 0 <= expense.total_amount_currency:
                 raise ValidationError(_("The receipt tax cannot be negative."))
             ceiling = expense._expense_scan_tax_ceiling()
             if ceiling is None:
@@ -569,7 +573,7 @@ class HrExpense(models.Model):
                 # rate prevents carrying the tax.
                 continue
             if expense.currency_id.compare_amounts(
-                    expense.scan_tax_amount, ceiling + TAX_ROUNDING_MARGIN) > 0:
+                    abs(expense.scan_tax_amount), abs(ceiling) + TAX_ROUNDING_MARGIN) > 0:
                 money = expense._expense_scan_money
                 raise ValidationError(_(
                     "Impossible receipt tax: %(entered)s is above the maximum of "

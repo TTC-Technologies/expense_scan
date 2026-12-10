@@ -565,3 +565,24 @@ class TestVatCorrection(common.TransactionCase):
         self.assertEqual(wizard._effective_mode(), 'none')
         wizard.mode = 'amount'
         self.assertEqual(wizard._effective_mode(), 'none', "the selection never takes it")
+
+    # -- a refund ----------------------------------------------------------------------------
+
+    def test_a_refund_carries_a_negative_tax_like_a_credit_note(self):
+        refund = self.expense(-12.0, scan_tax_amount=-2.0, post=False)
+        self.assertMoney(refund.tax_amount_currency, -2.0)
+        self.assertMoney(refund.untaxed_amount_currency, -10.0)
+        # Odoo posts no negative expense (a credit note does): the refund is approved, then settled by hand.
+        refund.action_submit()
+        refund._do_approve()
+        self.assertEqual(refund.state, 'approved')
+
+    def test_a_refund_tax_above_the_rate_is_refused_as_on_a_receipt(self):
+        with self.assertRaises(ValidationError):
+            self.expense(-12.0, scan_tax_amount=-5.0, post=False)
+
+    def test_a_tax_of_the_other_sign_than_the_total_is_refused(self):
+        with self.assertRaises(ValidationError):
+            self.expense(-12.0, scan_tax_amount=2.0, post=False)
+        with self.assertRaises(ValidationError):
+            self.expense(12.0, scan_tax_amount=-2.0, post=False)
