@@ -1,5 +1,14 @@
 # Changelog
 
+## 19.0.3.7.3 — 2026-12-10
+
+- Mileage scales: a refused trip no longer counts in the distance of the year, and the later draft trips of the
+  vehicle are priced again at once (the refusal goes through the approval, which the module did not follow).
+- Mileage scales: a trip already saved and edited in its form is no longer counted among the trips before it, so the
+  amount shown while editing is the one saved.
+- Mileage scales: the vehicles of the employees entered before the company had its categories take their category
+  when the categories are created.
+
 ## 19.0.3.7.2 — 2026-12-09
 
 - The month arrows also work from the quick filters "Current month" (the default one) and "Previous month": the

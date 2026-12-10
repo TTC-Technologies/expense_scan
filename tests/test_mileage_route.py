@@ -394,3 +394,26 @@ class TestMileageRoute(common.TransactionCase):
     def test_an_employee_cannot_delete_a_place(self):
         with self.assertRaises(AccessError):
             self.albi.with_user(self.user).unlink()
+
+    def test_a_return_trip_follows_the_scale_of_the_vehicle(self):
+        """The return trip doubles the distance paid by the scale, and moves the later trips of the year."""
+        category = self.env['expense.mileage.vehicle'].create({'name': "Test route 4 CV", 'company_id': self.env.company.id})
+        self.env['expense.mileage.scale'].create({
+            'vehicle_id': category.id, 'year': 2020, 'method': 'marginal',
+            'line_ids': [(0, 0, {'distance_from': 0, 'rate': 0.6}), (0, 0, {'distance_from': 100, 'rate': 0.3})]})
+        self.env['expense.employee.vehicle'].create({
+            'name': "Clio", 'employee_id': self.employee.id, 'scale_vehicle_id': category.id})
+        fake, patched = self.fake()
+        with patched:
+            trip = self.env['hr.expense'].create({
+                'name': "Trajet", 'employee_id': self.employee.id, 'product_id': self.mileage.id,
+                'date': '2031-03-01', 'expense_scan_route_from_id': self.station.id,
+                'expense_scan_route_to_id': self.albi.id})
+            later = self.env['hr.expense'].create({
+                'name': "Trajet", 'employee_id': self.employee.id, 'product_id': self.mileage.id,
+                'date': '2031-03-02', 'quantity': 10})
+            self.assertAlmostEqual(trip.total_amount_currency, 75.4 * 0.6, places=2)
+            self.assertAlmostEqual(later.total_amount_currency, 10 * 0.6, places=2)
+            trip.expense_scan_round_trip = True
+        self.assertAlmostEqual(trip.total_amount_currency, 100 * 0.6 + 50.8 * 0.3, places=2)
+        self.assertAlmostEqual(later.total_amount_currency, 10 * 0.3, places=2)
