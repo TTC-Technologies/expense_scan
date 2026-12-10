@@ -47,6 +47,10 @@ class HrExpense(models.Model):
     expense_scan_route_km = fields.Float(
         string="One way (km)", digits=(16, 1), readonly=True, copy=False)
     expense_scan_route_minutes = fields.Float(readonly=True, copy=False)
+    expense_scan_route_source = fields.Selection(
+        [('ign', "IGN Géoplateforme"), ('osrm', "OSRM")], string="Route measured by",
+        readonly=True, copy=False,
+        help="The service that gave the distance; empty when it was estimated or typed.")
     expense_scan_route_estimated = fields.Boolean(
         string="Estimated distance", readonly=True, copy=False,
         help="No route service answered: the distance is the straight line lengthened "
@@ -73,7 +77,7 @@ class HrExpense(models.Model):
                 and expense._expense_scan_is_distance()
 
     @api.depends('expense_scan_route_km', 'expense_scan_route_minutes', 'expense_scan_round_trip',
-                 'expense_scan_route_estimated')
+                 'expense_scan_route_estimated', 'expense_scan_route_source')
     def _compute_expense_scan_route_summary(self):
         for expense in self:
             km = expense.expense_scan_route_km
@@ -88,6 +92,8 @@ class HrExpense(models.Model):
                 text += " · " + geo.format_minutes(expense.expense_scan_route_minutes)
             if expense.expense_scan_route_estimated:
                 text += " · " + _("estimated, no route found")
+            elif expense.expense_scan_route_source == 'ign':
+                text += " · IGN"
             expense.expense_scan_route_summary = text
 
     # ------------------------------------------------------------------
@@ -130,7 +136,9 @@ class HrExpense(models.Model):
         if (start.lat, start.lon) == (end.lat, end.lon):
             raise UserError(_("The start and the end of the route are the same place."))
         company = self.company_id or self.env.company
-        return geo.find_route(self._expense_scan_fetch, company.expense_scan_route_url, start, end)
+        return geo.find_route(self._expense_scan_fetch, company.expense_scan_route_url, start, end,
+                              ign=geo.IGN_ROUTE if company.expense_scan_route_ign else None,
+                              optimization=company.expense_scan_route_optimization or 'fastest')
 
     def _expense_scan_apply_route(self, route):
         """Distance, quantity and description from the route found."""
@@ -139,6 +147,7 @@ class HrExpense(models.Model):
         self.expense_scan_route_km = round(route.km, 1)
         self.expense_scan_route_minutes = route.minutes
         self.expense_scan_route_estimated = route.estimated
+        self.expense_scan_route_source = route.source or False
         self.expense_scan_route_path = self._expense_scan_path_json(route)
         self.expense_scan_route_roads = self._expense_scan_roads_json(route)
         if self.expense_scan_mileage:
@@ -191,6 +200,7 @@ class HrExpense(models.Model):
             'expense_scan_route_km': self.expense_scan_route_km,
             'expense_scan_route_minutes': self.expense_scan_route_minutes,
             'expense_scan_route_estimated': self.expense_scan_route_estimated,
+            'expense_scan_route_source': self.expense_scan_route_source,
             'expense_scan_route_path': self.expense_scan_route_path,
             'expense_scan_route_roads': self.expense_scan_route_roads,
             'expense_scan_route_name': self.expense_scan_route_name,
@@ -236,6 +246,7 @@ class HrExpense(models.Model):
                     'expense_scan_route_km': round(route.km, 1),
                     'expense_scan_route_minutes': route.minutes,
                     'expense_scan_route_estimated': route.estimated,
+                    'expense_scan_route_source': route.source or False,
                     'expense_scan_route_path': expense._expense_scan_path_json(route),
                     'expense_scan_route_roads': expense._expense_scan_roads_json(route),
                 }
@@ -292,7 +303,8 @@ class HrExpense(models.Model):
         except ValueError:
             roads = []
         return geo.Route(km=self.expense_scan_route_km, minutes=self.expense_scan_route_minutes,
-                         path=path, estimated=self.expense_scan_route_estimated, roads=roads)
+                         path=path, estimated=self.expense_scan_route_estimated, roads=roads,
+                         source=self.expense_scan_route_source or "")
 
     def _expense_scan_route_picture(self, route=None):
         """PNG of the route: the path, the places, the distance and the date."""
@@ -326,12 +338,19 @@ class HrExpense(models.Model):
             route, start, end, company.expense_scan_map_tiles_url, self._expense_scan_fetch,
             country_of=self._expense_scan_country_of(company))
         towns = []
+        ign = route.source == 'ign' and not route.estimated
         if background and credit:
-            attribution = env._("Route: OSRM · map © %s", credit) \
-                if not route.estimated else env._("Map © %s", credit)
+            if ign:
+                attribution = env._("Route: IGN Géoplateforme (BD TOPO) · map © %s", credit)
+            else:
+                attribution = env._("Route: OSRM · map © %s", credit) \
+                    if not route.estimated else env._("Map © %s", credit)
         else:
-            attribution = env._("Route: OSRM · map data © OpenStreetMap contributors") \
-                if not route.estimated else env._("Map data © OpenStreetMap contributors")
+            if ign:
+                attribution = env._("Route: IGN Géoplateforme (BD TOPO) · map data © OpenStreetMap contributors")
+            else:
+                attribution = env._("Route: OSRM · map data © OpenStreetMap contributors") \
+                    if not route.estimated else env._("Map data © OpenStreetMap contributors")
             if not background and not route.estimated:
                 # Without a map, the towns and road numbers show the way taken.
                 towns = geo.towns_along(self._expense_scan_fetch, company.expense_scan_geocoder_url, route.path,

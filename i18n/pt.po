@@ -2131,6 +2131,11 @@ msgstr ""
 "Rápido: cerca de três vezes mais rápido, mais alguns recibos a corrigir."
 
 #. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_route_optimization__fastest
+msgid "Fastest"
+msgstr "O mais rápido"
+
+#. module: expense_scan
 #: model:expense.scan.export.template,name:expense_scan.export_template_basic
 msgid "Fiche de frais (modèle de base)"
 msgstr ""
@@ -2509,6 +2514,11 @@ msgstr "Verifiquei com o meu contabilista"
 #: model:ir.model.fields,field_description:expense_scan.field_res_currency_rate__id
 msgid "ID"
 msgstr "ID"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__hr_expense__expense_scan_route_source__ign
+msgid "IGN Géoplateforme"
+msgstr "IGN Géoplateforme"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_sheet_archive__message_needaction
@@ -3280,16 +3290,15 @@ msgid "OCR model folder"
 msgstr "Pasta dos modelos OCR"
 
 #. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__hr_expense__expense_scan_route_source__osrm
+msgid "OSRM"
+msgstr "OSRM"
+
+#. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_url
 #: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_url
-msgid ""
-"OSRM server that gives the road distance of a mileage expense. The public "
-"one is meant for light use: a company with many routes runs its own. Empty: "
-"the straight line, lengthened by a quarter."
-msgstr ""
-"Servidor OSRM que dá a distância por estrada de uma despesa de "
-"quilometragem. O público destina-se a uso ligeiro: uma empresa com muitos "
-"percursos usa o seu. Vazio: a linha reta, alongada em um quarto."
+msgid "OSRM server that gives the road distance of a mileage expense outside France, or when the IGN does not answer. The public one is meant for light use: a company with many routes runs its own. Empty: the straight line, lengthened by a quarter."
+msgstr "Servidor OSRM que dá a distância rodoviária de uma despesa de quilometragem fora de França, ou quando o IGN não responde. O público destina-se a uma utilização ligeira: uma empresa com muitos itinerários usa o seu. Vazio: a linha reta, alongada de um quarto."
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_wide_split
@@ -4172,8 +4181,15 @@ msgstr "Rodar para a direita"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_summary
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_route_optimization
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_route_optimization
 msgid "Route"
 msgstr "Percurso"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_source
+msgid "Route measured by"
+msgstr "Itinerário medido por"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_path
@@ -4199,6 +4215,18 @@ msgstr "Serviço de percursos"
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route: IGN Géoplateforme (BD TOPO) · map data © OpenStreetMap contributors"
+msgstr "Itinerário: IGN Géoplateforme (BD TOPO) · dados do mapa © contribuidores do OpenStreetMap"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route: IGN Géoplateforme (BD TOPO) · map © %s"
+msgstr "Itinerário: IGN Géoplateforme (BD TOPO) · mapa © %s"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route: OSRM · map data © OpenStreetMap contributors"
 msgstr "Percurso: OSRM · dados do mapa © contribuidores do OpenStreetMap"
 
@@ -4213,6 +4241,12 @@ msgstr "Percurso: OSRM · mapa © %s"
 #: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route: OSRM · map © IGN – Plan IGN"
 msgstr ""
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_route_ign
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_route_ign
+msgid "Routes in France by the IGN"
+msgstr "Itinerários em França pelo IGN"
 
 #. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_policy_rule__name
@@ -4427,6 +4461,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_export_template__sheet_name
 msgid "Sheet"
 msgstr "Folha"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_route_optimization__shortest
+msgid "Shortest"
+msgstr "O mais curto"
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
@@ -5101,6 +5140,18 @@ msgstr ""
 "A imagem retocada é demasiado grande (%(size)d MB, limite %(max)d MB)."
 
 #. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_ign
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_ign
+msgid "The road distance of a trip in France comes from the Géoplateforme of the IGN, the French public map service (road network of the BD TOPO, open licence, no key). Abroad, or when it does not answer, the route service below is asked."
+msgstr "A distância rodoviária de uma viagem em França vem da Géoplateforme do IGN, o serviço público francês de cartografia (rede rodoviária da BD TOPO, licença aberta, sem chave). No estrangeiro, ou quando não responde, é consultado o serviço de itinerários abaixo."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_route_optimization
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_route_optimization
+msgid "The route measured by the IGN: the fastest one, as most drivers take, or the shortest one, often by smaller roads. The other route service gives the fastest one only."
+msgstr "O itinerário medido pelo IGN: o mais rápido, o que a maioria dos condutores faz, ou o mais curto, muitas vezes por estradas mais pequenas. O outro serviço de itinerários só dá o mais rápido."
+
+#. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_expense_scan_policy__partner_ids
 msgid ""
 "The rules apply to the projects of these customers and of their branches."
@@ -5126,6 +5177,11 @@ msgid ""
 msgstr ""
 "As despesas selecionadas não têm todas a mesma resposta. Qual devem tomar "
 "todas?"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_route_source
+msgid "The service that gave the distance; empty when it was estimated or typed."
+msgstr "O serviço que deu a distância; vazio quando foi estimada ou introduzida à mão."
 
 #. module: expense_scan
 #. odoo-python

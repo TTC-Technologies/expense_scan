@@ -140,6 +140,7 @@
                 <field name="expense_scan_route_km" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_minutes" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_estimated" invisible="1" force_save="1"/>
+                <field name="expense_scan_route_source" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_name" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_path" invisible="1" force_save="1"/>
                 <field name="expense_scan_route_roads" invisible="1" force_save="1"/>

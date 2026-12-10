@@ -282,16 +282,20 @@ and a **To**, and offers a **Return trip** switch.
   (type their name: the contact's address is used), and the places of
   *Configuration → Places* (airports, stations, sites). Anything else typed
   is looked up on the map and kept for the next times.
-- **Distance**: the road route between the two places, from an OSRM server;
-  the kilometres stay editable for a detour made for the job. When no route
+- **Distance**: the road route between the two places. In France, from the
+  Géoplateforme of the IGN (road network of the BD TOPO, public, no key),
+  fastest or shortest route as set; abroad, or when it does not answer, from
+  an OSRM server. The expense says which service measured it. The kilometres
+  stay editable for a detour made for the job. When no route
   service answers, the straight line lengthened by a quarter, marked as an
   estimate.
 - **Receipt**: a picture of the route, with both places, the distance and
   the date, is attached to the expense; *View the map* opens the route on
   openstreetmap.org.
-- **Services** (*Settings → Mileage by route*): OpenStreetMap's public servers
-  by default (Nominatim for addresses, as Odoo uses to place contacts, and
-  the OSRM demo server for routes). They are meant for light use: a company
+- **Services** (*Settings → Mileage by route*): the IGN for routes in France
+  (switched off there if need be), and OpenStreetMap's public servers by
+  default (Nominatim for addresses, as Odoo uses to place contacts, and the
+  OSRM demo server for the other routes). They are meant for light use: a company
   entering many routes points these settings to its own servers. The map
   under the route picture is the national map of the country of the route by
   default (France: Plan IGN of the Géoplateforme; Switzerland: swisstopo;
@@ -423,9 +427,9 @@ task erases it from submitted expenses older than **Keep the text read for**
 Commercial Code, art. L123-22; 0 = never). The image of the receipt stays:
 it is the accounting record.
 
-A mileage route sends the coordinates of its two places to the route service,
-and a place typed for the first time its text to the address search: the
-public OpenStreetMap servers by default, your own when set (*Settings →
+A mileage route sends the coordinates of its two places to the route services
+(the IGN's Géoplateforme, then OSRM), and a place typed for the first time its
+text to the address search: the public OpenStreetMap servers by default, your own when set (*Settings →
 Mileage by route*). An employee's home is offered to that employee only;
 the expense and its route picture show it by its name and town, its address
 stays with HR.
@@ -471,9 +475,11 @@ LGPL-3, like Odoo Community.
   only downloaded when an administrator loads it.
 - **Exchange rates** (optional): the euro reference rates of the European
   Central Bank, free to reuse with the source quoted.
-- **Routes** (optional): addresses found by Nominatim and road distances
-  from OSRM, both on OpenStreetMap data, © OpenStreetMap contributors (ODbL);
-  the route picture says so.
+- **Routes** (optional): road distances in France from the Géoplateforme of
+  the IGN (BD TOPO, open licence Etalab 2.0); addresses found by Nominatim
+  and other road distances from OSRM, both on OpenStreetMap data,
+  © OpenStreetMap contributors (ODbL); the route picture says whose the route
+  is.
 - The category icons are drawn for the module, in the style of Odoo's own.
 
 ## Supporting the project
