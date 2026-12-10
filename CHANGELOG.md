@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.8.2 — 2026-12-12
+
+- Re-invoicing: the VAT the company cannot recover (partly deductible tax) is charged to the customer; a mileage or flat-rate
+  expense never loses a tax written by hand. The invoice covers the expenses on the same base as the order line.
+
 ## 20.0.3.8.1 — 2026-12-10
 
 - Re-invoicing: the customer is charged the cost of the expense, without the VAT the company recovers (the customer
