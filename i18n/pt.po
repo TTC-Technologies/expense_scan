@@ -5345,6 +5345,12 @@ msgstr ""
 
 #. module: expense_scan
 #. odoo-python
+#: code:addons/expense_scan/models/expense_sheet_archive.py:0
+msgid "This expense sheet holds expenses you may no longer read."
+msgstr "Esta folha de despesas contém despesas que já não pode consultar."
+
+#. module: expense_scan
+#. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "This receipt is already being scanned. Try again in a moment."
 msgstr ""

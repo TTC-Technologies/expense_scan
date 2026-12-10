@@ -158,8 +158,10 @@ class ExpenseScanSheetArchive(models.Model):
     def action_expense_scan_complete_formats(self):
         """Build the formats this sheet does not have yet, from the expenses it was made of."""
         self.ensure_one()
-        # The files hold the receipts: only of expenses the user still reads.
-        self.expense_ids.check_access('read')
+        # The files hold the receipts: only of expenses the user still reads, and of all of them (Odoo hides
+        # from the user the expenses they may not read, which would make a sheet short of some).
+        if not self.env.su and self.sudo().expense_ids - self.expense_ids:
+            raise AccessError(_("This expense sheet holds expenses you may no longer read."))
         have = set(self.attachment_ids.mapped('expense_scan_kind'))
         template = self._expense_scan_template()
         expenses = self.expense_ids.sudo()
