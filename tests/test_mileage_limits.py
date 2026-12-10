@@ -25,6 +25,13 @@ class TestMileageScaleLimits(MileageScaleCase):
             expense.sudo().write({'approval_state': 'approved'})
             self.assertEqual(expense.state, 'approved')
 
+    def five_cv(self):
+        """The 5 CV category the module picks for the company: a database that already has one (real data) keeps it,
+        a bare test database gets one."""
+        Vehicle = self.env['expense.mileage.vehicle']
+        return Vehicle._category_for(self.company, 5, False) or Vehicle.create({
+            'name': "Test 5 CV", 'company_id': self.company.id, 'power_from': 5, 'power_to': 5})
+
     def year_total(self, *expenses):
         return sum(expense.total_amount_currency for expense in expenses)
 
@@ -112,8 +119,7 @@ class TestMileageScaleLimits(MileageScaleCase):
     # -- the vehicle -------------------------------------------------------------------------------
 
     def test_a_new_fiscal_power_reprices_the_draft_trips_of_the_vehicle(self):
-        five = self.env['expense.mileage.vehicle'].create({
-            'name': "Test 5 CV", 'company_id': self.company.id, 'power_from': 5, 'power_to': 5})
+        five = self.five_cv()
         self.make_scale(five, 2031, 'formula', THERMAL_5)
         clio = self.make_vehicle(self.employee, "Clio", self.thermal, 4)
         trip = self.trip(1000, '2031-02-01', expense_vehicle_id=clio.id)
@@ -124,8 +130,7 @@ class TestMileageScaleLimits(MileageScaleCase):
         self.assertAlmostEqual(trip.total_amount_currency, 1000 * 0.636, places=2)
 
     def test_a_category_corrected_by_hand_settles_the_approved_trips_on_the_next(self):
-        five = self.env['expense.mileage.vehicle'].create({
-            'name': "Test 5 CV", 'company_id': self.company.id, 'power_from': 5, 'power_to': 5})
+        five = self.five_cv()
         self.make_scale(five, 2031, 'formula', THERMAL_5)
         clio = self.make_vehicle(self.employee, "Clio", self.thermal, 4)
         first = self.trip(1000, '2031-02-01', expense_vehicle_id=clio.id)

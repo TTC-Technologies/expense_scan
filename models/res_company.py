@@ -132,12 +132,29 @@ class ResCompany(models.Model):
              "and cannot link another one. A project manager and an "
              "administrator always see every project.",
     )
+    expense_scan_route_ign = fields.Boolean(
+        string="Routes in France by the IGN",
+        default=True,
+        help="The road distance of a trip in France comes from the Géoplateforme "
+             "of the IGN, the French public map service (road network of the BD "
+             "TOPO, open licence, no key). Abroad, or when it does not answer, "
+             "the route service below is asked.",
+    )
+    expense_scan_route_optimization = fields.Selection(
+        [('fastest', "Fastest"), ('shortest', "Shortest")],
+        string="Route", default='shortest', required=True,
+        help="The route measured by the IGN: the shortest one, the distance a "
+             "control accepts without other reason, or the fastest one, as most "
+             "drivers take. The other route service gives the fastest one only. "
+             "A longer trip is declared by the employee, with its reason.",
+    )
     expense_scan_route_url = fields.Char(
         string="Route service",
         default="https://router.project-osrm.org",
-        help="OSRM server that gives the road distance of a mileage expense. The "
-             "public one is meant for light use: a company with many routes "
-             "runs its own. Empty: the straight line, lengthened by a quarter.",
+        help="OSRM server that gives the road distance of a mileage expense "
+             "outside France, or when the IGN does not answer. The public one "
+             "is meant for light use: a company with many routes runs its own. "
+             "Empty: the straight line, lengthened by a quarter.",
     )
     expense_scan_geocoder_url = fields.Char(
         string="Address search",
