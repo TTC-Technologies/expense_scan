@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.3.8.1 — 2026-12-10
+
+- Re-invoicing: the customer is charged the cost of the expense, without the VAT the company recovers (the customer
+  invoice carries its own VAT on the order line). An expense with no tax, train or plane without recoverable VAT,
+  is still re-invoiced for its whole amount.
+
 ## 19.0.3.8.0 — 2026-12-10
 
 - Mileage by route: a trip in France is measured by the Géoplateforme of the IGN, the French public map service
