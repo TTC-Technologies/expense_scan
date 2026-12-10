@@ -149,7 +149,8 @@ class ResCurrency(models.Model):
                 day = max(days)
                 self._expense_scan_create_ecb_rates(
                     {day: history[day]}, company, expense.currency_id)
-                # The rate of the currency read before stays in the cache (Odoo 20): read again.
+                # The rates read before stay in the caches of the transaction (Odoo 20): read again.
+                self.env.cr.cache.pop('res.currency.rate.values', None)
                 self.env['res.currency'].invalidate_model(['rate', 'inverse_rate'])
                 # Converted before at another day's rate: converted again at the rate of its day.
                 expense.total_amount = expense.currency_id._convert(
