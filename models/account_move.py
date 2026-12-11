@@ -169,8 +169,10 @@ class AccountMove(models.Model):
                                                 self.company_id, moment, round=False)
         covered = Expense
         for expense in candidates:
-            if float_compare(expense.total_amount, left + margin,
+            # The same base as the order line: the cost, without the VAT the company recovers.
+            cost = expense._expense_scan_reinvoice_base()
+            if float_compare(cost, left + margin,
                              precision_rounding=company_currency.rounding) <= 0:
                 covered |= expense
-                left -= expense.total_amount
+                left -= cost
         return covered

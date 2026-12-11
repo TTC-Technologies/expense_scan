@@ -234,6 +234,47 @@ class TestInvoicing(common.TransactionCase):
         self.approve(expense)
         self.assertEqual(self.line.qty_delivered, 92.51)
 
+    def test_an_invoice_covers_and_posts_an_expense_with_recoverable_vat(self):
+        """The line bills the cost without the VAT: the invoice still reserves and posts the expense.
+
+        The expenses an invoice covers are counted on the same base as the line, not on their amount
+        incl. tax, which is higher than the line and would leave the expense out of its invoice.
+        """
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(expense)
+        cost = expense.total_amount - expense.tax_amount
+        self.assertEqual(self.line.qty_delivered, cost)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice, "the draft invoice reserves the expense")
+        invoice.action_post()
+        self.assertEqual(self.line.qty_invoiced, cost)
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+        self.assertEqual(expense.state, 'posted', "the invoice posts the expense it covers")
+
+    def test_an_invoice_covers_expenses_with_and_without_vat_together(self):
+        """A hotel with VAT and a train ticket without: one invoice covers both, at their cost."""
+        hotel = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        train = self.expense(92.51, tax_ids=[Command.clear()])
+        self.approve(hotel | train)
+        self.assertEqual(self.line.qty_delivered, hotel.total_amount - hotel.tax_amount + 92.51)
+        invoice = self.order._create_invoices()
+        self.assertEqual((hotel | train).expense_scan_invoice_id, invoice)
+        invoice.action_post()
+        self.assertEqual((hotel | train).mapped('state'), ['posted', 'posted'])
+
+    def test_the_next_invoice_covers_a_new_expense_with_recoverable_vat(self):
+        first = self.expense(60.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(first)
+        invoice = self.order._create_invoices()
+        invoice.action_post()
+        second = self.expense(36.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(second)
+        self.assertEqual(self.line.qty_to_invoice, second.total_amount - second.tax_amount)
+        again = self.order._create_invoices()
+        again.action_post()
+        self.assertEqual(first.expense_scan_invoice_id, invoice)
+        self.assertEqual(second.expense_scan_invoice_id, again, "covered by the next invoice")
+
     def test_existing_price_is_respected(self):
         self.line.price_unit = 2.0
         expense = self.expense(100.0)
