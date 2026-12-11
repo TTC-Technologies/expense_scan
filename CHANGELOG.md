@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.3.8.2 — 2026-12-11
+
+- Re-invoicing: an invoice covers its expenses on the same base as the order line (cost without the recoverable VAT).
+  In 3.8.1 an expense that carries VAT was compared with its total and was no longer covered by its invoice: it was not
+  posted and stayed editable. The check now uses the same base as the line.
+
 ## 19.0.3.8.1 — 2026-12-10
 
 - Re-invoicing: the customer is charged the cost of the expense, without the VAT the company recovers (the customer
