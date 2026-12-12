@@ -75,9 +75,31 @@ class HrExpense(models.Model):
         recoverable VAT) the cost is the whole amount.
         """
         self.ensure_one()
-        return self.total_amount - self.tax_amount
+        return self.total_amount - self._expense_scan_recovered_vat()
 
-    @api.depends('reinvoice_mode', 'total_amount', 'tax_amount')
+    def _expense_scan_recovered_vat(self):
+        """The VAT of the expense that the company really recovers, in its currency.
+
+        - A flat rate (mileage, scale) carries no VAT, whatever a tax written by hand says.
+        - Once the entry is posted: what the accounting recovers, corrections included.
+        - Before: the tax of the expense, less the part of a partly deductible tax that the
+          company cannot recover (fuel at 80 %, say): the customer pays that part.
+        """
+        self.ensure_one()
+        if self._expense_scan_no_vat():
+            return 0.0
+        currency = self.company_currency_id
+        if self.account_move_id.state == 'posted':
+            return self.expense_scan_recoverable_vat
+        if not self.tax_amount or not self.tax_ids:
+            return self.tax_amount
+        base, closing = self._expense_scan_vat_compute(self.tax_ids, self.total_amount, included=True)
+        full = self.total_amount - base
+        if currency.is_zero(full) or currency.compare_amounts(closing, full) >= 0:
+            return self.tax_amount
+        return currency.round(self.tax_amount * closing / full)
+
+    @api.depends('reinvoice_mode', 'total_amount', 'tax_amount', 'tax_ids')
     def _compute_expense_scan_reinvoiced_amount(self):
         for expense in self:
             expense.expense_scan_reinvoiced_amount = (
