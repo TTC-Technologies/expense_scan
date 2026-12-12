@@ -96,15 +96,18 @@ class TestVatAuditFrench(VatAuditCase):
         super().setUpClass()
         if cls.env['ir.module.module']._get('l10n_fr_account').state != 'installed':
             raise unittest.SkipTest("the French chart of accounts is not installed")
-        if 'fr' not in cls.env['account.chart.template']._get_chart_template_mapping():
-            raise unittest.SkipTest("this version has no 'fr' chart of accounts template")
+        # Odoo 20 hides the parent template 'fr': the French charts to load are 'fr_comp' and 'fr_asso'.
+        templates = cls.env['account.chart.template']._get_chart_template_mapping()
+        code = next((c for c in ('fr', 'fr_comp') if c in templates), None)
+        if not code:
+            raise unittest.SkipTest("no French chart of accounts template to load")
         euro = cls.env.ref('base.EUR')
         euro.active = True
         cls.company = cls.env['res.company'].create({
             'name': "Conseil TVA (audit)", 'country_id': cls.env.ref('base.fr').id, 'currency_id': euro.id})
         cls.env.user.company_ids |= cls.company
         cls.env = cls.env(context=dict(cls.env.context, lang='en_US', allowed_company_ids=cls.company.ids))
-        cls.env['account.chart.template'].try_loading('fr', company=cls.company, install_demo=False)
+        cls.env['account.chart.template'].try_loading(code, company=cls.company, install_demo=False)
         cls.setup_users()
 
     def tax(self, xmlid):
@@ -124,6 +127,9 @@ class TestVatAuditFrench(VatAuditCase):
         for xmlid, total, vat in (('tva_acq_normale', 120.0, 20.0), ('tva_acq_intermediaire', 110.0, 10.0),
                                   ('tva_acq_reduite', 105.5, 5.5), ('tva_acq_super_reduite', 102.1, 2.1),
                                   ('tva_acq_normale_TTC', 120.0, 20.0)):
+            if not self.env.ref('account.%s_%s' % (self.company.id, xmlid), raise_if_not_found=False):
+                # Odoo 20 has no price-included variant of the French tax (tva_acq_normale_TTC): not covered there.
+                continue
             tax = self.tax(xmlid)
             expense = self.expense(tax, total)
             entry = expense.account_move_id
