@@ -209,15 +209,71 @@ class TestInvoicing(common.TransactionCase):
         self.approve(expense)
         self.assertEqual(self.line.qty_delivered, 0.0)
 
-    def test_the_amount_re_invoiced_includes_tax(self):
+    def _purchase_tax_20(self):
         tax = self.env['account.tax'].search([
             ('type_tax_use', '=', 'purchase'), ('amount_type', '=', 'percent'), ('amount', '=', 20.0),
             ('company_id', '=', self.company.id)], limit=1)
         if not tax:
             self.skipTest("no 20 % purchase tax")
-        expense = self.expense(120.0, tax_ids=[Command.set(tax.ids)])
+        return tax
+
+    def test_the_amount_re_invoiced_leaves_out_the_vat_the_company_recovers(self):
+        """The VAT is recovered by the company: the customer is charged the cost, then his own VAT."""
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount - expense.tax_amount)
+        self.assertGreater(expense.tax_amount, 0.0)
         self.approve(expense)
-        self.assertEqual(self.line.qty_delivered, 120.0)
+        self.assertEqual(self.line.qty_delivered, expense.total_amount - expense.tax_amount)
+        self.assertLess(self.line.qty_delivered, 120.0)
+
+    def test_the_amount_re_invoiced_is_the_whole_amount_without_vat(self):
+        """No tax on the expense (train, plane without recoverable VAT): the cost is the whole amount."""
+        expense = self.expense(92.51, tax_ids=[Command.clear()])
+        self.assertEqual(expense.tax_amount, 0.0)
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 92.51)
+        self.approve(expense)
+        self.assertEqual(self.line.qty_delivered, 92.51)
+
+    def test_an_invoice_covers_and_posts_an_expense_with_recoverable_vat(self):
+        """The line bills the cost without the VAT: the invoice still reserves and posts the expense.
+
+        The expenses an invoice covers are counted on the same base as the line, not on their amount
+        incl. tax, which is higher than the line and would leave the expense out of its invoice.
+        """
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(expense)
+        cost = expense.total_amount - expense.tax_amount
+        self.assertEqual(self.line.qty_delivered, cost)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice, "the draft invoice reserves the expense")
+        invoice.action_post()
+        self.assertEqual(self.line.qty_invoiced, cost)
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+        self.assertEqual(expense.state, 'posted', "the invoice posts the expense it covers")
+
+    def test_an_invoice_covers_expenses_with_and_without_vat_together(self):
+        """A hotel with VAT and a train ticket without: one invoice covers both, at their cost."""
+        hotel = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        train = self.expense(92.51, tax_ids=[Command.clear()])
+        self.approve(hotel | train)
+        self.assertEqual(self.line.qty_delivered, hotel.total_amount - hotel.tax_amount + 92.51)
+        invoice = self.order._create_invoices()
+        self.assertEqual((hotel | train).expense_scan_invoice_id, invoice)
+        invoice.action_post()
+        self.assertEqual((hotel | train).mapped('state'), ['posted', 'posted'])
+
+    def test_the_next_invoice_covers_a_new_expense_with_recoverable_vat(self):
+        first = self.expense(60.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(first)
+        invoice = self.order._create_invoices()
+        invoice.action_post()
+        second = self.expense(36.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(second)
+        self.assertEqual(self.line.qty_to_invoice, second.total_amount - second.tax_amount)
+        again = self.order._create_invoices()
+        again.action_post()
+        self.assertEqual(first.expense_scan_invoice_id, invoice)
+        self.assertEqual(second.expense_scan_invoice_id, again, "covered by the next invoice")
 
     def test_existing_price_is_respected(self):
         self.line.price_unit = 2.0
@@ -491,7 +547,7 @@ class TestInvoicing(common.TransactionCase):
             'group_ids': [Command.set([self.env.ref('base.group_user').id])]})
 
     def test_the_line_added_by_the_module_keeps_the_order_tax(self):
-        """The expenses are billed at their amount incl. tax, then the order's VAT applies on it."""
+        """The expenses are billed at their cost, then the order's VAT applies on it."""
         tax = self.env['account.tax'].create({'name': "TVA ligne frais", 'amount': 20.0, 'type_tax_use': 'sale'})
         # The product the module puts on a new line: the first expense product of the base.
         self.env['hr.expense']._expense_scan_line_product(self.env.company).taxes_id = [Command.set(tax.ids)]
@@ -622,3 +678,74 @@ class TestInvoicing(common.TransactionCase):
         refund.invoice_line_ids.filtered(lambda l: l.product_id == self.expense_product).unlink()
         refund.action_post()
         self.assertEqual(first.expense_scan_invoice_id, invoice)
+
+    # -- edge cases of the amount re-invoiced ---------------------------------------------------
+
+    def _partly_deductible_tax(self):
+        """A purchase tax of 20 % of which only 80 % is recovered (fuel): the other 20 % is a cost."""
+        base = self._purchase_tax_20()
+        closing = base.invoice_repartition_line_ids.filtered(
+            lambda l: l.repartition_type == 'tax' and l.use_in_tax_closing)[:1]
+        if not closing or not closing.account_id:
+            self.skipTest("no VAT account to build a partly deductible tax")
+        Line = [Command.create({'repartition_type': 'base', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 80.0, 'account_id': closing.account_id.id}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 20.0})]
+        tax = self.env['account.tax'].create({
+            'name': "20 % fuel (80 % deductible)", 'amount_type': 'percent', 'amount': 20.0,
+            'type_tax_use': 'purchase', 'company_id': self.company.id,
+            'invoice_repartition_line_ids': Line, 'refund_repartition_line_ids': list(Line)})
+        shares = tax.invoice_repartition_line_ids.filtered(lambda l: l.repartition_type == 'tax')
+        if len(shares.filtered('use_in_tax_closing')) != 1:
+            self.skipTest("the database does not mark the 20 % share as outside the tax closing")
+        return tax
+
+    def test_the_vat_the_company_cannot_recover_is_charged_to_the_customer(self):
+        """Fuel at 80 % deductible: the customer pays the cost and the 20 % of the VAT the company loses."""
+        expense = self.expense(120.0, tax_ids=[Command.set(self._partly_deductible_tax().ids)])
+        recovered = expense.tax_amount * 0.8
+        self.assertGreater(expense.tax_amount, 0.0)
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, 120.0 - recovered, places=2)
+        self.assertGreater(expense.expense_scan_reinvoiced_amount, expense.total_amount - expense.tax_amount)
+        self.approve(expense)
+        self.assertAlmostEqual(self.line.qty_delivered, 120.0 - recovered, places=2)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice, "the invoice covers it on the same base")
+
+    def test_a_tax_written_by_hand_on_a_flat_rate_is_not_taken_off(self):
+        """A mileage allowance has no VAT: a tax typed on it (import, API) does not lower the amount re-invoiced."""
+        mileage = self.env['product.product'].create({
+            'name': "Indemnite kilometrique", 'can_be_expensed': True, 'standard_price': 0.0,
+            'expense_scan_no_vat': True})
+        expense = self.expense(60.0, product_id=mileage.id)
+        expense.tax_ids = [Command.set(self._purchase_tax_20().ids)]
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount)
+
+    def test_an_expense_of_zero_adds_nothing_and_does_not_block_the_line(self):
+        zero, normal = self.expense(0.0), self.expense(40.0)
+        self.approve(zero | normal)
+        self.assertEqual(self.line.qty_delivered, 40.0)
+        self.assertEqual(zero.expense_scan_reinvoiced_amount, 0.0)
+
+    def test_a_negative_expense_never_takes_the_line_below_zero(self):
+        credit, normal = self.expense(-30.0), self.expense(10.0)
+        self.approve(credit | normal)
+        self.assertGreaterEqual(self.line.qty_delivered, 0.0)
+        self.assertGreaterEqual(self.line.product_uom_qty, 0.0)
+
+    def test_an_expense_in_a_foreign_currency_with_vat_is_re_invoiced_in_the_company_currency_base(self):
+        usd = self.env.ref('base.USD')
+        if usd == self.company.currency_id:
+            self.skipTest("the company currency is the dollar")
+        if not usd.active:
+            usd.active = True
+        self.env['res.currency.rate'].create({
+            'name': '2026-01-01', 'currency_id': usd.id, 'company_rate': 2.0, 'company_id': self.company.id})
+        expense = self.expense(200.0, currency_id=usd.id, date='2026-06-01',
+                               tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertEqual(expense.currency_id, usd)
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount - expense.tax_amount, places=2)
+        self.assertLess(expense.expense_scan_reinvoiced_amount, expense.total_amount)
+        self.approve(expense)
+        self.assertAlmostEqual(self.line.qty_delivered, expense.expense_scan_reinvoiced_amount, places=2)
+
