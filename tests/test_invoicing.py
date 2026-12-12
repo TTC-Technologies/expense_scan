@@ -777,3 +777,36 @@ class TestInvoicing(common.TransactionCase):
         expense.sudo().with_company(other)._do_approve()
         self.assertEqual(self.line.qty_delivered, before)
         self.assertEqual(expense.expense_scan_reinvoiced_amount, 0.0)
+
+    # -- people without any Sales right ---------------------------------------------------------
+
+    def _user_with(self, name, groups):
+        return self.env['res.users'].create({
+            'name': name, 'login': '%s@example.com' % name.lower(),
+            'group_ids': [Command.set([self.env.ref(g).id for g in groups])]})
+
+    def test_an_employee_without_sales_rights_submits_a_re_invoiced_expense(self):
+        """The employee only needs their expense rights: the order line is fed by the module, not by them."""
+        user = self._user_with("Salarie", ['base.group_user'])
+        employee = self.env['hr.employee'].create({
+            'name': "Salarie Simple", 'user_id': user.id, 'expense_manager_id': self.env.ref('base.user_admin').id})
+        self.env['project.task'].create({
+            'name': "Tache", 'project_id': self.project.id, 'user_ids': [Command.set(user.ids)]})
+        expense = self.env['hr.expense'].with_user(user).create({
+            'name': "Taxi client", 'employee_id': employee.id, 'product_id': self.category.id,
+            'total_amount_currency': 35.0, 'reinvoice_mode': 'project', 'project_id': self.project.id})
+        expense.action_submit()
+        self.assertEqual(expense.approval_state, 'submitted')
+
+    def test_an_approver_without_sales_rights_approves_a_re_invoiced_expense(self):
+        """Approving moves the order line, whoever approves: the approver has no Sales right of their own."""
+        approver = self._user_with("Approbateur", ['base.group_user', 'hr_expense.group_hr_expense_team_approver'])
+        employee = self.env['hr.employee'].create({
+            'name': "Salarie Valide", 'expense_manager_id': approver.id})
+        expense = self.env['hr.expense'].create({
+            'name': "Hotel client", 'employee_id': employee.id, 'product_id': self.category.id,
+            'total_amount_currency': 80.0, 'reinvoice_mode': 'project', 'project_id': self.project.id})
+        expense.action_submit()
+        expense.with_user(approver)._do_approve()
+        self.assertEqual(expense.approval_state, 'approved')
+        self.assertEqual(self.line.qty_delivered, 80.0)
