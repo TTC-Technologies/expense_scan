@@ -63,7 +63,7 @@ jobs:
         run: |
           pip install -q wheel
           pip install -q -r odoo/requirements.txt
-          pip install -q numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
+          pip install -q phonenumbers numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
 
       - name: Database with Sales and a French chart of accounts
         run: |
