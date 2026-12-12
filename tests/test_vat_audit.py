@@ -127,6 +127,9 @@ class TestVatAuditFrench(VatAuditCase):
         for xmlid, total, vat in (('tva_acq_normale', 120.0, 20.0), ('tva_acq_intermediaire', 110.0, 10.0),
                                   ('tva_acq_reduite', 105.5, 5.5), ('tva_acq_super_reduite', 102.1, 2.1),
                                   ('tva_acq_normale_TTC', 120.0, 20.0)):
+            if not self.env.ref('account.%s_%s' % (self.company.id, xmlid), raise_if_not_found=False):
+                # Odoo 20 has no price-included variant of the French tax (tva_acq_normale_TTC): not covered there.
+                continue
             tax = self.tax(xmlid)
             expense = self.expense(tax, total)
             entry = expense.account_move_id
