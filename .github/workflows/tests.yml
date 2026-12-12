@@ -13,6 +13,12 @@ concurrency:
 
 jobs:
   odoo:
+    name: odoo (${{ matrix.setup }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # minimal: the module alone, as a base without Sales or accounting installs it; full: with Sales and a French chart.
+        setup: [full, minimal]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     services:
@@ -66,6 +72,7 @@ jobs:
           pip install -q phonenumbers numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
 
       - name: Database with Sales and a French chart of accounts
+        if: matrix.setup == 'full'
         run: |
           # The re-invoicing tests need Sales, a chart of accounts and a 20 % purchase tax: without them they skip.
           args="-d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo --addons-path=odoo/addons,odoo/odoo/addons,addons"
@@ -75,7 +82,7 @@ jobs:
       - name: Tests
         run: |
           python odoo/odoo-bin -d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo \
-            --addons-path=odoo/addons,odoo/odoo/addons,addons -i expense_scan,sale_project,l10n_fr \
+            --addons-path=odoo/addons,odoo/odoo/addons,addons -i ${{ matrix.setup == 'full' && 'expense_scan,sale_project,l10n_fr' || 'expense_scan' }} \
             --test-enable --test-tags /expense_scan --stop-after-init --log-level=test --logfile=tests.log || true
           grep -E "tests when loading" tests.log | tail -1
           if grep -E "odoo\.tests\.result: .*[1-9][0-9]* failed|[1-9][0-9]* error\(s\)| FAIL: | ERROR: " tests.log; then
@@ -87,5 +94,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tests-log-${{ steps.version.outputs.name }}
+          name: tests-log-${{ steps.version.outputs.name }}-${{ matrix.setup }}
           path: tests.log
