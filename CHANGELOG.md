@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.3.8.3 — 2026-12-12
+
+- Re-invoicing: the VAT the company cannot recover (partly deductible tax, fuel at 80 %) is charged to the customer;
+  a mileage or flat-rate expense never loses a tax written by hand. Edge-case tests added (zero, negative, foreign
+  currency, posted entry, other company).
+
 ## 19.0.3.8.2 — 2026-12-11
 
 - Re-invoicing: an invoice covers its expenses on the same base as the order line (cost without the recoverable VAT).
