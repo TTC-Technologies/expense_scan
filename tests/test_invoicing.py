@@ -749,3 +749,29 @@ class TestInvoicing(common.TransactionCase):
         self.approve(expense)
         self.assertAlmostEqual(self.line.qty_delivered, expense.expense_scan_reinvoiced_amount, places=2)
 
+    def test_a_posted_expense_is_re_invoiced_for_what_the_accounting_really_recovered(self):
+        """Once the entry is posted, the base follows the VAT lines of the entry, not the estimate."""
+        expense = self.expense(120.0, tax_ids=[Command.set(self._partly_deductible_tax().ids)])
+        self.approve(expense)
+        estimate = expense.expense_scan_reinvoiced_amount
+        expense.sudo()._post_without_wizard()
+        self.assertEqual(expense.account_move_id.state, 'posted')
+        self.assertAlmostEqual(expense.expense_scan_recoverable_vat, expense.tax_amount * 0.8, places=2)
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, estimate, places=2)
+        self.assertAlmostEqual(self.line.qty_delivered, estimate, places=2)
+
+    def test_an_expense_of_another_company_never_lands_on_this_order(self):
+        """Two companies of one database: the line of an order is fed by the expenses of its own company only."""
+        other = self.env['res.company'].create({'name': "Autre societe Zz"})
+        employee = self.env['hr.employee'].with_company(other).create(
+            {'name': "Salarie Autre", 'company_id': other.id})
+        product = self.env['product.product'].create(
+            {'name': "Categorie autre societe", 'can_be_expensed': True, 'standard_price': 0.0,
+             'company_id': other.id})
+        before = self.line.qty_delivered
+        expense = self.env['hr.expense'].with_company(other).create({
+            'name': "Frais autre", 'employee_id': employee.id, 'product_id': product.id,
+            'total_amount_currency': 77.0, 'reinvoice_mode': 'none', 'company_id': other.id})
+        expense.sudo().with_company(other)._do_approve()
+        self.assertEqual(self.line.qty_delivered, before)
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 0.0)
