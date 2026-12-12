@@ -96,6 +96,8 @@ class TestVatAuditFrench(VatAuditCase):
         super().setUpClass()
         if cls.env['ir.module.module']._get('l10n_fr_account').state != 'installed':
             raise unittest.SkipTest("the French chart of accounts is not installed")
+        if 'fr' not in cls.env['account.chart.template']._get_chart_template_mapping():
+            raise unittest.SkipTest("this version has no 'fr' chart of accounts template")
         euro = cls.env.ref('base.EUR')
         euro.active = True
         cls.company = cls.env['res.company'].create({
