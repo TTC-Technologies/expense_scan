@@ -726,7 +726,7 @@ class TestInvoicing(common.TransactionCase):
         self.assertEqual(zero.expense_scan_reinvoiced_amount, 0.0)
         self.approve(normal)
         self.assertEqual(self.line.qty_delivered, 40.0, "the draft of zero stays out of the line")
-        with self.assertRaises((UserError, ValidationError)):
+        with self.assertRaises(UserError):
             zero.action_submit()
 
     def test_a_negative_expense_never_takes_the_line_below_zero(self):
