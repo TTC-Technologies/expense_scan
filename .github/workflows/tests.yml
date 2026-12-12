@@ -30,8 +30,10 @@ jobs:
         id: version
         run: |
           ref="${{ github.base_ref || github.ref_name }}"
+          # Odoo 20 is pinned to the sources of the lab: its expense flow still changes upstream
+          # ("simplify the expense flow", after October 2026); the port follows it on its own.
           case "$ref" in
-            20.0*|*-20|odoo20-*) echo "odoo=20.0" >> "$GITHUB_OUTPUT"; echo "name=20.0" >> "$GITHUB_OUTPUT" ;;
+            20.0*) echo "odoo=4e2ffb3a01358895ecfee792dec3b1e5d8de5cbd" >> "$GITHUB_OUTPUT"; echo "name=20.0" >> "$GITHUB_OUTPUT" ;;
             *) echo "odoo=19.0" >> "$GITHUB_OUTPUT"; echo "name=19.0" >> "$GITHUB_OUTPUT" ;;
           esac
 
@@ -61,19 +63,26 @@ jobs:
         run: |
           pip install -q wheel
           pip install -q -r odoo/requirements.txt
-          pip install -q numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
+          pip install -q phonenumbers numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
+
+      - name: Database with Sales and a French chart of accounts
+        run: |
+          # The re-invoicing tests need Sales, a chart of accounts and a 20 % purchase tax: without them they skip.
+          args="-d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo --addons-path=odoo/addons,odoo/odoo/addons,addons"
+          python odoo/odoo-bin $args -i base --stop-after-init --log-level=warn
+          echo "env.company.write({'country_id': env.ref('base.fr').id}); env.cr.commit()" | python odoo/odoo-bin shell $args --log-level=warn
 
       - name: Tests
         run: |
           python odoo/odoo-bin -d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo \
-            --addons-path=odoo/addons,odoo/odoo/addons,addons -i expense_scan \
+            --addons-path=odoo/addons,odoo/odoo/addons,addons -i expense_scan,sale_project,l10n_fr \
             --test-enable --test-tags /expense_scan --stop-after-init --log-level=test --logfile=tests.log || true
           grep -E "tests when loading" tests.log | tail -1
           if grep -E "odoo\.tests\.result: .*[1-9][0-9]* failed|[1-9][0-9]* error\(s\)| FAIL: | ERROR: " tests.log; then
             grep -E -A25 " FAIL: | ERROR: " tests.log | head -400
             exit 1
           fi
-          grep -qE "tests when loading" tests.log
+          grep -qE "tests when loading" tests.log || { cat tests.log | tail -60; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
