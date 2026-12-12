@@ -65,6 +65,13 @@ jobs:
           pip install -q -r odoo/requirements.txt
           pip install -q numpy opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
 
+      - name: Database with Sales and a French chart of accounts
+        run: |
+          # The re-invoicing tests need Sales, a chart of accounts and a 20 % purchase tax: without them they skip.
+          args="-d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo --addons-path=odoo/addons,odoo/odoo/addons,addons"
+          python odoo/odoo-bin $args -i base --stop-after-init --log-level=warn
+          echo "env.company.write({'country_id': env.ref('base.fr').id}); env.cr.commit()" | python odoo/odoo-bin shell $args --log-level=warn
+
       - name: Tests
         run: |
           python odoo/odoo-bin -d ci --db_host localhost --db_port 5432 --db_user odoo --db_password odoo \
