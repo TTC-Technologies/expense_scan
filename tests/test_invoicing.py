@@ -722,10 +722,12 @@ class TestInvoicing(common.TransactionCase):
         self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount)
 
     def test_an_expense_of_zero_adds_nothing_and_does_not_block_the_line(self):
-        zero, normal = self.expense(0.0), self.expense(40.0)
-        self.approve(zero | normal)
-        self.assertEqual(self.line.qty_delivered, 40.0)
+        zero, normal = self.expense(0.0, submit=False), self.expense(40.0)
         self.assertEqual(zero.expense_scan_reinvoiced_amount, 0.0)
+        self.approve(normal)
+        self.assertEqual(self.line.qty_delivered, 40.0, "the draft of zero stays out of the line")
+        with self.assertRaises((UserError, ValidationError)):
+            zero.action_submit()
 
     def test_a_negative_expense_never_takes_the_line_below_zero(self):
         credit, normal = self.expense(-30.0), self.expense(10.0)
