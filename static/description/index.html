@@ -1,0 +1,338 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan" style="color:#875A7B;">Expense Receipt Scanner</h2>
+        <h3 class="oe_slogan">A local AI reads your receipts.<br/>
+            Photograph one, get a filled-in expense.</h3>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <p class="text-center">The reading happens on your own Odoo server. A small neural network (PP-OCR, run by
+                ONNX Runtime) reads the text, and a parser written for this module turns it into an expense:
+                merchant, date, total, currency, tax, category. No API key, no account, no fee per scan, and no
+                receipt ever leaves your server.</p>
+            <div class="text-center mt16 mb16">
+                <img src="main_screenshot.png" alt="Before and after: a receipt photo is attached to an expense, then read: date, total, tax, category and merchant are filled in" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <p class="text-center text-muted">A restaurant receipt: merchant, date, time, total and 19 % VAT read,
+                category "Meals" recognised, the expense checked against the company rules.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">Made to work out of the box</h3>
+            <ul>
+                <li><b>One module, open source (LGPL-3).</b> It installs on its own, on Odoo Community, and it does
+                    not depend on any outside service, paid or free.</li>
+                <li><b>Local AI, small footprint.</b> The OCR models weigh about 30 MB. The parser is plain code,
+                    not a language model: it was written and tuned on a large set of real receipts from several
+                    countries, and checked against known amounts.</li>
+                <li><b>It tells you what it is not sure about.</b> A doubtful field carries a hint under it, so you
+                    check one field rather than the whole receipt. The module never approves an expense by itself.</li>
+                <li><b>Eleven languages</b> for the interface: English, French, Spanish, German, Italian, Dutch,
+                    Portuguese, Polish, Swedish, Norwegian and Danish.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">The whole path, at a glance</h3>
+            <div class="text-center mt16 mb16">
+                <img src="flowchart.svg" alt="Flowchart: capture by phone, computer or e-mail, reading on your own server, review, project, rules, submission, approval, expense sheet, accounting" class="img-fluid" style="max-width:100%"/>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">How it works</h3>
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <h4>1. Scan</h4>
+                    <p>The <b>Scan</b> button of the expense list opens the camera on a phone (or the gallery, or
+                        your files). On a computer, upload a photo or a PDF.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h4>2. Read</h4>
+                    <p>The receipt is found in the photo, cropped and straightened, then read: merchant, date, time,
+                        total, currency and tax.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h4>3. Review</h4>
+                    <p>The form opens at once, receipt on one side, fields on the other. A hint shows under each
+                        field to check, and goes away once it is corrected.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">Around the scan</h3>
+            <ul>
+                <li><b>Category recognition</b> from the receipt words, the printed activity code, the price per
+                    litre or kWh, known brands, and the merchants your team already filed. The module creates no
+                    category of its own: every day it learns the words found on the receipts your team filed in
+                    each of yours. A receipt uploaded from the expense form is read the same way, whatever category
+                    Odoo first put on the new expense.</li>
+                <li><b>Receipts from abroad</b>: dates, totals and currencies of European, Nordic, Swiss and US
+                    receipts. The expense is recorded in the currency of the receipt; a tax paid abroad is not
+                    carried as deductible tax.</li>
+                <li><b>Exchange rates</b>: the reference rates of the European Central Bank are added every day, so
+                    that a foreign receipt is converted at the rate of its own day.</li>
+                <li><b>Your chart of accounts</b>: the tax printed on the receipt goes to the journal entry, with the
+                    tax of its rate, even on receipts with several rates.</li>
+                <li><b>Receipts in several pieces</b> (till receipt and card slip) are merged into one expense, or
+                    split when they describe two purchases.</li>
+                <li><b>Several receipts in one photo</b>: each is cut out and read; one expense per purchase, the
+                    till receipt and its card slip kept together.</li>
+                <li><b>Receipt batch</b>: on a phone, photograph a week of receipts in a row, then read them
+                    together and review them one by one.</li>
+                <li><b>Dates that are not guessed</b>: a receipt without a printed date keeps the day, and says so until
+                    the date is typed or confirmed; it cannot be submitted before.</li>
+                <li><b>Lines of the receipt</b>: what was bought, line by line, shown when the lines add up to the total.
+                    Read afterwards, so the scan stays as quick.</li>
+                <li><b>Curled or folded receipts</b>: a ticket curled by humidity or folded in two gets its lines
+                    straight again in the picture shown beside the fields.</li>
+                <li><b>Manual retouch</b>: rotate and crop in the browser, flatten a curled receipt, or accept the
+                    automatic suggestion.</li>
+                <li><b>Projects</b>: re-invoice an expense to a project, or charge it to the project budget only;
+                    the analytic account follows the project. Approved expenses add up on one line of the sales
+                    order (with the Sales app), and an expense budget can be followed on the project.</li>
+                <li><b>Same route</b> button for the trips you make again.</li>
+                <li><b>Mileage by route</b>: from one place to another (home, office, customer, station, airport or
+                    any address), the road distance is measured, doubled for a return trip, and a map of the route
+                    is attached as the receipt. An employee's home comes from the HR file; others see only its
+                    town.</li>
+                <li><b>Mileage scales</b>: record the personal vehicles of an employee (fiscal power) and each mileage expense
+                    is paid by the scale of the year, applied cumulatively. Two methods: a yearly formula, or each
+                    kilometre at the rate of its bracket. Scales are tables you edit, with "Copy to next year". France 2026
+                    and the United Kingdom are delivered; a rate per employee also exists.</li>
+                <li><b>Flat-rate expenses over several days</b>: "11 x lodging allowance" becomes one line per day, on the
+                    days of the missions of the employee or, failing that, their working days.</li>
+                <li><b>VAT correction</b>: once an expense is posted, an accounting manager declares its VAT not recoverable,
+                    recoverable or another amount; a miscellaneous entry moves only the difference.</li>
+                <li><b>Trip purpose</b>: an expense of the same day or the same place as a neighbouring one takes up its
+                    purpose ("Sales visit Acme"), project and analytic account; only what is recognised is copied.</li>
+                <li><b>Business meals</b>: a restaurant bill that prints two covers or more goes to your business
+                    meals category, and the guests are named in the notes before the expense is submitted.</li>
+                <li><b>Expense sheets</b>: PDF summary with tax by rate and numbered receipts, Excel export on your
+                    own workbook. Every sheet printed is kept, and can be sent by e-mail.</li>
+                <li><b>Corrections report</b>: the fields corrected by hand after a scan, by merchant and category,
+                    to see where the reading falls short.</li>
+                <li><b>Expense rules</b>: ceilings per meal, per day or per night, words to watch. A warning shows
+                    on the expense, with a sign in the list: &#9888; for a breach, &#8505;&#65038; for a point to
+                    check. A justification puts the sign out; the manager reads it when approving.</li>
+                <li><b>Team entry</b>: managers enter expenses for their team members.</li>
+                <li><b>E-mail</b>: receipts sent from an employee's private address are recognised; the subject
+                    becomes the description.</li>
+                <li><b>Phone first</b>: receipt preview on phones, split view from 768 px.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">In pictures</h3>
+            <h4 class="text-center mt32">Every receipt of a trip, filed and checked</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_list.png" alt="Expense list with categories and rule signs" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">A crumpled ticket, photographed at an angle</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_crumpled.png" alt="A crumpled parking ticket photographed at an angle, and the expense read from it" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Retouch by hand when you want to</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_retouch.png" alt="The retouch dialog with rotation and crop handles" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Rules that warn without blocking</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_rules_hotel.png" alt="A hotel bill above the ceiling per night, with the nights read" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_rules.png" alt="A company travel policy with a ceiling per night and a ceiling per meal" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Foreign receipts, converted at the rate of their day</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_currency.png" alt="A Swiss receipt in francs converted at the rate of its day" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Mileage by route, with its map as the receipt</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_mileage.png" alt="A return trip from home to a customer: distance, duration and the map of the route attached" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Three covers read: a business meal, guests to name</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_business_meal.png" alt="A brasserie bill for three covers filed as a business meal, with a note asking for the guests" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Mileage paid by the scale of the year</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_mileage_scale.png" alt="A return trip measured by road, paid by the scale of the vehicle, with the map attached" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_scale.png" alt="A mileage scale with its brackets, a yearly formula and the Copy to next year button" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_vehicle.png" alt="A personal vehicle of an employee: fiscal power, scale category and distance already driven this year" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Expense sheets in one dialog</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_sheet_dialog.png" alt="The Expense Sheet dialog: internal or client sheet, PDF, Excel and projects" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">Re-invoicing to a project, in the list</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_reinvoice_list.png" alt="The expense list with the Project column and the Re-invoice box" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <h4 class="text-center mt32">On a phone</h4>
+            <div class="row">
+                <div class="col-md-6 text-center mt16 mb16">
+                    <img src="screenshot_mobile_list.png" alt="Expense list on a phone with the Scan button" class="img-fluid shadow" style="max-width:320px; border-radius:6px"/>
+                </div>
+                <div class="col-md-6 text-center mt16 mb16">
+                    <img src="screenshot_mobile_form.png" alt="Expense form on a phone with the receipt above the fields" class="img-fluid shadow" style="max-width:320px; border-radius:6px"/>
+                </div>
+            </div>
+            <h4 class="text-center mt32">Settings</h4>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_settings.png" alt="Settings of the receipt scanner in the Expenses settings" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_settings_advanced.png" alt="Advanced options of the receipt reader: engine, reading models, OCR threads and photo processing" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+            <p class="text-center">At the end of the settings, <b>Help and feedback</b> opens a pre-filled page to
+                report a bug, suggest an idea or ask for a custom adaptation. Nothing is sent from your server.</p>
+            <div class="text-center mt16 mb16">
+                <img src="screenshot_help.png" alt="Help and feedback links at the end of the settings" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">Server requirements, and what they weigh</h3>
+            <p>It is a lot of names, but not a lot of weight. Everything the module adds to the server, measured on
+                a test installation (Odoo 19, Python 3.12 environment):</p>
+            <table class="table table-sm">
+                <thead><tr><th>Component</th><th>Role</th><th class="text-end">On disk</th></tr></thead>
+                <tbody>
+                    <tr><td>onnxruntime</td><td>runs the OCR networks</td><td class="text-end">44 MB</td></tr>
+                    <tr><td>rapidocr</td><td>OCR engine (PP-OCR)</td><td class="text-end">32 MB (with its bundled models)</td></tr>
+                    <tr><td>opencv-python-headless</td><td>crop and straighten the photo</td><td class="text-end">112 MB</td></tr>
+                    <tr><td>numpy</td><td>image arrays (often installed already)</td><td class="text-end">31 MB</td></tr>
+                    <tr><td>openpyxl</td><td>Excel export (often installed already)</td><td class="text-end">2 MB</td></tr>
+                    <tr><td>pdf2image and poppler-utils</td><td>PDF receipts</td><td class="text-end">a few MB</td></tr>
+                    <tr><td>OCR models</td><td>downloaded once, kept in the Odoo data folder</td><td class="text-end">30 MB</td></tr>
+                    <tr><th colspan="2">Total</th><th class="text-end">about 250 MB</th></tr>
+                </tbody>
+            </table>
+            <p>No GPU, no extra service, no extra daemon. Tesseract is optional, as a fallback engine.</p>
+            <pre>pip install opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
+sudo apt install poppler-utils</pre>
+            <p>The Python packages and <code>pdftoppm</code> are declared in the manifest: if one is missing, Odoo
+                names it when you install the module instead of leaving a module that cannot read a receipt. With
+                Odoo workers, set <code>MALLOC_ARENA_MAX=2</code> in the service environment: it stops Odoo from
+                recycling a worker after each scan because of address space the OCR threads reserve.</p>
+            <p>This module needs packages that Odoo Online does not let you install: it is meant for Odoo you
+                host yourself, or on Odoo.sh.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">How fast, and how heavy</h3>
+            <p>The whole path for one receipt: crop, straighten, read, parse, write the expense. 12 made-up receipt photos
+                (restaurant, hotel, fuel, parking, shops), each scanned twice per setting, 24 scans per line, with a
+                different number of OCR threads.
+                Machine: AMD Ryzen 7 7800X3D (8 cores), Odoo 19 and PostgreSQL on the same computer.</p>
+            <table class="table table-sm">
+                <thead><tr><th>OCR threads</th><th class="text-end">Median</th><th class="text-end">Slowest 10 %</th>
+                    </tr></thead>
+                <tbody>
+                    <tr><td>1</td><td class="text-end">1.2 s</td><td class="text-end">1.7 s</td></tr>
+                    <tr><td>2</td><td class="text-end">0.8 s</td><td class="text-end">1.1 s</td></tr>
+                    <tr><td>4 (default)</td><td class="text-end">0.65 s</td><td class="text-end">0.8 s</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>More threads shorten the wait for the person: the work is shared between the cores of the server. They also
+                    keep more cores busy at the same moment, so on a busy server set one or two threads in the
+                    settings.</li>
+                <li>Memory: the Odoo process peaked at about 1.2 GB of working set after the 150 scans of the test
+                    (491 MB at rest afterwards).</li>
+                <li>The first scan after a restart takes longer (the models load). The button
+                    <b>Test and preload the engine</b> does it in advance, and tells you how long a scan takes on
+                    your own server.</li>
+                <li>A scan runs in the background of the form: the person keeps typing while the fields fill in.</li>
+            </ul>
+            <p class="text-muted">Times depend on the processor and on the size of the photo. On a modest server expect
+                longer times than these; the test button gives the exact figure for yours.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="text-center">Network access, all of it</h3>
+            <ul>
+                <li>The OCR models (about 30 MB, data files and no code) are downloaded once, at the first scan or with
+                    the <b>Test and preload the engine</b> button. To avoid any download, copy them into the folder
+                    named in the settings.</li>
+                <li>Every day, the public reference rates of the European Central Bank are downloaded (a public file;
+                    nothing is sent). The option is on by default and has one switch in the settings.</li>
+                <li>Optional: the public French Sirene register can be imported, by hand, to find the activity of a
+                    merchant from its SIRET number.</li>
+                <li>Mileage by route only: the place typed for a route is looked up on OpenStreetMap's Nominatim, and
+                    the road distance is asked from an OSRM server, both public by default and replaceable by your
+                    own in the settings. Each place is looked up once, then kept. The map under the route picture
+                    is the national map of the country of the route (France, Switzerland, Spain, Germany: open data, no key),
+                    or the tile server you set;
+                    where it has no map, three points of the route are looked up to name the towns it goes
+                    through.</li>
+                <li>Receipts, texts and amounts never leave the server. The module needs no activation key and keeps
+                    no data of yours anywhere else.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12 text-center">
+            <h3>A sister module for missions</h3>
+            <p>The same publisher, T.T.C. SAS, also offers <b>Mission Activity Reports</b> (technical name
+                <code>mission_report</code>): monthly activity reports, margin sheets and allowances for consulting
+                missions. Search for <code>mission_report</code> in the Odoo Apps store.
+                The two modules are independent.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12 text-center">
+            <h3>Free module, LGPL-3</h3>
+            <p>Developed by T.T.C. SAS. The source is open. Bug reports and ideas have their place at the end of the
+                settings of the module; for anything else, write to
+                <a href="mailto:ttc@green-engine.eu">ttc@green-engine.eu</a>.</p>
+        </div>
+    </div>
+</section>

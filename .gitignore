@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+icone-source*
+
+# Real expense files (personal data): never in the repository.
+*.xlsx
+*.xls
+
