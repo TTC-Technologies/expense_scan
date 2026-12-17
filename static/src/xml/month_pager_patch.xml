@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 T.T.C. SAS
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0). -->
+<templates xml:space="preserve">
+
+    <!-- The pager of a month without any expense, so that the months can still be crossed. -->
+    <t t-name="expense_scan.MonthPager" t-inherit="web.ControlPanel" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_cp_pager')]" position="attributes">
+            <attribute name="t-if">(pagerProps and pagerProps.total > 0) or expenseScanMonthPagerProps</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_cp_pager')]/Pager" position="attributes">
+            <attribute name="t-props">pagerProps and pagerProps.total > 0 ? pagerProps : expenseScanMonthPagerProps</attribute>
+        </xpath>
+    </t>
+
+</templates>

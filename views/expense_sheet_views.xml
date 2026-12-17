@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 T.T.C. SAS
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0). -->
+<odoo>
+
+    <!-- Excel export templates -->
+
+    <record id="expense_scan_export_template_view_list" model="ir.ui.view">
+        <field name="name">expense.scan.export.template.list</field>
+        <field name="model">expense.scan.export.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="filename"/>
+                <field name="reinvoice_only"/>
+                <field name="single_project"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="expense_scan_export_template_view_form" model="ir.ui.view">
+        <field name="name">expense.scan.export.template.form</field>
+        <field name="model">expense.scan.export.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_expense_scan_generate_file" type="object"
+                            string="Blank workbook" icon="fa-file-excel-o"
+                            confirm="Replace the current workbook with a blank one, built from the mappings?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Monthly expense tracking"/></h1>
+                    </div>
+                    <group>
+                        <group string="Workbook">
+                            <field name="file" filename="filename"/>
+                            <field name="filename" invisible="1"/>
+                            <field name="sheet_name" placeholder="First sheet"/>
+                            <field name="first_row"/>
+                            <field name="last_row"/>
+                        </group>
+                        <group string="Checks before export">
+                            <field name="reinvoice_only"/>
+                            <field name="single_project"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="column_ids">
+                        <list editable="bottom">
+                            <field name="cell" placeholder="B or K4"/>
+                            <field name="value" required="1"/>
+                            <field name="kind" readonly="1"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Notes on this template..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="expense_scan_export_template_view_search" model="ir.ui.view">
+        <field name="name">expense.scan.export.template.search</field>
+        <field name="model">expense.scan.export.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="expense_scan_export_template_action" model="ir.actions.act_window">
+        <field name="name">Excel Export Templates</field>
+        <field name="res_model">expense.scan.export.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="expense_scan_export_template_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload an Excel expense workbook</p>
+            <p>Start from the "Basic template" delivered with the module:
+               download its workbook, adapt it, upload it again. Give the rows
+               kept for the expenses, then which column receives which value;
+               the old data of the workbook is replaced at each export.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_expense_scan_export_templates"
+              name="Excel Export Templates"
+              parent="hr_expense.menu_hr_expense_configuration"
+              action="expense_scan_export_template_action"
+              groups="hr_expense.group_hr_expense_manager"
+              sequence="30"/>
+
+    <record id="expense_scan_sheet_wizard_view_form" model="ir.ui.view">
+        <field name="name">expense.scan.sheet.wizard.form</field>
+        <field name="model">expense.scan.sheet.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="expense_ids" invisible="1"/>
+                <field name="available_project_ids" invisible="1"/>
+                <div class="alert alert-info fs-5 fw-bold mb-2" role="status">
+                    <i class="fa fa-file-text-o me-2" title="Selected expenses"/>
+                    <field name="selected_summary" readonly="1" class="d-inline"/>
+                </div>
+                <group invisible="not period">
+                    <group string="Period">
+                        <field name="period" widget="radio" options="{'horizontal': true}"/>
+                        <label for="date_from" string="Dates"/>
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="date_from" readonly="period != 'custom'"
+                                   required="period == 'custom'" class="w-auto"/>
+                            <span>to</span>
+                            <field name="date_to" readonly="period != 'custom'"
+                                   required="period == 'custom'" class="w-auto"/>
+                        </div>
+                    </group>
+                    <group string="Employees" groups="hr_expense.group_hr_expense_team_approver">
+                        <field name="employee_ids" widget="many2many_tags" nolabel="1" colspan="2"
+                               options="{'no_create': True}"/>
+                        <div colspan="2" class="text-muted small">
+                            Empty: every employee whose expenses you can see.
+                        </div>
+                    </group>
+                </group>
+                <group>
+                    <group string="Expenses">
+                        <field name="scope" widget="radio"/>
+                        <field name="company_paid" invisible="scope != 'all'"/>
+                        <field name="project_ids" widget="many2many_tags"
+                               domain="[('id', 'in', available_project_ids)]"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group string="Outputs">
+                        <field name="summary"/>
+                        <field name="excel"/>
+                        <field name="template_id" invisible="not excel" required="excel"
+                               options="{'no_create': True}"/>
+                        <field name="receipts"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Generate"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button name="action_send" type="object" string="Send by e-mail"
+                            icon="fa-envelope" data-hotkey="w"/>
+                    <button special="cancel" string="Cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="expense_scan_sheet_wizard_action" model="ir.actions.act_window">
+        <field name="name">Expense Sheet</field>
+        <field name="res_model">expense.scan.sheet.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr_expense.model_hr_expense"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+    <record id="expense_scan_sheet_current_month_action" model="ir.actions.act_window">
+        <field name="name">Expense Sheet</field>
+        <field name="res_model">expense.scan.sheet.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_period': 'current'}</field>
+    </record>
+    <!-- Every generated sheet, with its files, kept as it was handed over. -->
+    <record id="expense_scan_sheet_archive_view_list" model="ir.ui.view">
+        <field name="name">expense.scan.sheet.archive.list</field>
+        <field name="model">expense.scan.sheet.archive</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <header>
+                    <button name="%(expense_scan_sheet_current_month_action)d" type="action" string="New sheet"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="period_label"/>
+                <field name="sheet_kind" widget="badge" decoration-info="sheet_kind == 'internal'"
+                       decoration-warning="sheet_kind == 'client'"/>
+                <field name="name"/>
+                <field name="employee_ids" widget="many2many_tags"/>
+                <field name="formats"/>
+                <field name="expense_count"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="create_date" string="Generated on" optional="show"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="expense_scan_sheet_archive_view_form" model="ir.ui.view">
+        <field name="name">expense.scan.sheet.archive.form</field>
+        <field name="model">expense.scan.sheet.archive</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_expense_scan_send" type="object" string="Send by e-mail"
+                            icon="fa-envelope" class="btn-primary"/>
+                    <button name="action_expense_scan_complete_formats" type="object" string="Create the missing formats"
+                            icon="fa-plus" invisible="not has_missing_formats"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_expense_scan_open_expenses" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="expense_count" widget="statinfo" string="Expenses"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="date_from" string="Period"/>
+                            <div>
+                                <field name="is_month" invisible="1"/>
+                                <field name="period_label" invisible="not is_month" class="w-auto"/>
+                                <div class="d-flex gap-2" invisible="is_month">
+                                    <field name="date_from" class="w-auto"/>
+                                    <span>to</span>
+                                    <field name="date_to" class="w-auto"/>
+                                </div>
+                            </div>
+                            <field name="employee_ids" widget="many2many_tags"/>
+                            <field name="total_amount"/>
+                            <field name="sheet_kind"/>
+                            <field name="formats"/>
+                            <field name="has_missing_formats" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Generated on"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="attachment_ids" widget="many2many_binary" readonly="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="expense_scan_sheet_archive_view_search" model="ir.ui.view">
+        <field name="name">expense.scan.sheet.archive.search</field>
+        <field name="model">expense.scan.sheet.archive</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_ids"/>
+                <filter string="Internal (reimbursement)" name="internal" domain="[('sheet_kind', '=', 'internal')]"/>
+                <filter string="Client (re-invoicing)" name="client" domain="[('sheet_kind', '=', 'client')]"/>
+                <separator/>
+                <filter string="Generated by me" name="mine" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Period" name="date_from" date="date_from"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="expense_scan_sheet_archive_action" model="ir.actions.act_window">
+        <field name="name">Expense Sheets</field>
+        <field name="res_model">expense.scan.sheet.archive</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="expense_scan_sheet_archive_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No expense sheet generated yet</p>
+            <p>Every sheet generated is kept here with its files, as it was
+               handed over, and can be sent by e-mail from its page.</p>
+        </field>
+    </record>
+    <!-- The sheets of the employee (and, for an approver, of the people followed), with a button to make a new
+         one: the period (this month, last month, other) is picked in the wizard. -->
+    <menuitem id="menu_expense_scan_sheets" name="Expense Sheets"
+              parent="hr_expense.menu_hr_expense_my_expenses"
+              action="expense_scan_sheet_archive_action" sequence="15"/>
+
+</odoo>

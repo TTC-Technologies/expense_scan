@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 T.T.C. SAS
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0). -->
+<templates xml:space="preserve">
+
+    <t t-name="expense_scan.RetouchDialog">
+        <Dialog title="title" size="'md'" footer="false">
+            <div class="o_expense_scan_retouch" t-ref="container">
+                <div t-if="state.error" class="alert alert-danger py-1 px-2 small mb-2">
+                    <t t-esc="state.error"/>
+                </div>
+                <div t-if="state.notice" class="alert alert-info py-1 px-2 small mb-2">
+                    <t t-esc="state.notice"/>
+                </div>
+                <div t-if="!state.loaded and !state.error" class="text-center text-muted py-5">
+                    <i class="fa fa-circle-o-notch fa-spin fa-2x" role="img" aria-hidden="true"/>
+                </div>
+                <!-- Always in the DOM, so that it can be sized as soon as the
+                     image loads. -->
+                <div class="o_expense_scan_retouch_stage" t-att-class="{ 'd-none': !state.loaded }"
+                     t-att-style="state.stageHeight ? 'height: ' + state.stageHeight + 'px' : ''">
+                    <canvas t-ref="canvas"
+                            class="o_expense_scan_retouch_canvas"
+                            t-att-class="{ 'o_expense_scan_retouch_dragging': state.dragging }"
+                            t-on-pointerdown="onPointerDown"
+                            t-on-pointermove="onPointerMove"
+                            t-on-pointerup="onPointerUp"
+                            t-on-pointercancel="onPointerUp"/>
+                </div>
+
+                <div t-if="state.loaded" class="mt-3">
+                    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Rotate left" t-on-click="() => this.turn(-1)">
+                            <i class="fa fa-rotate-left" role="img" aria-label="Rotate left"/>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Rotate right" t-on-click="() => this.turn(1)">
+                            <i class="fa fa-rotate-right" role="img" aria-label="Rotate right"/>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Reset: uploaded image, untouched"
+                                t-on-click="() => this.reset()" t-att-disabled="state.auto or state.busy or state.flattening">
+                            <i class="fa fa-history" role="img" aria-label="Reset"/>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Automatic retouch (can be changed before applying)"
+                                t-on-click="() => this.autoRetouch()"
+                                t-att-disabled="state.auto or state.busy or state.flattening or state.flat">
+                            <i class="fa" t-att-class="state.auto ? 'fa-circle-o-notch fa-spin' : 'fa-magic'"
+                               role="img" aria-label="Automatic retouch"/>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Flatten: make the lines of a curled or folded receipt straight"
+                                t-on-click="() => this.flatten()"
+                                t-att-disabled="state.auto or state.busy or state.flattening or state.flat">
+                            <i class="fa" t-att-class="state.flattening ? 'fa-circle-o-notch fa-spin' : 'fa-align-justify'"
+                               role="img" aria-label="Flatten"/>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 px-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                title="Set the fine rotation back to 0°" t-on-click="() => this.resetFine()"
+                                t-att-disabled="!state.fine">0°</button>
+                        <input type="range" class="form-range flex-grow-1"
+                               t-att-min="-fineRange" t-att-max="fineRange" step="0.5"
+                               t-att-value="state.fine" t-on-input="onFineInput"
+                               aria-label="Fine rotation"/>
+                        <span class="text-muted small o_expense_scan_retouch_angle"
+                              t-esc="angleText"/>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()"
+                            t-att-disabled="state.busy">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" t-on-click="onApply"
+                            t-att-disabled="!state.loaded or state.busy or state.auto or state.flattening">
+                        <i t-if="state.busy" class="fa fa-circle-o-notch fa-spin me-1"
+                           role="img" aria-hidden="true"/>
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+
+</templates>
