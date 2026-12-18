@@ -157,7 +157,9 @@ are gathered under *Receipt scanner: advanced options*.
 - **Re-invoicing**: *Re-invoice expenses to a project*, off by default (not
   every organisation works by project), and *Limit the projects to the
   employee's own* once it is on (on by default; a project manager or an
-  administrator always sees every project).
+  administrator always sees every project). *Re-invoicing base*: the amount
+  paid, VAT included (the default), or the amount without the VAT the company
+  recovers; the customer invoice adds its own VAT in both cases.
 - **Fields filled in by the scan**: *Use the tax read on the receipt* is on
   by default: the tax printed on the receipt goes to the journal entry, and
   the tax of its rate is set on the expense. *Look up the vendor* is off by
@@ -231,8 +233,9 @@ and its own requirements.
   cannot approve an expense left "to decide". Once approved, the
   expense is added up with the others of its project on the **expense line**
   of the project's sales order (the line whose product can be expensed): its
-  quantity is the amount incl. tax, at a unit price of 1, so one invoice line
-  carries the month's expenses. The line only moves when no expense of the
+  quantity is the amount re-invoiced (by default the amount paid, VAT
+  included), at a unit price of 1, so one invoice line carries the month's
+  expenses. An expense on an invoice keeps the amount it was invoiced at. The line only moves when no expense of the
   project is left waiting for the manager or for a decision (an activity
   on the order says so). When the invoice is posted, the expenses it covers
   are posted too, unless they were posted by hand before, to repay the

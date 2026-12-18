@@ -124,6 +124,19 @@ class ResCompany(models.Model):
              "that invoice is.\n\n"
              "Off by default: not every organisation works by project.",
     )
+    expense_scan_reinvoice_base = fields.Selection(
+        selection=[
+            ('paid', "Amount paid, VAT included"),
+            ('cost', "Without the VAT the company recovers"),
+        ],
+        string="Re-invoicing base",
+        default='paid',
+        required=True,
+        help="What the customer is charged for a re-invoiced expense, before the VAT of the customer "
+             "invoice. Amount paid: the whole amount of the receipt, VAT included. Without the VAT the "
+             "company recovers: the amount less the VAT it deducts (the VAT it cannot recover stays "
+             "charged). An expense already on an invoice keeps the amount it was invoiced at.",
+    )
     expense_scan_limit_projects = fields.Boolean(
         string="Limit the projects to the employee's own",
         default=True,
@@ -208,6 +221,16 @@ class ResCompany(models.Model):
              "a subfolder of the Odoo data directory, which the service can "
              "always write to.",
     )
+
+    def write(self, vals):
+        changed = self.filtered(
+            lambda c: 'expense_scan_reinvoice_base' in vals
+            and c.expense_scan_reinvoice_base != vals['expense_scan_reinvoice_base'])
+        result = super().write(vals)
+        if changed:
+            # The expense lines of the orders follow the new base at once, not at the next expense.
+            self.env['hr.expense']._expense_scan_sync_all()
+        return result
 
     def _expense_scan_default_product(self):
         """Category of an expense the scan has not filed yet.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 19.0.3.10.0 — 2026-12-19
+
+- Re-invoicing: an expense is now charged to the customer for the amount paid, VAT included, whatever VAT the company
+  recovers; the customer invoice adds its own VAT as before. A company setting, *Re-invoicing base*, keeps the former
+  rule (the amount without the VAT the company recovers) for those who want it. Mileage at the price of the order is
+  unchanged.
+- An expense on an invoice keeps the amount it was invoiced at (new field *Amount invoiced*): changing the setting
+  does not bill it again. A draft whose expense line was matched by hand keeps its figure when posted, and covers its
+  expenses at the amount of the day when it has room for it. Deleting a draft invoice frees its expenses as cancelling it does.
+- Client expense sheet: the first column is what the line bills ("Re-invoiced"); on the amount paid, no VAT is taken off.
+- Update: the amounts of the expenses not yet on an invoice are recomputed; those on an invoice, draft or posted, are
+  left as they are, and the change they would have had is written to the log.
+
 ## 19.0.3.9.7 — 2026-12-18
 
 - Re-invoicing: ticking "Flat rate without VAT" on a category now also changes the amount re-invoiced of the expenses already entered in it (it stayed at the amount without VAT). The stored amounts are recomputed when the module is updated.

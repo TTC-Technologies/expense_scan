@@ -39,6 +39,9 @@
                     <field name="expense_scan_reinvoice"/>
                     <div class="content-group" invisible="not expense_scan_reinvoice">
                         <div class="text-muted small ps-4">Suggests the employee's project running on the receipt date.</div>
+                        <div class="mt-2"><label for="expense_scan_reinvoice_base"/>
+                            <field name="expense_scan_reinvoice_base" class="ms-2"/>
+                            <div class="text-muted small ps-4">What the customer is charged for an expense, before the VAT of the invoice.</div></div>
                         <div class="mt-2"><field name="expense_scan_limit_projects"/>
                             <label for="expense_scan_limit_projects"/>
                             <div class="text-muted small ps-4">An employee is offered the projects they manage, have a task on or are assigned to.</div></div>
