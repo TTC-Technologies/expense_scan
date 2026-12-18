@@ -1,5 +1,9 @@
 # Changelog
 
+## 19.0.3.9.7 — 2026-12-18
+
+- Re-invoicing: ticking "Flat rate without VAT" on a category now also changes the amount re-invoiced of the expenses already entered in it (it stayed at the amount without VAT). The stored amounts are recomputed when the module is updated.
+
 ## 19.0.3.9.6 — 2026-12-18
 
 - Tests only: neutral names in the test data. No change to the module code.
