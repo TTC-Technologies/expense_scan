@@ -6,8 +6,14 @@
 Odoo's own mechanism (``sale_expense``) adds one order line per expense, once
 the expense is posted. Here the approved expenses of a project are added up on
 the order's expense line (the line whose product can be expensed): its
-quantity is the amount incl. tax, at a unit price of 1. The next invoice takes
+quantity is the amount re-invoiced, at a unit price of 1. The next invoice takes
 what has not been invoiced yet and posts the expenses it covers.
+
+The amount re-invoiced of an expense is the amount paid, VAT included, or the
+amount less the VAT the company recovers, after the company setting
+``expense_scan_reinvoice_base``. Once an invoice carries the expense, it keeps
+the amount it was invoiced at (``expense_scan_invoiced_amount``), whatever the
+setting or the accounting do afterwards.
 
 The line is updated at each change of an expense, or once at the end of a
 batch (``_expense_scan_batch_sync``) for loops over many expenses.
@@ -40,6 +46,9 @@ CENT = 0.005
 #: them when a savepoint rolls back, which would lose the orders noted before.
 _PENDING = weakref.WeakKeyDictionary()
 
+#: Set by the invoicing only: the invoice of an expense and the amount it bills.
+INVOICE_FIELDS = frozenset({'expense_scan_invoice_id', 'expense_scan_invoiced_amount'})
+
 
 class HrExpense(models.Model):
     _inherit = 'hr.expense'
@@ -61,23 +70,36 @@ class HrExpense(models.Model):
         currency_field='company_currency_id',
         compute='_compute_expense_scan_reinvoiced_amount',
         store=True,
-        help="Cost of a re-invoiced expense for the company; zero otherwise: "
-             "without the VAT the company recovers, with the VAT it cannot. "
+        help="What a re-invoiced expense charges the customer, before the VAT of the invoice; zero "
+             "otherwise. The amount paid, VAT included, or the amount less the VAT the company "
+             "recovers, after the setting of the company. Once on an invoice, the amount invoiced. "
              "Its total at the bottom of the list is what goes to the customers.",
     )
 
-    def _expense_scan_reinvoice_base(self):
-        """What the customer is charged for this expense.
+    expense_scan_invoiced_amount = fields.Monetary(
+        string="Amount invoiced",
+        currency_field='company_currency_id',
+        readonly=True,
+        copy=False,
+        help="Amount re-invoiced of the expense when an invoice reserved it, in the company currency. "
+             "It stays as long as the invoice carries the expense.",
+    )
 
-        The VAT of the expense is recovered by the company when a purchase tax
-        applies: the cost is then the amount without it, and the customer
-        invoice carries its own VAT. With no tax (train, plane without
-        recoverable VAT) the cost is the whole amount.
+    def _expense_scan_reinvoice_base(self):
+        """What the customer is charged for this expense, before the VAT of the customer invoice.
+
+        - A trip on an order that fixes the price of the kilometre: that price.
+        - Setting "Amount paid" (the default): the whole amount, VAT included.
+        - Setting "Without the VAT the company recovers": the amount less that VAT. With no tax
+          (train, plane without recoverable VAT) it is the whole amount too.
         """
         self.ensure_one()
         fixed = self._expense_scan_fixed_distance_amount()
         if fixed is not None:
             return fixed
+        company = self.company_id or self.env.company
+        if company.expense_scan_reinvoice_base != 'cost':
+            return self.total_amount
         return self.total_amount - self._expense_scan_recovered_vat()
 
     def _expense_scan_fixed_distance_amount(self):
@@ -126,11 +148,25 @@ class HrExpense(models.Model):
         return currency.round(self.tax_amount * closing / full)
 
     @api.depends('reinvoice_mode', 'total_amount', 'tax_amount', 'tax_ids', 'quantity', 'product_id',
-                 'product_id.expense_scan_no_vat', 'project_id', 'date')
+                 'product_id.expense_scan_no_vat', 'project_id', 'date', 'company_id',
+                 'company_id.expense_scan_reinvoice_base', 'expense_scan_invoice_id',
+                 'expense_scan_invoiced_amount')
     def _compute_expense_scan_reinvoiced_amount(self):
         for expense in self:
-            expense.expense_scan_reinvoiced_amount = (
-                expense._expense_scan_reinvoice_base() if expense.reinvoice_mode == 'project' else 0.0)
+            if expense.reinvoice_mode != 'project':
+                expense.expense_scan_reinvoiced_amount = 0.0
+            elif expense.expense_scan_invoice_id:
+                # The invoice bills it: changing the setting does not change what was invoiced.
+                expense.expense_scan_reinvoiced_amount = expense.expense_scan_invoiced_amount
+            else:
+                expense.expense_scan_reinvoiced_amount = expense._expense_scan_reinvoice_base()
+
+    def _expense_scan_charged(self):
+        """The amount re-invoiced, in the company currency: the amount invoiced once on an invoice."""
+        self.ensure_one()
+        if self.expense_scan_invoice_id:
+            return self.expense_scan_invoiced_amount
+        return self._expense_scan_reinvoice_base()
 
     #: Fields whose change can move an expense onto or off the order line.
     SYNC_FIELDS = frozenset({
@@ -153,15 +189,15 @@ class HrExpense(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su and (
-                any('expense_scan_invoice_id' in vals for vals in vals_list)
-                or 'default_expense_scan_invoice_id' in self.env.context):
+                any(INVOICE_FIELDS & set(vals) for vals in vals_list)
+                or any('default_%s' % name in self.env.context for name in INVOICE_FIELDS)):
             raise AccessError(_("The invoice of an expense is set by the invoicing, not by hand."))
         expenses = super().create(vals_list)
         expenses._expense_scan_sync_after()
         return expenses
 
     def write(self, vals):
-        if 'expense_scan_invoice_id' in vals and not self.env.su:
+        if INVOICE_FIELDS & set(vals) and not self.env.su:
             raise AccessError(_("The invoice of an expense is set by the invoicing, not by hand."))
         self._expense_scan_check_not_invoiced(vals)
         watch = bool(self.SYNC_FIELDS & set(vals)) \
@@ -397,9 +433,15 @@ class HrExpense(models.Model):
                 user_id=(order.user_id or self.env.user).id)
 
     @api.model
-    def _expense_scan_in_currency(self, expense, currency, company):
-        """The re-invoiced cost of an expense in ``currency``, at the rate of the expense date."""
-        base = expense._expense_scan_reinvoice_base()
+    def _expense_scan_in_currency(self, expense, currency, company, base=None):
+        """The amount re-invoiced of an expense in ``currency``, at the rate of the expense date.
+
+        An expense on an invoice counts for the amount invoiced: the line never bills it again at
+        another amount (a setting changed since). ``base``: another amount of the expense, in the
+        company currency.
+        """
+        if base is None:
+            base = expense._expense_scan_charged()
         if currency == company.currency_id:
             return base
         return company.currency_id._convert(
@@ -436,7 +478,8 @@ class HrExpense(models.Model):
         self._expense_scan_flag_waiting(order, waiting)
         counted = self._expense_scan_counted(projects, company, order)
         # Each cost at the rate of the day it was paid: the customer is charged what the company
-        # really spent, not what a later order date would convert it to.
+        # really spent, not what a later order date would convert it to. An expense on an invoice
+        # counts for its amount invoiced.
         amount = sum(self._expense_scan_in_currency(expense, order.currency_id, company)
                      for expense in counted)
         # Refunds can leave a negative total: the line never goes below zero.
@@ -463,8 +506,8 @@ class HrExpense(models.Model):
                 'price_unit': 1.0,
                 'sequence': last + 1,
             })
-            # The amount carries the tax of the expenses; the order's own tax is then added to
-            # it as to any line (the customer is billed the amount incl. tax, plus the order's VAT).
+            # The amount is what the expenses charge (see `_expense_scan_reinvoice_base`); the
+            # order's own tax is then added to it as to any line.
             if self._expense_scan_sets_delivered(line):
                 line.qty_delivered = amount
             return
@@ -474,6 +517,9 @@ class HrExpense(models.Model):
         # A line priced otherwise than 1 keeps its price: the quantity follows.
         unit = line.price_unit if line.price_unit > 0 else 1.0
         quantity = float_round(amount / unit, precision_digits=2)
+        # Never below what is invoiced, drafts included: a line matched by hand on its invoice (another
+        # figure typed on the order line and on the invoice line) keeps that figure, before and after
+        # the invoice is posted. The next invoice only bills what the expenses add above it.
         quantity = max(quantity, line.qty_invoiced)
         values = {}
         if float_compare(line.product_uom_qty, quantity, precision_digits=2):

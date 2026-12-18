@@ -44,7 +44,8 @@
                                 <th>Merchant</th>
                                 <th>Project</th>
                                 <th class="text-end">Qty</th>
-                                <th class="text-end">Excl. tax</th>
+                                <th class="text-end" t-if="header['client']">Re-invoiced</th>
+                                <th class="text-end" t-else="">Excl. tax</th>
                                 <th class="text-end">Tax rate</th>
                                 <th class="text-end">Tax</th>
                                 <th class="text-end">Incl. tax</th>

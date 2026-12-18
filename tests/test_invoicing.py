@@ -69,6 +69,10 @@ class TestInvoicing(common.TransactionCase):
     def approve(self, expenses):
         expenses.sudo()._do_approve()
 
+    def base(self, value):
+        """Re-invoicing base of the company: 'paid' (the default, VAT included) or 'cost'."""
+        self.company.expense_scan_reinvoice_base = value
+
     # ------------------------------------------------------------------
 
     def test_approved_expenses_add_up_on_one_line(self):
@@ -244,6 +248,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_a_price_included_tax_made_for_the_test_leaves_out_the_vat_whatever_the_chart(self):
         """The same rule with a tax built here, so that it runs on a database without a chart of accounts."""
+        self.base('cost')
         vat_account = self.env['account.account'].create({
             'name': "TVA deductible Zz", 'code': 'ZZ4456', 'account_type': 'asset_current',
             'company_ids': [Command.set(self.company.ids)]})
@@ -261,6 +266,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_the_amount_re_invoiced_leaves_out_the_vat_the_company_recovers(self):
         """The VAT is recovered by the company: the customer is charged the cost, then his own VAT."""
+        self.base('cost')
         expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
         self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount - expense.tax_amount)
         self.assertGreater(expense.tax_amount, 0.0)
@@ -282,6 +288,7 @@ class TestInvoicing(common.TransactionCase):
         The expenses an invoice covers are counted on the same base as the line, not on their amount
         incl. tax, which is higher than the line and would leave the expense out of its invoice.
         """
+        self.base('cost')
         expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
         self.approve(expense)
         cost = expense.total_amount - expense.tax_amount
@@ -295,6 +302,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_an_invoice_covers_expenses_with_and_without_vat_together(self):
         """A hotel with VAT and a train ticket without: one invoice covers both, at their cost."""
+        self.base('cost')
         hotel = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
         train = self.expense(92.51, tax_ids=[Command.clear()])
         self.approve(hotel | train)
@@ -305,6 +313,7 @@ class TestInvoicing(common.TransactionCase):
         self.assertEqual((hotel | train).mapped('state'), ['posted', 'posted'])
 
     def test_the_next_invoice_covers_a_new_expense_with_recoverable_vat(self):
+        self.base('cost')
         first = self.expense(60.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
         self.approve(first)
         invoice = self.order._create_invoices()
@@ -757,6 +766,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_the_vat_the_company_cannot_recover_is_charged_to_the_customer(self):
         """Fuel at 80 % deductible: the customer pays the cost and the 20 % of the VAT the company loses."""
+        self.base('cost')
         expense = self.expense(120.0, tax_ids=[Command.set(self._partly_deductible_tax().ids)])
         recovered = expense.tax_amount * 0.8
         self.assertGreater(expense.tax_amount, 0.0)
@@ -778,6 +788,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_a_category_marked_without_vat_after_the_expense_re_invoices_the_whole_amount(self):
         """Ticking the checkbox of the category changes the amount of the expenses already entered."""
+        self.base('cost')
         lodging = self.env['product.product'].create({
             'name': "Hebergement Zz", 'can_be_expensed': True, 'standard_price': 0.0})
         expense = self.expense(110.0, product_id=lodging.id,
@@ -817,6 +828,7 @@ class TestInvoicing(common.TransactionCase):
         self.assertGreaterEqual(self.line.product_uom_qty, 0.0)
 
     def test_an_expense_in_a_foreign_currency_with_vat_is_re_invoiced_in_the_company_currency_base(self):
+        self.base('cost')
         usd = self.env.ref('base.USD')
         if usd == self.company.currency_id:
             self.skipTest("the company currency is the dollar")
@@ -834,6 +846,7 @@ class TestInvoicing(common.TransactionCase):
 
     def test_a_posted_expense_is_re_invoiced_for_what_the_accounting_really_recovered(self):
         """Once the entry is posted, the base follows the VAT lines of the entry, not the estimate."""
+        self.base('cost')
         expense = self.expense(120.0, tax_ids=[Command.set(self._partly_deductible_tax().ids)])
         self.approve(expense)
         estimate = expense.expense_scan_reinvoiced_amount
@@ -927,3 +940,282 @@ class TestInvoicing(common.TransactionCase):
             self.env.ref('hr_expense.hr_expense_view_expenses_analysis_tree').id, 'list')['arch']
         self.assertIn('name="project_id"', arch)
         self.assertIn('name="expense_scan_reinvoiced_amount"', arch)
+
+    # -- base of the re-invoicing: amount paid (default) or without the VAT recovered ----------
+
+    def test_the_default_base_is_the_amount_paid_vat_included(self):
+        company = self.env['res.company'].create({'name': "Societe neuve Zz"})
+        self.assertEqual(company.expense_scan_reinvoice_base, 'paid')
+        settings = self.env['res.config.settings'].create({})
+        self.assertEqual(settings.expense_scan_reinvoice_base, self.company.expense_scan_reinvoice_base)
+
+    def test_by_default_the_customer_is_charged_the_amount_paid_vat_included(self):
+        """The VAT the company recovers is not taken off: the customer pays the receipt, then his own VAT."""
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertGreater(expense.tax_amount, 0.0)
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 120.0)
+        self.approve(expense)
+        self.assertEqual(self.line.qty_delivered, 120.0)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+        expense_line = invoice.invoice_line_ids.filtered(lambda l: self.line in l.sale_line_ids)
+        self.assertAlmostEqual(expense_line.price_subtotal, 120.0, places=2,
+                               msg="the invoice line is the amount paid; its own tax comes on top")
+        invoice.action_post()
+        self.assertEqual(expense.state, 'posted')
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 120.0)
+
+    def test_the_amount_paid_whatever_the_share_of_the_vat_the_company_recovers(self):
+        """Fuel at 80 % deductible, a foreign receipt, an entry already posted: the amount paid, each time."""
+        fuel = self.expense(120.0, tax_ids=[Command.set(self._partly_deductible_tax().ids)])
+        self.assertEqual(fuel.expense_scan_reinvoiced_amount, 120.0)
+        self.approve(fuel)
+        if hasattr(fuel, '_expense_scan_post_entries'):
+            fuel.sudo()._expense_scan_post_entries()
+        else:
+            fuel.sudo()._post_without_wizard()
+        self.assertEqual(fuel.account_move_id.state, 'posted')
+        fuel.invalidate_recordset()
+        self.assertEqual(fuel.expense_scan_reinvoiced_amount, 120.0)
+        self.assertEqual(self.line.qty_delivered, 120.0)
+
+    def test_a_foreign_receipt_with_vat_is_charged_its_amount_paid_in_the_company_currency(self):
+        usd = self.env.ref('base.USD')
+        if usd == self.company.currency_id:
+            usd = self.env.ref('base.CHF')
+        usd.active = True
+        self.env['res.currency.rate'].create({
+            'name': '2026-01-01', 'currency_id': usd.id, 'company_rate': 2.0, 'company_id': self.company.id})
+        expense = self.expense(200.0, currency_id=usd.id, date='2026-06-01',
+                               tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertGreater(expense.tax_amount, 0.0)
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount, places=2)
+        self.approve(expense)
+        self.assertAlmostEqual(self.line.qty_delivered, expense.total_amount, places=2)
+
+    def test_both_bases_leave_out_the_expenses_not_re_invoiced(self):
+        tax = self._purchase_tax_20()
+        for base in ('paid', 'cost'):
+            self.base(base)
+            kept = self.expense(48.0, mode='none', tax_ids=[Command.set(tax.ids)])
+            self.approve(kept)
+            self.assertEqual(kept.expense_scan_reinvoiced_amount, 0.0, base)
+            self.assertEqual(self.line.qty_delivered, 0.0, base)
+            self.assertFalse(self.env['hr.expense']._expense_scan_counted(self.project, self.company, self.order))
+
+    def test_both_bases_keep_the_fixed_price_of_the_km(self):
+        km = self.env.ref('uom.product_uom_km')
+        mileage = self.env['product.product'].create({
+            'name': "Kilometres base Zz", 'can_be_expensed': True, 'standard_price': 0.0,
+            'uom_id': km.id, 'expense_scan_no_vat': True})
+        self.order.write({'order_line': [Command.create({
+            'product_id': mileage.id, 'product_uom_qty': 1.0, 'price_unit': 0.6})]})
+        for base in ('paid', 'cost'):
+            self.base(base)
+            expense = self.expense(50.0, submit=False, product_id=mileage.id, quantity=100.0)
+            self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, 60.0, places=2, msg=base)
+
+    def test_changing_the_base_moves_the_amounts_and_the_line_of_the_expenses_not_invoiced(self):
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(expense)
+        self.assertEqual(self.line.qty_delivered, 120.0)
+        self.base('cost')
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, 100.0, places=2)
+        self.assertAlmostEqual(self.line.qty_delivered, 100.0, places=2, msg="the line follows at once")
+        self.base('paid')
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 120.0)
+        self.assertEqual(self.line.qty_delivered, 120.0)
+
+    def test_an_invoiced_expense_keeps_the_amount_it_was_invoiced_at(self):
+        """Invoiced without the VAT, then the base changes: nothing is billed again for it."""
+        tax = self._purchase_tax_20()
+        self.base('cost')
+        first = self.expense(120.0, tax_ids=[Command.set(tax.ids)])
+        self.approve(first)
+        invoice = self.order._create_invoices()
+        invoice.action_post()
+        self.assertAlmostEqual(self.line.qty_invoiced, 100.0, places=2)
+        self.base('paid')
+        self.assertAlmostEqual(first.expense_scan_reinvoiced_amount, 100.0, places=2)
+        self.assertAlmostEqual(first.expense_scan_invoiced_amount, 100.0, places=2)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2, msg="no VAT billed afterwards")
+        second = self.expense(60.0, tax_ids=[Command.set(tax.ids)])
+        self.approve(second)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 60.0, places=2, msg="the new one at the amount paid")
+        again = self.order._create_invoices()
+        again.action_post()
+        self.assertEqual(second.expense_scan_invoice_id, again)
+        self.assertEqual(second.expense_scan_reinvoiced_amount, 60.0)
+        # Cancelling the invoice gives the expense back, on the base of the day.
+        invoice.button_draft()
+        invoice.button_cancel()
+        self.assertFalse(first.expense_scan_invoice_id)
+        self.assertEqual(first.expense_scan_reinvoiced_amount, 120.0)
+
+    def test_deleting_a_draft_invoice_gives_back_the_amount_of_the_day(self):
+        self.base('cost')
+        expense = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(expense)
+        invoice = self.order._create_invoices()
+        self.base('paid')
+        self.assertAlmostEqual(expense.expense_scan_reinvoiced_amount, 100.0, places=2)
+        invoice.unlink()
+        self.assertFalse(expense.expense_scan_invoice_id)
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 120.0)
+        self.env['hr.expense']._expense_scan_sync_all()
+        self.assertEqual(self.line.product_uom_qty, 120.0)
+
+    def _matched_by_hand(self):
+        """A draft whose expense line is typed by hand at the amount paid, 651.58, where the module counted
+        640.20 without the VAT recovered: a train without VAT and a hotel with 11.38 of VAT."""
+        self.base('cost')
+        train = self.expense(583.30, tax_ids=[Command.clear()])
+        hotel = self.expense(68.28, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(train | hotel)
+        self.assertAlmostEqual(self.line.product_uom_qty, 640.20, places=2)
+        invoice = self.order._create_invoices()
+        self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
+        self.line.product_uom_qty = 651.58
+        if self.line.qty_delivered_method == 'manual':
+            self.line.qty_delivered = 651.58
+        invoice_line = invoice.invoice_line_ids.filtered(lambda l: self.line in l.sale_line_ids)
+        invoice.write({'invoice_line_ids': [Command.update(invoice_line.id, {'quantity': 651.58})]})
+        self.assertAlmostEqual(self.line.qty_invoiced, 651.58, places=2)
+        return train, hotel, invoice
+
+    def test_a_draft_matched_by_hand_keeps_its_figure_when_posted(self):
+        """The case of the update: the draft was made and matched by hand on the old base, it is posted on
+        the new one. The order line stays at the figure typed, the expenses are covered at the amount paid."""
+        train, hotel, invoice = self._matched_by_hand()
+        self.base('paid')
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2, msg="never below the invoiced")
+        self.assertAlmostEqual(hotel.expense_scan_reinvoiced_amount, 56.90, places=2,
+                               msg="still the amount the draft reserved it at")
+        invoice.action_post()
+        self.assertEqual(invoice.state, 'posted')
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2,
+                               msg="the order line is not taken back to 640.20")
+        self.assertAlmostEqual(self.line.qty_invoiced, 651.58, places=2)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
+        self.assertEqual((train | hotel).expense_scan_invoice_id, invoice, "both are covered")
+        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.assertEqual(hotel.expense_scan_reinvoiced_amount, 68.28, "covered at the amount paid")
+        self.env['hr.expense']._expense_scan_sync_all()
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
+        # A new expense is billed in full on top.
+        third = self.expense(50.0, tax_ids=[Command.clear()])
+        self.approve(third)
+        self.assertAlmostEqual(self.line.product_uom_qty, 701.58, places=2)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 50.0, places=2)
+        # The client sheet of the invoice adds up to its line.
+        lines, header = self._client_lines(train | hotel)
+        invoice_line = invoice.invoice_line_ids.filtered(lambda l: self.line in l.sale_line_ids)
+        self.assertAlmostEqual(header['total_ht'], invoice_line.price_subtotal, places=2)
+
+    def test_a_draft_matched_by_hand_on_the_same_base_keeps_its_figure_when_posted(self):
+        train, hotel, invoice = self._matched_by_hand()
+        invoice.action_post()
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
+        self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
+        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.env['hr.expense']._expense_scan_sync_all()
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
+
+    def test_a_draft_left_as_it_was_on_the_old_base_still_covers_its_expenses(self):
+        """Made without the VAT recovered, posted after the base turned to the amount paid, not matched:
+        the expenses stay covered at the amount reserved, the line at what the invoice bills."""
+        self.base('cost')
+        train = self.expense(583.30, tax_ids=[Command.clear()])
+        hotel = self.expense(68.28, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(train | hotel)
+        invoice = self.order._create_invoices()
+        self.base('paid')
+        invoice.action_post()
+        self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
+        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.assertAlmostEqual(hotel.expense_scan_reinvoiced_amount, 56.90, places=2)
+        self.assertAlmostEqual(self.line.product_uom_qty, 640.20, places=2)
+        self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
+
+    def test_on_the_amount_paid_the_module_gives_the_figure_typed_by_hand(self):
+        self.base('paid')
+        train = self.expense(583.30, tax_ids=[Command.clear()])
+        hotel = self.expense(68.28, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(train | hotel)
+        self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
+        invoice = self.order._create_invoices()
+        invoice.action_post()
+        self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
+        self.assertAlmostEqual(self.line.qty_invoiced, 651.58, places=2)
+
+    # -- the client sheet says what the line bills ---------------------------------------------
+
+    def _client_lines(self, expenses):
+        Sheet = self.env['expense.scan.sheet'].with_context(expense_scan_sheet_kind='client')
+        lines = Sheet._lines(expenses)
+        return lines, Sheet._header(expenses, lines)
+
+    def test_the_client_sheet_shows_the_amount_paid_as_what_is_re_invoiced(self):
+        hotel = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        train = self.expense(30.0, tax_ids=[Command.clear()])
+        self.approve(hotel | train)
+        lines, header = self._client_lines(hotel | train)
+        line = next(l for l in lines if l['expense'] == hotel)
+        self.assertEqual((line['total_ht'], line['total_tva'], line['total_ttc'], line['taux_tva']),
+                         (120.0, 0.0, 120.0, 0.0), "re-invoiced as paid: no VAT taken off")
+        self.assertTrue(header['client'])
+        self.assertAlmostEqual(header['total_ht'], self.line.qty_delivered, places=2)
+        self.assertEqual([row['total_ht'] for row in header['vat_rows']], [150.0])
+        # The internal sheet still gives the VAT of the receipt.
+        internal = self.env['expense.scan.sheet'].with_context(expense_scan_sheet_kind='internal')._lines(hotel)[0]
+        self.assertAlmostEqual(internal['total_ht'], 100.0, places=2)
+        self.assertAlmostEqual(internal['total_tva'], 20.0, places=2)
+        self.assertEqual(internal['taux_tva'], 0.2)
+        # The dialog says the same total.
+        wizard = self.env['expense.scan.sheet.wizard'].create({
+            'expense_ids': [Command.set((hotel | train).ids)], 'scope': 'reinvoice'})
+        self.assertIn("150", wizard.selected_summary)
+
+    def test_the_client_sheet_on_the_base_without_the_vat_recovered(self):
+        self.base('cost')
+        hotel = self.expense(120.0, tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.approve(hotel)
+        lines, header = self._client_lines(hotel)
+        self.assertAlmostEqual(lines[0]['total_ht'], 100.0, places=2)
+        self.assertAlmostEqual(lines[0]['total_tva'], 20.0, places=2)
+        self.assertAlmostEqual(lines[0]['total_ttc'], 120.0, places=2)
+        self.assertAlmostEqual(header['total_ht'], self.line.qty_delivered, places=2)
+
+    # -- update to 3.10.0 ------------------------------------------------------------------------
+
+    def test_the_update_recomputes_the_free_expenses_and_leaves_the_invoiced_ones(self):
+        """Before 3.10.0 every amount was stored without the VAT recovered, and there was no amount invoiced."""
+        tax = self._purchase_tax_20()
+        self.base('cost')
+        invoiced = self.expense(120.0, tax_ids=[Command.set(tax.ids)])
+        self.approve(invoiced)
+        invoice = self.order._create_invoices()
+        free = self.expense(60.0, tax_ids=[Command.set(tax.ids)])
+        self.env.flush_all()
+        # The state of a database in 3.9.7.
+        self.env.cr.execute("UPDATE res_company SET expense_scan_reinvoice_base = 'paid'")
+        self.env.cr.execute(
+            "UPDATE hr_expense SET expense_scan_invoiced_amount = NULL WHERE id IN %s",
+            [(invoiced.id, free.id)])
+        self.env.invalidate_all()
+        self.assertAlmostEqual(free.expense_scan_reinvoiced_amount, 50.0, places=2)
+        with self.assertLogs('expense_scan_migration_3_10_0', 'INFO') as logs:
+            _migration('3.10.0', 'pre-migrate.py').migrate(self.env.cr, '19.0.3.9.7')
+            self.env.invalidate_all()
+            _migration('3.10.0', 'post-migrate.py').migrate(self.env.cr, '19.0.3.9.7')
+        self.env.invalidate_all()
+        self.assertEqual(free.expense_scan_reinvoiced_amount, 60.0, "recomputed on the amount paid")
+        self.assertAlmostEqual(invoiced.expense_scan_reinvoiced_amount, 100.0, places=2, msg="left as invoiced")
+        self.assertAlmostEqual(invoiced.expense_scan_invoiced_amount, 100.0, places=2)
+        self.assertEqual(invoiced.expense_scan_invoice_id, invoice)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("expense_scan 3.10.0: expense %s (" % invoiced.id, logs.output[0])
+        self.assertIn("kept at 100.0 instead of 120.0", logs.output[0])
+        self.assertIn("(draft)", logs.output[0])
+        self.assertNotIn(self.employee.name, logs.output[0])
