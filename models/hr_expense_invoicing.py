@@ -126,7 +126,7 @@ class HrExpense(models.Model):
         return currency.round(self.tax_amount * closing / full)
 
     @api.depends('reinvoice_mode', 'total_amount', 'tax_amount', 'tax_ids', 'quantity', 'product_id',
-                 'project_id', 'date')
+                 'product_id.expense_scan_no_vat', 'project_id', 'date')
     def _compute_expense_scan_reinvoiced_amount(self):
         for expense in self:
             expense.expense_scan_reinvoiced_amount = (

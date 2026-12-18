@@ -776,6 +776,17 @@ class TestInvoicing(common.TransactionCase):
         expense.tax_ids = [Command.set(self._purchase_tax_20().ids)]
         self.assertEqual(expense.expense_scan_reinvoiced_amount, expense.total_amount)
 
+    def test_a_category_marked_without_vat_after_the_expense_re_invoices_the_whole_amount(self):
+        """Ticking the checkbox of the category changes the amount of the expenses already entered."""
+        lodging = self.env['product.product'].create({
+            'name': "Hebergement Zz", 'can_be_expensed': True, 'standard_price': 0.0})
+        expense = self.expense(110.0, product_id=lodging.id,
+                               tax_ids=[Command.set(self._purchase_tax_20().ids)])
+        self.assertLess(expense.expense_scan_reinvoiced_amount, 110.0, "with a tax, the VAT is taken off")
+        lodging.expense_scan_no_vat = True
+        self.assertEqual(expense.expense_scan_reinvoiced_amount, 110.0,
+                         "the VAT cannot be recovered on this category: the customer pays the whole amount")
+
     def test_a_trip_is_charged_at_the_scale_unless_the_order_fixes_the_price_of_the_km(self):
         """Without a priced line for the category, the amount reimbursed by the scale; with one, its price."""
         km = self.env.ref('uom.product_uom_km')
