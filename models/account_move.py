@@ -5,7 +5,8 @@
 
 A draft invoice made from a sales order reserves the expenses its expense line
 covers: from then on they cannot be taken back or changed, since the invoice
-bills them. Posting the invoice posts the expenses in turn, unless they were
+bills them. Each keeps the amount it is invoiced at (``expense_scan_invoiced_amount``).
+Posting the invoice posts the expenses in turn, unless they were
 posted by hand before (to repay the employee without waiting for the
 invoice). Deleting, cancelling or resetting the invoice frees them.
 
@@ -99,6 +100,12 @@ class AccountMove(models.Model):
         return [(name, content, 'application/pdf' if name.endswith('.pdf') else XLSX_MIMETYPE)
                 for name, content in built]
 
+    def unlink(self):
+        # Through the ORM, so that the amount re-invoiced of the expenses follows (the database
+        # alone would only empty their invoice).
+        self._expense_scan_release_expenses()
+        return super().unlink()
+
     def button_draft(self):
         self._expense_scan_release_expenses()
         return super().button_draft()
@@ -114,7 +121,7 @@ class AccountMove(models.Model):
         expenses = self.env['hr.expense'].sudo().search([('expense_scan_invoice_id', 'in', self.ids)])
         if expenses:
             expenses.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write(
-                {'expense_scan_invoice_id': False})
+                {'expense_scan_invoice_id': False, 'expense_scan_invoiced_amount': 0.0})
 
     def _expense_scan_reserve_expenses(self):
         """Note on each invoice the expenses its expense line covers.
@@ -128,27 +135,44 @@ class AccountMove(models.Model):
         for move in self:
             if not move.company_id.expense_scan_reinvoice:
                 continue
-            covered = Expense
+            amounts = {}
             for line in move.invoice_line_ids.filtered(lambda l: l.display_type == 'product'):
                 sale_line = line.sale_line_ids.filtered(
                     lambda l: l.product_id.can_be_expensed and l.product_id.type == 'service')[:1]
                 if sale_line:
-                    covered |= move._expense_scan_expenses_of_line(line, sale_line)
+                    amounts.update(move._expense_scan_cover_line(line, sale_line))
+            covered = Expense.browse([expense.id for expense in amounts])
             free = {'expense_scan_free': INTERNAL, 'expense_scan_no_sync': INTERNAL}
             (move.expense_scan_expense_ids.sudo() - covered).with_context(**free).write(
-                {'expense_scan_invoice_id': False})
-            (covered - move.expense_scan_expense_ids.sudo()).with_context(**free).write(
-                {'expense_scan_invoice_id': move.id})
+                {'expense_scan_invoice_id': False, 'expense_scan_invoiced_amount': 0.0})
+            # Each expense keeps the amount the invoice covers it for.
+            currency = move.company_id.currency_id
+            for expense, amount in amounts.items():
+                if expense.expense_scan_invoice_id != move or currency.compare_amounts(
+                        expense.expense_scan_invoiced_amount, amount):
+                    expense.with_context(**free).write(
+                        {'expense_scan_invoice_id': move.id, 'expense_scan_invoiced_amount': amount})
             everything |= covered
         return everything
 
     def _expense_scan_expenses_of_line(self, line, sale_line):
         """Oldest expenses first, as long as the amount of the line allows."""
         self.ensure_one()
+        return self.env['hr.expense'].sudo().browse(
+            [expense.id for expense in self._expense_scan_cover_line(line, sale_line)])
+
+    def _expense_scan_cover_line(self, line, sale_line):
+        """``{expense: amount re-invoiced in the company currency}`` that the invoice line covers.
+
+        Oldest expenses first, as long as the amount of the line allows. Each at its amount of the
+        day; an expense this invoice already carries at another amount (a draft made before the
+        setting changed) keeps that one when the line has no room for the new.
+        """
+        self.ensure_one()
         Expense = self.env['hr.expense'].sudo()
         projects = Expense._expense_scan_projects_of(sale_line.order_id)
         if not projects:
-            return Expense
+            return {}
         candidates = Expense._expense_scan_counted(projects, self.company_id, sale_line.order_id).filtered(
             lambda e: not e.expense_scan_invoice_id or e.expense_scan_invoice_id == self
         ).sorted(lambda e: (e.date or fields.Date.today(), e.id))
@@ -156,13 +180,18 @@ class AccountMove(models.Model):
         left = line.price_subtotal
         # Half a cent of the invoice currency for the sum of the expenses: the line was rounded once.
         margin = invoice_currency.rounding / 2
-        covered = Expense
+        covered = {}
         for expense in candidates:
-            # The same base as the order line: the cost, without the VAT the company recovers.
-            # In the invoice currency, at the rate of the day of the expense, as the order line was computed.
-            cost = Expense._expense_scan_in_currency(expense, invoice_currency, self.company_id)
-            if float_compare(cost, left + margin,
-                             precision_rounding=invoice_currency.rounding) <= 0:
-                covered |= expense
-                left -= cost
+            # The same base as the order line. In the invoice currency, at the rate of the day of the
+            # expense, as the order line was computed.
+            amounts = [expense._expense_scan_reinvoice_base()]
+            if expense.expense_scan_invoice_id == self:
+                amounts.append(expense.expense_scan_invoiced_amount)
+            for amount in amounts:
+                cost = Expense._expense_scan_in_currency(expense, invoice_currency, self.company_id, base=amount)
+                if float_compare(cost, left + margin,
+                                 precision_rounding=invoice_currency.rounding) <= 0:
+                    covered[expense] = amount
+                    left -= cost
+                    break
         return covered

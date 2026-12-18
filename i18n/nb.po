@@ -783,17 +783,6 @@ msgid "Amount hard to read on the receipt: check it."
 msgstr "Beløpet er vanskelig å lese på kvitteringen: kontroller det."
 
 #. module: expense_scan
-#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
-msgid ""
-"Cost of a re-invoiced expense for the company; zero otherwise: without the "
-"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
-"the list is what goes to the customers."
-msgstr ""
-"Kostnad for en viderefakturert utgift for selskapet, ellers null: uten mva. "
-"som selskapet får tilbake, med mva. hvis det ikke kan få den tilbake. Summen "
-"nederst i listen er det som går til kundene."
-
-#. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "Amount not found on the receipt: enter it."
@@ -6478,3 +6467,56 @@ msgstr "Rute å kontrollere"
 #: code:addons/expense_scan/models/expense_sheet.py:0
 msgid "%(count)s expense(s), %(employees)s employee(s), %(amount)s re-invoiced"
 msgstr "%(count)s utgift(er), %(employees)s ansatt(e), %(amount)s viderefakturert"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_invoiced_amount
+msgid "Amount invoiced"
+msgstr "Fakturert beløp"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__paid
+msgid "Amount paid, VAT included"
+msgstr "Betalt beløp, inkl. mva"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_invoiced_amount
+msgid "Amount re-invoiced of the expense when an invoice reserved it, in the company currency. It stays as long as the invoice carries the expense."
+msgstr "Utgiftens viderefakturerte beløp da en faktura reserverte den, i virksomhetens valuta. Det blir stående så lenge fakturaen bærer utgiften."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.report_expense_sheet
+msgid "Re-invoiced"
+msgstr "Viderefakturert"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet.py:0
+msgid "Re-invoiced as paid, VAT included"
+msgstr "Viderefakturert til betalt beløp, inkl. mva"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_reinvoice_base
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_reinvoice_base
+msgid "Re-invoicing base"
+msgstr "Grunnlag for viderefakturering"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
+msgid "What a re-invoiced expense charges the customer, before the VAT of the invoice; zero otherwise. The amount paid, VAT included, or the amount less the VAT the company recovers, after the setting of the company. Once on an invoice, the amount invoiced. Its total at the bottom of the list is what goes to the customers."
+msgstr "Det en viderefakturert utgift fakturerer kunden, før fakturaens mva; ellers null. Det betalte beløpet inkl. mva, eller beløpet minus mva-en virksomheten får fradrag for, etter virksomhetens innstilling. På en faktura: det fakturerte beløpet. Summen nederst i listen er det som går til kundene."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_reinvoice_base
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_reinvoice_base
+msgid "What the customer is charged for a re-invoiced expense, before the VAT of the customer invoice. Amount paid: the whole amount of the receipt, VAT included. Without the VAT the company recovers: the amount less the VAT it deducts (the VAT it cannot recover stays charged). An expense already on an invoice keeps the amount it was invoiced at."
+msgstr "Det kunden faktureres for en viderefakturert utgift, før mva-en på kundefakturaen. Betalt beløp: hele beløpet på kvitteringen, inkl. mva. Uten mva-en virksomheten får fradrag for: beløpet minus fradragsberettiget mva (mva uten fradrag faktureres fortsatt). En utgift som allerede står på en faktura, beholder beløpet den ble fakturert til."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
+msgid "What the customer is charged for an expense, before the VAT of the invoice."
+msgstr "Det kunden faktureres for en utgift, før fakturaens mva."
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__cost
+msgid "Without the VAT the company recovers"
+msgstr "Uten mva-en virksomheten får fradrag for"
