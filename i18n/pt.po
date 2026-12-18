@@ -793,17 +793,6 @@ msgid "Amount hard to read on the receipt: check it."
 msgstr "Valor difícil de ler no recibo: verifique-o."
 
 #. module: expense_scan
-#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
-msgid ""
-"Cost of a re-invoiced expense for the company; zero otherwise: without the "
-"VAT the company recovers, with the VAT it cannot. Its total at the bottom of "
-"the list is what goes to the customers."
-msgstr ""
-"Custo de uma despesa refaturada para a empresa, zero caso contrário: sem o "
-"IVA que a empresa recupera, com o IVA se não o puder recuperar. O seu total "
-"no fim da lista é o que vai para os clientes."
-
-#. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "Amount not found on the receipt: enter it."
@@ -6453,3 +6442,56 @@ msgstr "Rota a verificar"
 #. module: expense_scan
 msgid "%(count)s expense(s), %(employees)s employee(s), %(amount)s re-invoiced"
 msgstr "%(count)s despesa(s), %(employees)s colaborador(es), %(amount)s refaturado(s)"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_invoiced_amount
+msgid "Amount invoiced"
+msgstr "Montante faturado"
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__paid
+msgid "Amount paid, VAT included"
+msgstr "Montante pago, IVA incluído"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_invoiced_amount
+msgid "Amount re-invoiced of the expense when an invoice reserved it, in the company currency. It stays as long as the invoice carries the expense."
+msgstr "Montante refaturado da despesa quando uma fatura a reservou, na moeda da empresa. Mantém-se enquanto a fatura tiver a despesa."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.report_expense_sheet
+msgid "Re-invoiced"
+msgstr "Refaturado"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet.py:0
+msgid "Re-invoiced as paid, VAT included"
+msgstr "Refaturado ao montante pago, IVA incluído"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_res_company__expense_scan_reinvoice_base
+#: model:ir.model.fields,field_description:expense_scan.field_res_config_settings__expense_scan_reinvoice_base
+msgid "Re-invoicing base"
+msgstr "Base de refaturação"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_reinvoiced_amount
+msgid "What a re-invoiced expense charges the customer, before the VAT of the invoice; zero otherwise. The amount paid, VAT included, or the amount less the VAT the company recovers, after the setting of the company. Once on an invoice, the amount invoiced. Its total at the bottom of the list is what goes to the customers."
+msgstr "O que uma despesa refaturada cobra ao cliente, antes do IVA da fatura; zero caso contrário. O montante pago, IVA incluído, ou o montante menos o IVA que a empresa recupera, segundo a configuração da empresa. Numa fatura, o montante faturado. O total no fundo da lista é o que vai para os clientes."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_res_company__expense_scan_reinvoice_base
+#: model:ir.model.fields,help:expense_scan.field_res_config_settings__expense_scan_reinvoice_base
+msgid "What the customer is charged for a re-invoiced expense, before the VAT of the customer invoice. Amount paid: the whole amount of the receipt, VAT included. Without the VAT the company recovers: the amount less the VAT it deducts (the VAT it cannot recover stays charged). An expense already on an invoice keeps the amount it was invoiced at."
+msgstr "O que é cobrado ao cliente por uma despesa refaturada, antes do IVA da fatura do cliente. Montante pago: todo o montante do talão, IVA incluído. Sem o IVA que a empresa recupera: o montante menos o IVA que deduz (o IVA que não pode recuperar continua a ser cobrado). Uma despesa já numa fatura mantém o montante a que foi faturada."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.res_config_settings_view_form_scan
+msgid "What the customer is charged for an expense, before the VAT of the invoice."
+msgstr "O que é cobrado ao cliente por uma despesa, antes do IVA da fatura."
+
+#. module: expense_scan
+#: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__cost
+msgid "Without the VAT the company recovers"
+msgstr "Sem o IVA que a empresa recupera"
