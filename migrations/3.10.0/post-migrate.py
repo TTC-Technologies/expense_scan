@@ -18,6 +18,11 @@ _logger = logging.getLogger(__name__)
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     expenses = env['hr.expense'].with_context(active_test=False).search([('reinvoice_mode', '=', 'project')])
+    if 'sale.order' not in env:
+        # Updating this module alone, Sales is not in the registry yet: the amount of a trip then needs the
+        # order, which is not loaded. A trip does not change with this migration (flat rate, or the price
+        # of the order), so it is left as it is.
+        expenses = expenses.filtered(lambda e: not e._expense_scan_is_distance())
     free = expenses.filtered(lambda e: not e.expense_scan_invoice_id)
     for expense in expenses - free:
         before = expense.expense_scan_reinvoiced_amount
