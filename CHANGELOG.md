@@ -1,5 +1,9 @@
 # Changelog
 
+## 19.0.3.10.1 — 2026-12-19
+
+- Update from an older version: the migrations of 3.9.7 and 3.10.0 no longer fail with a missing sales order model when this module is updated alone (the trips are left as they are, as they do not change).
+
 ## 19.0.3.10.0 — 2026-12-19
 
 - Re-invoicing: an expense is now charged to the customer for the amount paid, VAT included, whatever VAT the company
