@@ -4525,6 +4525,7 @@ msgstr "Uppriktning och beskärning"
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_place_view_list
+#: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_place_view_form
 msgid "Street, postcode, town"
 msgstr "Gata, postnummer, ort"
 
@@ -6527,3 +6528,187 @@ msgstr "Endast ett utlägg i utkast mäts igen."
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "Measure again"
 msgstr "Mät igen"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write its address more fully (street, town)"
+" under Expenses, Configuration, Places."
+msgstr ""
+"\"%s\" hittades inte på kartan: komplettera adressen (gata, ort) under "
+"Utgifter, Konfiguration, Platser."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write the address of the contact more fully"
+" (street, town)."
+msgstr ""
+"\"%s\" hittades inte på kartan: komplettera kontaktens adress (gata, ort)."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write the private address more fully "
+"(street, town) in your profile, or ask HR to do it."
+msgstr ""
+"\"%s\" hittades inte på kartan: komplettera privatadressen (gata, ort) i din"
+" profil eller be HR göra det."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_scale_priced
+msgid "A mileage scale gives the price per kilometre: it is not typed."
+msgstr "En milersättningstabell ger priset per kilometer: det skrivs inte in."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Add the receipt"
+msgstr "Lägg till kvittot"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_amount_warning
+msgid "Amounts to check"
+msgstr "Belopp att kontrollera"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid ""
+"Before tax (%(net)s) plus tax (%(tax)s) makes %(sum)s, the total is "
+"%(total)s: a gap of %(gap)s. Check the amounts on the receipt."
+msgstr ""
+"Före skatt (%(net)s) plus skatt (%(tax)s) blir %(sum)s, summan är %(total)s:"
+" en skillnad på %(gap)s. Kontrollera beloppen på kvittot."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Customer of the day's mission: %s"
+msgstr "Kund för dagens uppdrag: %s"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_mission_label
+msgid ""
+"Customer of the mission at the date of the expense, offered when none is "
+"set."
+msgstr "Kunden för uppdraget på utgiftens datum, föreslås när ingen är vald."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Distance"
+msgstr "Sträcka"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Expenses submitted: %s."
+msgstr "Inskickade utgifter: %s."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Left in draft: %(count)s. %(details)s"
+msgstr "Kvar som utkast: %(count)s. %(details)s"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_mission_label
+msgid "Mission of the day"
+msgstr "Dagens uppdrag"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "No draft expense to submit."
+msgstr "Inga utkast till utgifter att skicka in."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "No mission customer can be applied to this expense."
+msgstr "Ingen uppdragskund kan läggas på den här utgiften."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_scale_priced
+msgid "Priced by a scale"
+msgstr "Enligt tabell"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_kanban_submit_drafts
+msgid "Submit my drafts"
+msgstr "Skicka in mina utkast"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_amount_warning
+msgid ""
+"The amount before tax and the tax printed on the receipt do not add up to "
+"the total."
+msgstr "Beloppet före skatt och skatten på kvittot ger inte summan."
+
+#. module: expense_scan
+#. odoo-javascript
+#: code:addons/expense_scan/static/src/js/original_photo_field.js:0
+msgid "View the photo"
+msgstr "Visa fotot"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "amounts that do not add up"
+msgstr "beloppen stämmer inte"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "date to confirm"
+msgstr "datum att bekräfta"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "no amount"
+msgstr "inget belopp"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "no category"
+msgstr "ingen kategori"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "number of nights missing"
+msgstr "antal nätter saknas"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "points to check"
+msgstr "punkter att kontrollera"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "project missing"
+msgstr "projekt saknas"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "reason of the distance missing"
+msgstr "orsak till sträckan saknas"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "receipt being read"
+msgstr "kvittot läses in"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "tax rate missing"
+msgstr "skattesats saknas"

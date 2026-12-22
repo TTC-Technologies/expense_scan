@@ -237,4 +237,29 @@
         </field>
     </record>
 
+    <!-- "My Expenses": the employee is always oneself, the column of the dates to enter is empty, and the
+         status and the total must fit on a tablet. Every column can be shown from the column menu. -->
+    <record id="hr_expense_view_my_list_columns" model="ir.ui.view">
+        <field name="name">hr.expense.my.list.columns</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.view_my_expenses_tree"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="payment_mode" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="project_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="activity_ids" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="expense_scan_date_state" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
 </odoo>

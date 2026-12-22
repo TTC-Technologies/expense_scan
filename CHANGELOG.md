@@ -1,5 +1,22 @@
 # Changelog
 
+## 20.0.3.12.0 — 2026-12-22
+
+Ergonomics, mostly on a phone. No amount, price, quantity or synchronisation changes, and no migration.
+
+- Mileage: the two places are typed on a phone as on a computer, and "Create" adds the one typed; a place created
+  from the list asks for a name and an address only. The quantity is labelled "Distance", the distances are written
+  with the decimal separator of the language, and a price given by a scale is read-only. A place not found on the map
+  says where to correct its address. "Same route" is no longer offered on someone else's expense. Two route warnings
+  were left in English: they are translated.
+- Receipt: a warning, which blocks nothing, when the amount before tax plus the tax printed differ from the total
+  (receipts scanned from now on). "Add the receipt" at the top of an expense without receipt. A tap on "Original
+  photo" shows the image. The engine, duration and raw text of the scan are shown in developer mode only.
+- Cards of "My Expenses": "Submit my drafts" submits the complete ones and says which stay, and why.
+- Customer of the mission of the day: offered at the top of the expense, applied only when tapped.
+- Lists: no more made-up amounts behind an empty list. In "My Expenses", the columns employee, date of the receipt,
+  paid by, project and activities are hidden by default, so that the total and the status fit on a tablet.
+
 ## 20.0.3.11.1 — 2026-12-22
 
 - Tests only: the test of the history message of a converted expense no longer depends on the language of the
