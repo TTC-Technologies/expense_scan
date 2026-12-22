@@ -22,6 +22,7 @@ from datetime import date
 import requests
 
 from odoo import api, fields, models
+from odoo.tools import format_amount, format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -34,6 +35,8 @@ ECB_HISTORY_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
 ECB_TIMEOUT = 15
 #: Days without a published rate that are not a gap: a weekend, or Easter (Thursday to Tuesday).
 ECB_CLOSED_DAYS = 5
+#: Currencies the ECB published once and no longer does: only their history file has their rates.
+ECB_DISCONTINUED = {'BGN', 'CYP', 'EEK', 'HRK', 'LTL', 'LVL', 'MTL', 'ROL', 'RUB', 'SIT', 'SKK', 'TRL'}
 
 
 def parse_ecb(xml_text):
@@ -94,7 +97,8 @@ class ResCurrency(models.Model):
         # A branch reads the rates of its parent company: create them once, on the root.
         for company in companies.root_id:
             self._expense_scan_create_ecb_rates(daily, company, currencies)
-        self._expense_scan_backfill_old_expenses(companies)
+        published = {code for values in daily.values() for code in values}
+        self._expense_scan_backfill_old_expenses(companies, published)
 
     @api.model
     def _expense_scan_ecb_history_download(self):
@@ -103,7 +107,7 @@ class ResCurrency(models.Model):
         return response.content
 
     @api.model
-    def _expense_scan_backfill_old_expenses(self, companies):
+    def _expense_scan_backfill_old_expenses(self, companies, published):
         """Rate of its own day for an expense not posted yet, whatever the gap in the rates known.
 
         Without it, Odoo converts a receipt of 2024 at the oldest rate it has, from months later; and
@@ -136,6 +140,10 @@ class ResCurrency(models.Model):
                 if not self._expense_scan_is_automatic_amount(expense, company, rate_company):
                     continue  # converted by hand: kept
                 if gap:
+                    # A currency the ECB never published (dirham...) is not looked for in the whole history
+                    # every night.
+                    if {expense.currency_id.name, company_currency.name} - published - ECB_DISCONTINUED:
+                        continue
                     old.append(expense)
                 else:
                     # The rate of its day exists (the daily file filled it after an outage) but the amount
@@ -168,8 +176,17 @@ class ResCurrency(models.Model):
         # The rates read before stay in the caches of the transaction (Odoo 20): read again.
         self.env.cr.cache.pop('res.currency.rate.values', None)
         self.env['res.currency'].invalidate_model(['rate', 'inverse_rate'])
+        before = expense.total_amount
         expense.total_amount = expense.currency_id._convert(
             expense.total_amount_currency, company.currency_id, company, expense.date)
+        # A draft is still being written; past it, somebody has read the amount: say that it changed.
+        if expense.state != 'draft' and company.currency_id.compare_amounts(before, expense.total_amount):
+            speaker = expense.with_context(lang=expense._expense_scan_policy_lang())
+            speaker.message_post(body=speaker.env._(
+                "Amount converted again at the European Central Bank rate of %(date)s: %(before)s became %(after)s.",
+                date=format_date(speaker.env, expense.date),
+                before=format_amount(speaker.env, before, company.currency_id),
+                after=format_amount(speaker.env, expense.total_amount, company.currency_id)))
 
     @api.model
     def _expense_scan_is_automatic_amount(self, expense, company, rate_company):
