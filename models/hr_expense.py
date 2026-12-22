@@ -2303,7 +2303,8 @@ class HrExpense(models.Model):
         after['expense_scan_read_values'] = json.dumps(dict({
             name: self._expense_scan_comparable(name) for name in self.READ_VALUE_FIELDS},
             # For the report of corrections only: a merchant is never kept.
-            expense_scan_merchant=self.expense_scan_merchant or False))
+            expense_scan_merchant=self.expense_scan_merchant or False,
+            **self._expense_scan_receipt_amounts(result)))
         after['expense_scan_manual_fields'] = ','.join(sorted(keep)) or False
         # No date printed on the receipt, and none typed by the employee: the day stays, to be confirmed.
         after['expense_scan_date_state'] = 'missing' if result.value('date') is None and 'date' not in keep \

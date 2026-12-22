@@ -17,12 +17,18 @@
                         invisible="state != 'draft'"/>
             </xpath>
 
+            <!-- A new expense without receipt: the button that attaches it, at the top of the form. -->
+            <xpath expr="(//widget[@name='attach_document'])[1]" position="attributes">
+                <attribute name="string">Add the receipt</attribute>
+                <attribute name="invisible">nb_attachment &gt;= 1 or state != 'draft'</attribute>
+            </xpath>
+
             <!-- Delete button at the end of the bar, behind a confirmation. -->
             <xpath expr="//header" position="inside">
                 <button name="action_expense_scan_same_route" type="object" string="Same route"
                         icon="fa-repeat"
                         invisible="not expense_scan_mileage or not expense_scan_route_from_id
-                                   or not expense_scan_route_to_id or not id"
+                                   or not expense_scan_route_to_id or not id or not expense_scan_own"
                         help="A new expense for the same trip, dated today"/>
                 <button name="action_expense_scan_drop" type="object"
                         icon="fa-trash" title="Delete" class="text-danger"
@@ -43,9 +49,6 @@
             </xpath>
 
             <!-- Hide the attachment widget (duplicate of the attachments panel). -->
-            <xpath expr="(//widget[@name='attach_document'])[1]" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
             <xpath expr="(//widget[@name='attach_document'])[2]" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
@@ -66,6 +69,15 @@
             <xpath expr="//div[@name='warning_duplicate_receipt_expense']" position="after">
                 <!-- Scan progress; the fields fill in while the receipt is read. -->
                 <widget name="expense_scan_progress"/>
+                <div class="alert alert-warning" role="alert" name="expense_scan_amounts"
+                     invisible="not expense_scan_amount_warning">
+                    <field name="expense_scan_amount_warning" nolabel="1" readonly="1"/>
+                </div>
+                <button name="action_expense_scan_apply_mission" type="object"
+                        class="btn btn-link text-start p-0 mb-2"
+                        invisible="not expense_scan_mission_label">
+                    <field name="expense_scan_mission_label" nolabel="1" readonly="1"/>
+                </button>
                 <div class="alert alert-warning d-flex align-items-center gap-2"
                      role="alert" name="expense_scan_todo"
                      invisible="not expense_scan_todo_unplaced or state != 'draft'">
@@ -120,10 +132,12 @@
                 <field name="expense_scan_mileage" invisible="1"/>
                 <field name="expense_scan_route_from_id" invisible="not expense_scan_mileage"
                        readonly="not is_editable" placeholder="Home, customer, station, address..."
-                       context="{'default_company_id': company_id}" options="{'no_open': True}"/>
+                       context="{'default_company_id': company_id, 'expense_scan_typed_place': True}"
+                       options="{'no_open': True}"/>
                 <field name="expense_scan_route_to_id" invisible="not expense_scan_mileage"
                        readonly="not is_editable" placeholder="Home, customer, station, address..."
-                       context="{'default_company_id': company_id}" options="{'no_open': True}"/>
+                       context="{'default_company_id': company_id, 'expense_scan_typed_place': True}"
+                       options="{'no_open': True}"/>
                 <field name="expense_scan_round_trip" invisible="not expense_scan_mileage"
                        readonly="not is_editable" widget="boolean_toggle"/>
                 <field name="expense_has_vehicles" invisible="1"/>
@@ -164,7 +178,18 @@
 
             <!-- Unit price editable for flat rates with a variable scale (mileage). -->
             <xpath expr="//field[@name='price_unit'][@widget='monetary']" position="attributes">
-                <attribute name="readonly">not is_editable</attribute>
+                <attribute name="readonly">not is_editable or expense_scan_scale_priced</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_unit'][@widget='monetary']" position="after">
+                <field name="expense_scan_scale_priced" invisible="1"/>
+            </xpath>
+            <!-- A mileage expense counts a distance, not a quantity. -->
+            <xpath expr="//label[@for='quantity']" position="attributes">
+                <attribute name="invisible">not product_has_cost or expense_scan_mileage</attribute>
+            </xpath>
+            <xpath expr="//label[@for='quantity']" position="before">
+                <label for="quantity" string="Distance" invisible="not product_has_cost or not expense_scan_mileage"/>
             </xpath>
 
             <!-- Hide the duplicate tax amount (still on the taxes line). -->
@@ -370,7 +395,8 @@
             <xpath expr="//sheet" position="inside">
                 <group string="Receipt scan" name="expense_scan_details"
                        invisible="scan_state == 'none'" col="2">
-                    <field name="scan_message" readonly="1"
+                    <!-- Engine, duration and raw text: developer mode only. -->
+                    <field name="scan_message" readonly="1" groups="base.group_no_one"
                            invisible="scan_state == 'error' and not expense_scan_expense_manager"/>
                     <field name="expense_scan_merchant" readonly="not is_editable"
                            placeholder="Merchant on the receipt"/>
@@ -384,7 +410,7 @@
                     <field name="scan_time" invisible="1"/>
                     <field name="scan_datetime" readonly="1"
                            invisible="not scan_datetime or not scan_time"/>
-                    <field name="scan_original_attachment_id" readonly="1"
+                    <field name="scan_original_attachment_id" readonly="1" widget="expense_scan_file"
                            invisible="not scan_original_attachment_id"/>
                     <field name="scan_engine" invisible="1"/>
                     <field name="scan_duration" invisible="1"/>
@@ -396,11 +422,50 @@
                                 invisible="not is_editable or state not in ('draft', 'submitted')"/>
                     </div>
                     <field name="scan_raw_text" readonly="1" colspan="2"
-                           widget="text" invisible="not scan_raw_text"
+                           widget="text" invisible="not scan_raw_text" groups="base.group_no_one"
                            class="o_expense_scan_raw_text"/>
                 </group>
             </xpath>
 
+        </field>
+    </record>
+
+    <!-- No amounts in dollars made up as a background of an empty list or board. -->
+    <record id="hr_expense_view_list_no_sample" model="ir.ui.view">
+        <field name="name">hr.expense.list.no.sample</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="sample">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_expense_view_kanban_no_sample" model="ir.ui.view">
+        <field name="name">hr.expense.kanban.no.sample</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="sample">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cards of "My Expenses": submit the complete drafts in one tap. -->
+    <record id="hr_expense_view_kanban_submit_drafts" model="ir.ui.view">
+        <field name="name">hr.expense.kanban.submit.drafts</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_kanban_view_header"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <header>
+                    <button name="action_expense_scan_submit_drafts" type="object" string="Submit my drafts"
+                            class="btn-secondary" display="always"
+                            invisible="context.get('expense_scan_acting_for')"/>
+                </header>
+            </xpath>
         </field>
     </record>
 
