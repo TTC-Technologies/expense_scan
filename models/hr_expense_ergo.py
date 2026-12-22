@@ -77,7 +77,7 @@ class HrExpense(models.Model):
         for expense in self:
             found = expense._expense_scan_mission_customer()
             expense.expense_scan_mission_label = _(
-                "Customer of the day's mission: %s", found[2].sudo().display_name) if found else False
+                "Apply the customer of the mission: %s", found[2].sudo().display_name) if found else False
 
     def _expense_scan_mission_customer(self):
         """``(project, order, customer)`` to offer on this expense, or ``None``.

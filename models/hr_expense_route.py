@@ -220,7 +220,7 @@ class HrExpense(models.Model):
         if not product:
             return False
         labels = set()
-        for code, _label in self.env['res.lang'].get_installed():
+        for code in self._expense_scan_name_languages():
             translated = product.with_context(lang=code)
             labels |= {translated.display_name, translated.name}
         return name in labels

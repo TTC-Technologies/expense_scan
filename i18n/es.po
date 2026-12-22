@@ -1175,6 +1175,7 @@ msgstr "Empresas"
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_sheet_archive__company_id
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__company_id
 #: model:ir.model.fields.selection,name:expense_scan.selection__expense_scan_export_column__value__societe
+#: model:ir.model,name:expense_scan.model_res_company
 msgid "Company"
 msgstr "Empresa"
 
@@ -6635,8 +6636,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense_ergo.py:0
-msgid "Customer of the day's mission: %s"
-msgstr "Cliente de la misión del día: %s"
+msgid "Apply the customer of the mission: %s"
+msgstr "Aplicar el cliente de la misión: %s"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_mission_label

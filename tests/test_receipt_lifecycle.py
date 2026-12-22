@@ -384,6 +384,8 @@ class TestAutomaticName(common.TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env['res.lang']._activate_lang('fr_FR')
+        # Both names must exist: without English installed, the French one replaces the English one.
+        cls.env['res.lang']._activate_lang('en_US')
         cls.product = cls.env['product.product'].with_context(lang='en_US').create({
             'name': "Zorblax Meals", 'can_be_expensed': True})
         cls.product.with_context(lang='fr_FR').name = "Zorblax Repas"
