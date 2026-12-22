@@ -51,6 +51,7 @@ Free module, LGPL-3.
     'category': 'Human Resources/Expenses',
     'license': 'LGPL-3',
     'images': [
+        'static/description/steps_screenshot.png',
         'static/description/main_screenshot.png',
         'static/description/banner.gif',
         'static/description/screenshot_mileage_scale.png',
