@@ -23,7 +23,7 @@ expense_scan_sheet_archive_company_rule,Generated expense sheets: multi-company,
 access_expense_scan_place_user,Places: homes are private,expense.scan.place,base.group_user,cr,"['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]"
 access_expense_scan_place_user_write,Places: an employee changes their home and the places they entered,expense.scan.place,base.group_user,u,"['|', ('employee_id.user_id', '=', user.id), '&', ('employee_id', '=', False), ('create_uid', '=', user.id)]"
 access_expense_scan_place_manager,Places: expense managers,expense.scan.place,hr_expense.group_hr_expense_manager,crud,"['|', ('employee_id', '=', False), ('employee_id.user_id', '=', user.id)]"
-access_expense_scan_place_hr,Places: all for HR,expense.scan.place,hr.group_hr_user,r,
+access_expense_scan_place_hr,Places: all for HR,expense.scan.place,hr.group_hr_user,ru,
 expense_scan_place_company_rule,Places: multi-company,expense.scan.place,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 access_expense_mileage_vehicle_user,Mileage vehicle types: read,expense.mileage.vehicle,base.group_user,r,
 access_expense_mileage_vehicle_manager,Mileage vehicle types: expense managers,expense.mileage.vehicle,hr_expense.group_hr_expense_manager,crud,

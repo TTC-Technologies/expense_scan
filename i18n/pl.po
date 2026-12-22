@@ -6529,3 +6529,20 @@ msgstr "Kwota obciążająca klienta za wydatek, przed VAT faktury."
 #: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__cost
 msgid "Without the VAT the company recovers"
 msgstr "Bez VAT odzyskiwanego przez firmę"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/currency_rates.py:0
+msgid "Amount converted again at the European Central Bank rate of %(date)s: %(before)s became %(after)s."
+msgstr "Kwotę przeliczono ponownie po kursie Europejskiego Banku Centralnego z dnia %(date)s: %(before)s zmieniło się na %(after)s."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Only a draft expense is measured again."
+msgstr "Ponownie mierzony jest tylko wydatek w wersji roboczej."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Measure again"
+msgstr "Zmierz ponownie"

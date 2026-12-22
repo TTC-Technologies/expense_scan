@@ -385,6 +385,9 @@ on the same list of positioned words.
 
 ## Known limits
 
+- **Receipt tax on an expense paid by the company**: a tax read on the receipt that differs from the one the
+  rate gives cannot yet be posted on this path. The posting is refused with the way out (reimburse the employee,
+  or empty "Receipt tax").
 - **Recognition model**: the module keeps the first set of models that reads
   its control receipt back. On `rapidocr` 3.9.2, the `latin` models load but
   recognise nothing; they are therefore skipped in favour of the library's

@@ -440,6 +440,16 @@ class HrExpense(models.Model):
         except (FileNotFoundError, ValueError):
             return None
 
+    def action_expense_scan_remeasure(self):
+        """Ask the route services again, for a distance estimated or measured by the other route."""
+        self.check_access('write')
+        if self.filtered(lambda e: e.state != 'draft'):
+            raise UserError(_("Only a draft expense is measured again."))
+        for expense in self:
+            if expense.expense_scan_route_from_id and expense.expense_scan_route_to_id:
+                expense._expense_scan_draw_route(measure=True)
+        return True
+
     def action_expense_scan_route_map(self):
         """The route on openstreetmap.org, to look at it on a real map."""
         self.ensure_one()
