@@ -6576,3 +6576,20 @@ msgstr "Ciò che viene addebitato al cliente per una spesa, prima dell'IVA della
 #: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__cost
 msgid "Without the VAT the company recovers"
 msgstr "Senza l'IVA che l'azienda recupera"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/currency_rates.py:0
+msgid "Amount converted again at the European Central Bank rate of %(date)s: %(before)s became %(after)s."
+msgstr "Importo convertito di nuovo al cambio della Banca centrale europea del %(date)s: %(before)s è diventato %(after)s."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Only a draft expense is measured again."
+msgstr "Solo una spesa in bozza viene misurata di nuovo."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Measure again"
+msgstr "Misura di nuovo"

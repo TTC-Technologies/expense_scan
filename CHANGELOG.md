@@ -1,5 +1,21 @@
 # Changelog
 
+## 20.0.3.11.0 — 2026-12-22
+
+- Exchange rates: a submitted or approved expense converted again at the rate of its day says so in its history,
+  with the amount before and after. The whole ECB history is no longer downloaded every night for a currency the
+  ECB never published.
+- Mileage: the 20 % increase of the French electric two-wheelers keeps its decimals (scales created from now on;
+  existing scales are not rewritten). A country with no electric scale (United Kingdom) pays an electric vehicle
+  by the general scale (for a vehicle already on an employee record, enter its fuel again). A category entered by
+  hand under the name of a two-wheeler scale no longer breaks the update.
+- Route: an estimated distance, or one measured by the fastest route instead of the shortest, can be measured
+  again from a draft expense.
+- Scan: the "Duplicate?" point goes when the other expense is deleted or refused. A spreadsheet attached to an
+  expense entered by hand is no longer reported as a failed scan. A missing library or system package is told to
+  the managers, not to the employee.
+- Rights: HR users change the shared places again, as on Odoo 19.
+
 ## 20.0.3.10.1 — 2026-12-19
 
 - Update from an older version: the migrations of 3.9.7 and 3.10.0 no longer fail with a missing sales order model when this module is updated alone (the trips are left as they are, as they do not change).

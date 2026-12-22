@@ -31,6 +31,10 @@ SUPPORTED_IMAGE_PREFIX = 'image/'
 PDF_MIMETYPE = 'application/pdf'
 
 
+class ExpenseScanSetupError(UserError):
+    """The server lacks a library or a system package: said to the administrators, not to the employee."""
+
+
 def _expense_scan_is_damaged_image(error):
     """An image file that no decoder can open (truncated, renamed, not an image)."""
     return type(error).__name__ == 'UnidentifiedImageError' or (
@@ -339,6 +343,20 @@ class HrExpense(models.Model):
         return (not self.is_editable or self.state in ('posted', 'in_payment', 'paid')
                 or self.sudo().account_move_id.state == 'posted')
 
+    def _expense_scan_flagged_duplicates(self):
+        """The expenses of the same employees still marked "Duplicate?": the other one may be what changed."""
+        return self.sudo().search([('employee_id', 'in', self.sudo().employee_id.ids),
+                                   ('expense_scan_todo_codes', 'like', 'duplicate')])
+
+    def _expense_scan_check_duplicates_again(self, others):
+        self.env.add_to_compute(self._fields['expense_scan_todo_pending'], others)
+
+    def unlink(self):
+        others = self._expense_scan_flagged_duplicates() - self
+        result = super().unlink()
+        self._expense_scan_check_duplicates_again(others.exists())
+        return result
+
     def write(self, vals):
         if not self.env.su and self.EXPENSE_SCAN_LOCKED_FIELDS & set(vals):
             # The rights first: a refusal of access says nothing of an expense the user may not see.
@@ -352,7 +370,10 @@ class HrExpense(models.Model):
         if 'date' in vals and 'expense_scan_date_state' not in vals:
             self.filtered(lambda e: e.expense_scan_date_state == 'missing').write(
                 {'expense_scan_date_state': 'confirmed'})
-        return super().write(vals)
+        result = super().write(vals)
+        if {'approval_state', 'date', 'total_amount_currency', 'currency_id', 'employee_id'} & set(vals):
+            self._expense_scan_check_duplicates_again(self._expense_scan_flagged_duplicates())
+        return result
 
     def action_expense_scan_confirm_date(self):
         """The day of the expense is the right one, though the receipt does not print it."""
@@ -1587,7 +1608,8 @@ class HrExpense(models.Model):
                 raise
             except Exception as error:  # noqa: BLE001
                 # The reasons the employee can act on are said to them; the others stay for the managers.
-                for_user = isinstance(error, UserError) or _expense_scan_is_damaged_image(error)
+                for_user = (isinstance(error, UserError) and not isinstance(error, ExpenseScanSetupError)
+                            or _expense_scan_is_damaged_image(error))
                 if for_user:
                     _logger.info("Receipt scan of expense %s not possible: %s", expense.id, error)
                 else:
@@ -1628,7 +1650,8 @@ class HrExpense(models.Model):
     def _compute_expense_scan_user_message(self):
         # scan_message is kept for the managers (field group): the reason meant for everyone is read here.
         for expense in self:
-            expense.expense_scan_user_message = expense.sudo().scan_message                 if expense.expense_scan_error_for_user else False
+            expense.expense_scan_user_message = (
+                expense.sudo().scan_message if expense.expense_scan_error_for_user else False)
 
     def _expense_scan_duplicates(self, date=None, total=None):
         """Other expenses of the employee that look like this one: the same receipt file, or the same day and
@@ -1665,7 +1688,11 @@ class HrExpense(models.Model):
         attachment = self.message_main_attachment_id or self.attachment_ids[:1]
         if not attachment or (not force and self.scan_state != 'none'):
             return
-        kind = (attachment.name or '').rpartition('.')[2].upper() if '.' in (attachment.name or '')             else (attachment.mimetype or '?')
+        # Entered by hand (an amount typed), the file is only a document kept with it: nothing failed.
+        if not force and self.total_amount_currency:
+            return
+        name = attachment.name or ''
+        kind = name.rpartition('.')[2].upper() if '.' in name else (attachment.mimetype or '?')
         self.write({
             'scan_state': 'error',
             'scan_message': _("A %(kind)s file cannot be read: attach the receipt as a photo (JPEG, PNG, WebP) "
@@ -1701,7 +1728,7 @@ class HrExpense(models.Model):
         if self._expense_scan_is_pdf(attachment):
             converted = preprocess.pdf_first_page_to_image_bytes(data)
             if not converted:
-                raise UserError(_(
+                raise ExpenseScanSetupError(_(
                     "The PDF could not be converted. Install \"pdf2image\" and "
                     "the \"poppler-utils\" system package to scan PDFs."))
             return converted
@@ -1716,7 +1743,7 @@ class HrExpense(models.Model):
         self.ensure_one()
         ok, message = preprocess.dependencies_status()
         if not ok:
-            raise UserError(message)
+            raise ExpenseScanSetupError(message)
 
         company = self.company_id or self.env.company
         timer = Stopwatch(on_lap=progress)

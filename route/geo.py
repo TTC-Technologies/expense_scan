@@ -317,7 +317,10 @@ def find_route(fetch, base, start, end, ign=None, optimization="fastest"):
         if not url:
             continue
         try:
-            found = service(fetch, url, start, end, optimization) if service is ign_route                 else service(fetch, url, start, end)
+            if service is ign_route:
+                found = service(fetch, url, start, end, optimization)
+            else:
+                found = service(fetch, url, start, end)
         except Exception:  # noqa: BLE001 - a service down falls back on the next one
             found = None
         if found:
