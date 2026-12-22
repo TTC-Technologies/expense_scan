@@ -4,9 +4,9 @@
 {
     'name': "Expense Receipt Scanner",
     'version': '20.0.3.12.0',
-    # The store search reads only the name and the summary, as exact phrases (receipt OCR, expense scanner,
+    # The store search reads only the name and the summary, as exact phrases (receipt OCR, expense OCR, note de frais, expense scanner,
     # local OCR, mileage, rebilling, expense). The store asks for a name of 25 characters at most.
-    'summary': "AI expense scanner with receipt OCR, mileage by route and rebilling to the customer. Local OCR on your own server, no API key, no fee per scan.",
+    'summary': "Receipt OCR and expense OCR: an expense scanner that fills your note de frais from a photo. Mileage, rebilling. Local OCR, no API key, no fee per scan.",
     'description': """
 Expense Receipt Scanner: scan receipts with local OCR and AI
 ============================================================

@@ -9,6 +9,39 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
         <div class="oe_span12">
+            <div style="border:2px solid #875A7B; border-radius:8px; padding:16px; text-align:center;">
+                <p style="margin:0; font-size:18px; font-weight:bold; color:#875A7B;">Free &middot; LGPL-3 &middot; Self-hosted Odoo or Odoo.sh</p>
+                <p style="margin:6px 0 0 0;">Not available on Odoo Online.</p>
+            </div>
+            <h3 class="text-center" style="text-align:center; margin-top:24px;">Install in three steps</h3>
+            <div style="display:flex; flex-wrap:wrap; margin:0 -8px;">
+                <div style="flex:1 1 220px; margin:8px; padding:16px; border:1px solid #ddd; border-radius:8px; background:#fff; text-align:left; min-width:0;">
+                    <div style="font-size:28px; font-weight:bold; color:#875A7B;">1</div>
+                    <h4 style="margin:4px 0 8px 0; color:#333;">Install the packages</h4>
+                    <p style="margin:0; color:#333; overflow-wrap:anywhere;">On the server: <code style="white-space:normal;">pip install opencv-python-headless rapidocr onnxruntime pdf2image openpyxl</code> and the <code style="white-space:normal;">poppler-utils</code> system package. On Odoo.sh, list the Python packages in the <code style="white-space:normal;">requirements.txt</code> of your repository.</p>
+                </div>
+                <div style="flex:1 1 220px; margin:8px; padding:16px; border:1px solid #ddd; border-radius:8px; background:#fff; text-align:left; min-width:0;">
+                    <div style="font-size:28px; font-weight:bold; color:#875A7B;">2</div>
+                    <h4 style="margin:4px 0 8px 0; color:#333;">Add the module</h4>
+                    <p style="margin:0; color:#333; overflow-wrap:anywhere;">Put the <code style="white-space:normal;">expense_scan</code> folder in your addons path, restart Odoo, then update the Apps list.</p>
+                </div>
+                <div style="flex:1 1 220px; margin:8px; padding:16px; border:1px solid #ddd; border-radius:8px; background:#fff; text-align:left; min-width:0;">
+                    <div style="font-size:28px; font-weight:bold; color:#875A7B;">3</div>
+                    <h4 style="margin:4px 0 8px 0; color:#333;">Install and test</h4>
+                    <p style="margin:0; color:#333; overflow-wrap:anywhere;">Install <i>Expense Receipt Scanner</i> from Apps, then click <i>Test and preload the engine</i> in the Expenses settings.</p>
+                </div>
+            </div>
+            <div lang="fr" style="margin-top:16px; padding:16px; border-radius:8px; background:#f5f0f4; color:#333;">
+                <h4 style="margin:0 0 8px 0; color:#875A7B;">En français</h4>
+                <p style="margin:0;">Scanner de reçus et notes de frais pour Odoo : une photo du ticket remplit la note de frais (commerçant, date, montant, TVA, catégorie). OCR local sur votre serveur, sans clé API ni coût par lecture. Frais kilométriques et refacturation au client (avec l'application Ventes). Interface en français. Module gratuit (LGPL-3), pour un Odoo hébergé par vos soins ou sur Odoo.sh, pas pour Odoo Online.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
             <p class="text-center">The reading happens on your own Odoo server. A small neural network (PP-OCR, run by
                 ONNX Runtime) reads the text, and a parser written for this module turns it into an expense:
                 merchant, date, total, currency, tax, category. No API key, no account, no fee per scan, and no
