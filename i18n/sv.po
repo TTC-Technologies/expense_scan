@@ -6651,3 +6651,29 @@ msgstr "kvittot läses in"
 #: code:addons/expense_scan/models/hr_expense_ergo.py:0
 msgid "tax rate missing"
 msgstr "skattesats saknas"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_credited_invoice_id
+msgid "Credited invoice"
+msgstr "Krediterad faktura"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_credited_amount
+msgid "Credited amount"
+msgstr "Krediterat belopp"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_credited_invoice_id
+msgid "Invoice whose credit note gave this expense back. Should the credit note be cancelled or go back to draft, the expense is on that invoice again."
+msgstr "Faktura vars kreditnota frigjorde detta utlägg. Om kreditnotan annulleras eller återgår till utkast ligger utlägget på fakturan igen."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_credited_amount
+msgid "Amount re-invoiced of the expense on the credited invoice."
+msgstr "Vidarefakturerat belopp för utlägget på den krediterade fakturan."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/account_move.py:0
+msgid "The expenses this credit note gave back are now on %(invoices)s: the customer would be charged twice. Cancel that invoice first."
+msgstr "Utläggen som denna kreditnota frigjorde ligger nu på %(invoices)s: kunden skulle debiteras två gånger. Annullera den fakturan först."

@@ -47,7 +47,9 @@ CENT = 0.005
 _PENDING = weakref.WeakKeyDictionary()
 
 #: Set by the invoicing only: the invoice of an expense and the amount it bills.
-INVOICE_FIELDS = frozenset({'expense_scan_invoice_id', 'expense_scan_invoiced_amount'})
+INVOICE_FIELDS = frozenset({
+    'expense_scan_invoice_id', 'expense_scan_invoiced_amount',
+    'expense_scan_credited_invoice_id', 'expense_scan_credited_amount'})
 
 
 class HrExpense(models.Model):
@@ -83,6 +85,25 @@ class HrExpense(models.Model):
         copy=False,
         help="Amount re-invoiced of the expense when an invoice reserved it, in the company currency. "
              "It stays as long as the invoice carries the expense.",
+    )
+
+    expense_scan_credited_invoice_id = fields.Many2one(
+        comodel_name='account.move',
+        string="Credited invoice",
+        readonly=True,
+        copy=False,
+        index='btree_not_null',
+        ondelete='set null',
+        help="Invoice whose credit note gave this expense back. Should the credit note be cancelled or go "
+             "back to draft, the expense is on that invoice again.",
+    )
+
+    expense_scan_credited_amount = fields.Monetary(
+        string="Credited amount",
+        currency_field='company_currency_id',
+        readonly=True,
+        copy=False,
+        help="Amount re-invoiced of the expense on the credited invoice.",
     )
 
     def _expense_scan_reinvoice_base(self):
