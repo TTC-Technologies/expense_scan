@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.11.1 — 2026-12-22
+
+- Tests only: the test of the history message of a converted expense no longer depends on the language of the
+  database. No change to the module.
+
 ## 20.0.3.11.0 — 2026-12-22
 
 - Exchange rates: a submitted or approved expense converted again at the rate of its day says so in its history,
