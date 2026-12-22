@@ -62,7 +62,9 @@ class TestAnomalies(common.TransactionCase):
         expense = self.expense(currency_id=xtz.id, total_amount_currency=10.0, date=date(2026, 9, 3))
         expense.approval_state = 'submitted'
         before = expense.message_ids
-        self.run_task()
+        # The message is written in the language of the employee: pinned, whatever the database is in.
+        with patch.object(type(expense), '_expense_scan_policy_lang', lambda model: 'en_US'):
+            self.run_task()
         self.assertAlmostEqual(expense.total_amount, 5.0)
         said = (expense.message_ids - before).mapped('body')
         self.assertTrue(any("converted again" in body for body in said), said)
