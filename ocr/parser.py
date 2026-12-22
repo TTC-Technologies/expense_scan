@@ -2291,6 +2291,29 @@ def parse(words, today=None, max_age_days=730, default_currency="EUR", buyers=()
     return ScanResult(lines=lines, fields=fields)
 
 
+#: A line that gives the amount before tax, and nothing else: "HT 19,55", "Total H.T. : 19,55 EUR".
+NET_AMOUNT_RE = re.compile(
+    r"^\s*(?P<total>(?:SOUS\s*-?\s*)?(?:TOTAL|MONTANT|NET)\s+)?(?:H\.?\s?T\.?|HORS\s+TAXES?)(?![A-Z0-9])")
+
+
+def extract_net_amount(lines):
+    """The amount before tax printed on the receipt, or ``None`` when in doubt.
+
+    Only a line that starts with the label and holds a single amount counts: a tax table gives one amount per
+    rate, and their sum is not guessed. "Total HT" prevails over a plain "HT".
+    """
+    found = {True: set(), False: set()}
+    for line in lines:
+        match = NET_AMOUNT_RE.search(normalize(line.text))
+        if not match or (match.group("total") or "").startswith("SOUS"):
+            continue
+        amounts = find_positive_amounts(line.text)
+        if len(amounts) == 1:
+            found[bool(match.group("total"))].add(amounts[0][0])
+    values = found[True] or found[False]
+    return next(iter(values)) if len(values) == 1 else None
+
+
 #: Item line with its own rate: "FOCACCIA FORMAGGIO 10,00% 13,00".
 ITEM_RATE_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{2})?)\s*%")
 

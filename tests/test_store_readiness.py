@@ -19,6 +19,12 @@ from ..models import native_tweaks
 class NativeRecords(common.TransactionCase):
     """Access to the records of Odoo that the options change."""
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # The names are compared in English, which a French database does not have.
+        cls.env['res.lang']._activate_lang('en_US')
+
     def menu_name(self):
         return self.env.ref(native_tweaks.MENU_XMLID).with_context(lang='en_US').name
 

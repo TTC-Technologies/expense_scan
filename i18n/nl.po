@@ -4567,6 +4567,7 @@ msgstr "Rechtzetten en bijsnijden"
 
 #. module: expense_scan
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_place_view_list
+#: model_terms:ir.ui.view,arch_db:expense_scan.expense_scan_place_view_form
 msgid "Street, postcode, town"
 msgstr "Straat, postcode, plaats"
 
@@ -6446,22 +6447,28 @@ msgid "Shown under the project when an employee answered \"Yes\" to the re-invoi
 msgstr "Getoond onder het project wanneer een medewerker \"Ja\" heeft geantwoord op het doorrekenen en geen project heeft om uit te kiezen."
 
 #. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "Estimated distance: no route service answered. Check the kilometres before approving."
 msgstr "Geschatte afstand: geen routedienst heeft geantwoord. Controleer de kilometers voor goedkeuring."
 
 #. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "Fastest route used: the shortest route was not available. Check the kilometres before approving."
 msgstr "Snelste route gebruikt: de kortste route was niet beschikbaar. Controleer de kilometers voor goedkeuring."
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_fallback
 msgid "Fastest route instead of shortest"
 msgstr "Snelste route in plaats van kortste"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_to_check
 msgid "Route to check"
 msgstr "Route te controleren"
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet.py:0
 msgid "%(count)s expense(s), %(employees)s employee(s), %(amount)s re-invoiced"
 msgstr "%(count)s onkost(en), %(employees)s medewerker(s), %(amount)s doorgefactureerd"
 
@@ -6534,3 +6541,192 @@ msgstr "Alleen een uitgave in concept wordt opnieuw gemeten."
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "Measure again"
 msgstr "Opnieuw meten"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write its address more fully (street, town)"
+" under Expenses, Configuration, Places."
+msgstr ""
+"\"%s\" is niet op de kaart gevonden: vul het adres (straat, plaats) aan "
+"onder Uitgaven, Configuratie, Plaatsen."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write the address of the contact more fully"
+" (street, town)."
+msgstr ""
+"\"%s\" is niet op de kaart gevonden: vul het adres van het contact aan "
+"(straat, plaats)."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_scan_place.py:0
+msgid ""
+"\"%s\" was not found on the map: write the private address more fully "
+"(street, town) in your profile, or ask HR to do it."
+msgstr ""
+"\"%s\" is niet op de kaart gevonden: vul het privéadres (straat, plaats) aan"
+" in uw profiel of vraag dit aan HR."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_scale_priced
+msgid "A mileage scale gives the price per kilometre: it is not typed."
+msgstr ""
+"Een kilometerschaal geeft de prijs per kilometer: die wordt niet ingevoerd."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Add the receipt"
+msgstr "Bon toevoegen"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_amount_warning
+msgid "Amounts to check"
+msgstr "Te controleren bedragen"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid ""
+"Before tax (%(net)s) plus tax (%(tax)s) makes %(sum)s, the total is "
+"%(total)s: a gap of %(gap)s. Check the amounts on the receipt."
+msgstr ""
+"Exclusief btw (%(net)s) plus btw (%(tax)s) is %(sum)s, het totaal is "
+"%(total)s: een verschil van %(gap)s. Controleer de bedragen op de bon."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Apply the customer of the mission: %s"
+msgstr "Klant van de opdracht toepassen: %s"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_mission_label
+msgid ""
+"Customer of the mission at the date of the expense, offered when none is "
+"set."
+msgstr ""
+"Klant van de opdracht op de datum van de uitgave, voorgesteld als er geen is"
+" gekozen."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Distance"
+msgstr "Afstand"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Expenses submitted: %s."
+msgstr "Ingediende uitgaven: %s."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "Left in draft: %(count)s. %(details)s"
+msgstr "Nog in concept: %(count)s. %(details)s"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_mission_label
+msgid "Mission of the day"
+msgstr "Opdracht van de dag"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "No draft expense to submit."
+msgstr "Geen conceptuitgave om in te dienen."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "No mission customer can be applied to this expense."
+msgstr "Op deze uitgave kan geen klant van een opdracht worden toegepast."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_scale_priced
+msgid "Priced by a scale"
+msgstr "Volgens schaal"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_kanban_submit_drafts
+msgid "Submit my drafts"
+msgstr "Mijn concepten indienen"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_amount_warning
+msgid ""
+"The amount before tax and the tax printed on the receipt do not add up to "
+"the total."
+msgstr ""
+"Het bedrag exclusief btw en de btw op de bon tellen niet op tot het totaal."
+
+#. module: expense_scan
+#. odoo-javascript
+#: code:addons/expense_scan/static/src/js/original_photo_field.js:0
+msgid "View the photo"
+msgstr "Foto bekijken"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "amounts that do not add up"
+msgstr "bedragen kloppen niet"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "date to confirm"
+msgstr "datum te bevestigen"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "no amount"
+msgstr "geen bedrag"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "no category"
+msgstr "geen categorie"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "number of nights missing"
+msgstr "aantal nachten ontbreekt"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "points to check"
+msgstr "punten te controleren"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "project missing"
+msgstr "project ontbreekt"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "reason of the distance missing"
+msgstr "reden van de afstand ontbreekt"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "receipt being read"
+msgstr "bon wordt gelezen"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_ergo.py:0
+msgid "tax rate missing"
+msgstr "btw-tarief ontbreekt"

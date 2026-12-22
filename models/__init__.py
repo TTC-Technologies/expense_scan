@@ -32,3 +32,4 @@ from . import expense_scan_place
 from . import hr_expense_route
 from . import hr_expense_items
 from . import hr_expense_scale
+from . import hr_expense_ergo

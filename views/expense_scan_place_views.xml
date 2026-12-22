@@ -23,6 +23,20 @@
         </field>
     </record>
 
+    <!-- A place created from an expense: a name and an address, the map finds the rest. -->
+    <record id="expense_scan_place_view_form" model="ir.ui.view">
+        <field name="name">expense.scan.place.form</field>
+        <field name="model">expense.scan.place</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="name"/>
+                    <field name="address" placeholder="Street, postcode, town"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
     <record id="expense_scan_place_view_search" model="ir.ui.view">
         <field name="name">expense.scan.place.search</field>
         <field name="model">expense.scan.place</field>

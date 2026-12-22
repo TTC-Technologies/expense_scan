@@ -120,20 +120,23 @@ class HrExpense(models.Model):
                 raise ValidationError(_(
                     "%(name)s: the route measures %(km)s km, %(declared)s km are declared. Give the reason "
                     "of the difference (a detour for the job, a road closed...).",
-                    name=expense.name, km=expense._expense_scan_route_distance(), declared=expense.quantity))
+                    name=expense.name, km=self._expense_scan_number(expense._expense_scan_route_distance(), 1),
+                    declared=self._expense_scan_number(expense.quantity, 1)))
 
     @api.depends('expense_scan_route_km', 'expense_scan_route_minutes', 'expense_scan_round_trip',
                  'expense_scan_route_estimated', 'expense_scan_route_source')
+    @api.depends_context('lang')
     def _compute_expense_scan_route_summary(self):
         for expense in self:
             km = expense.expense_scan_route_km
             if not km:
                 expense.expense_scan_route_summary = False
                 continue
-            text = _("%(km)s km one way", km=round(km, 1))
+            one_way, both_ways = self._expense_scan_number(km, 1), self._expense_scan_number(km * 2, 1)
+            text = _("%(km)s km one way", km=one_way)
             if expense.expense_scan_round_trip:
                 text = _("%(km)s km one way, %(total)s km there and back",
-                         km=round(km, 1), total=round(km * 2, 1))
+                         km=one_way, total=both_ways)
             if expense.expense_scan_route_minutes:
                 text += " · " + geo.format_minutes(expense.expense_scan_route_minutes)
             if expense.expense_scan_route_estimated:
@@ -217,7 +220,7 @@ class HrExpense(models.Model):
         if not product:
             return False
         labels = set()
-        for code, _label in self.env['res.lang'].get_installed():
+        for code in self._expense_scan_name_languages():
             translated = product.with_context(lang=code)
             labels |= {translated.display_name, translated.name}
         return name in labels
