@@ -14,6 +14,9 @@ Ergonomics, mostly on a phone. No amount, price, quantity or synchronisation cha
   photo" shows the image. The engine, duration and raw text of the scan are shown in developer mode only.
 - Cards of "My Expenses": "Submit my drafts" submits the complete ones and says which stay, and why.
 - Customer of the mission of the day: offered at the top of the expense, applied only when tapped.
+- A description written in English by Odoo (import, API) is recognised as automatic on a database where English is
+  not installed: the route or the scan renames the expense again. Terms left without a reference in the catalogues
+  are translated.
 - Lists: no more made-up amounts behind an empty list. In "My Expenses", the columns employee, date of the receipt,
   paid by, project and activities are hidden by default, so that the total and the status fit on a tablet.
 

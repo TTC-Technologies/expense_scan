@@ -6457,14 +6457,18 @@ msgid "Fastest route used: the shortest route was not available. Check the kilom
 msgstr "Snelste route gebruikt: de kortste route was niet beschikbaar. Controleer de kilometers voor goedkeuring."
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_fallback
 msgid "Fastest route instead of shortest"
 msgstr "Snelste route in plaats van kortste"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_route_to_check
 msgid "Route to check"
 msgstr "Route te controleren"
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/expense_sheet.py:0
 msgid "%(count)s expense(s), %(employees)s employee(s), %(amount)s re-invoiced"
 msgstr "%(count)s onkost(en), %(employees)s medewerker(s), %(amount)s doorgefactureerd"
 
@@ -6597,8 +6601,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense_ergo.py:0
-msgid "Customer of the day's mission: %s"
-msgstr "Klant van de opdracht van de dag: %s"
+msgid "Apply the customer of the mission: %s"
+msgstr "Klant van de opdracht toepassen: %s"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_mission_label

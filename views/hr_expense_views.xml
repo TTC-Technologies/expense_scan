@@ -74,7 +74,7 @@
                     <field name="expense_scan_amount_warning" nolabel="1" readonly="1"/>
                 </div>
                 <button name="action_expense_scan_apply_mission" type="object"
-                        class="btn btn-link text-start p-0 mb-2"
+                        class="btn btn-link d-flex align-items-baseline gap-1 text-start p-0 mb-2" icon="fa-check-circle"
                         invisible="not expense_scan_mission_label">
                     <field name="expense_scan_mission_label" nolabel="1" readonly="1"/>
                 </button>
