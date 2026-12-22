@@ -150,6 +150,9 @@
                      invisible="not expense_scan_route_to_check or not expense_scan_route_estimated">Estimated distance: no route service answered. Check the kilometres before approving.</div>
                 <div colspan="2" class="alert alert-warning py-1 mb-2" role="alert"
                      invisible="not expense_scan_route_to_check or expense_scan_route_estimated">Fastest route used: the shortest route was not available. Check the kilometres before approving.</div>
+                <button name="action_expense_scan_remeasure" type="object" string="Measure again"
+                        icon="fa-refresh" class="btn btn-link p-0 mb-2" colspan="2"
+                        invisible="not expense_scan_route_to_check or state != 'draft'"/>
                 <div colspan="2" class="text-muted small mb-2"
                      invisible="not expense_scan_mileage or not expense_scan_route_summary">
                     <field name="expense_scan_route_summary" class="d-inline"/>

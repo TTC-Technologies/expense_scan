@@ -6517,3 +6517,20 @@ msgstr "Wat de klant betaalt voor een uitgave, vóór de btw van de factuur."
 #: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_reinvoice_base__cost
 msgid "Without the VAT the company recovers"
 msgstr "Zonder de btw die het bedrijf terugvordert"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/currency_rates.py:0
+msgid "Amount converted again at the European Central Bank rate of %(date)s: %(before)s became %(after)s."
+msgstr "Bedrag opnieuw omgerekend tegen de koers van de Europese Centrale Bank van %(date)s: %(before)s werd %(after)s."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Only a draft expense is measured again."
+msgstr "Alleen een uitgave in concept wordt opnieuw gemeten."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "Measure again"
+msgstr "Opnieuw meten"

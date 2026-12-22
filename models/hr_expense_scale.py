@@ -59,9 +59,12 @@ VEHICLE_TYPES = [('car', "Car"), ('motorcycle', "Motorcycle"), ('moped', "Moped 
 
 
 def _electric(table):
-    """The same scale raised by 20 %, the French increase of the 100 % electric vehicles."""
+    """The same scale raised by 20 %, the French increase of the 100 % electric vehicles.
+
+    The increase applies to the allowance: rates and fixed parts keep the decimals of their fields, a
+    rounding to the euro or the thousandth would shift the allowance by one or two euros."""
     return {name: (power_from, power_to,
-                   [(start, round(rate * 1.2, 3), round(fixed * 1.2)) for start, rate, fixed in brackets])
+                   [(start, round(rate * 1.2, 4), round(fixed * 1.2, 2)) for start, rate, fixed in brackets])
             for name, (power_from, power_to, brackets) in table.items()}
 
 
@@ -105,6 +108,9 @@ class ExpenseMileageVehicle(models.Model):
         candidates = self.sudo().search([('company_id', '=', company.id), ('electric', '=', bool(electric)),
                                          ('vehicle_type', '=', vehicle_type or 'car')],
                                         order='power_from desc, id')
+        if electric and not candidates:
+            # No electric category of this type (United Kingdom): the scale pays every fuel alike.
+            return self._category_for(company, power, False, vehicle_type)
         if not power:
             # No power entered: only the categories that do not depend on it (one scale for every vehicle).
             return candidates.filtered(lambda c: not c.power_from and not c.power_to)[:1]
@@ -207,6 +213,8 @@ class ExpenseMileageScale(models.Model):
         Vehicle = self.env['expense.mileage.vehicle'].sudo()
         french = company.country_id.code == 'FR'
         sequence = max(Vehicle.search([('company_id', '=', company.id)]).mapped('sequence') or [0]) + 10
+        # A category entered by hand under the same name is kept: a second one would break the update.
+        taken = set(Vehicle.search([('company_id', '=', company.id)]).mapped('name'))
         for vehicle_type, electric, method, vehicles in sets:
             for name, (power_from, power_to, brackets) in vehicles.items():
                 label = {
@@ -217,8 +225,11 @@ class ExpenseMileageScale(models.Model):
                     'Motorcycle over 5 CV': _("Motorcycle over 5 CV"),
                     'Moped': _("Moped (50 cm3 or less)"), 'Motorcycle': _("Motorcycle"),
                 }.get(name, name) if french or vehicle_type != 'car' else name
+                full_name = label + (" " + _("(electric)") if electric else "")
+                if full_name in taken:
+                    continue
                 vehicle = Vehicle.create({
-                    'name': label + (" " + _("(electric)") if electric else ""),
+                    'name': full_name,
                     'company_id': company.id, 'sequence': sequence, 'electric': electric,
                     'vehicle_type': vehicle_type, 'power_from': power_from, 'power_to': power_to})
                 sequence += 10
