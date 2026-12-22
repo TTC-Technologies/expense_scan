@@ -2307,7 +2307,8 @@ class HrExpense(models.Model):
         after['expense_scan_read_values'] = json.dumps(dict({
             name: self._expense_scan_comparable(name) for name in self.READ_VALUE_FIELDS},
             # For the report of corrections only: a merchant is never kept.
-            expense_scan_merchant=self.expense_scan_merchant or False))
+            expense_scan_merchant=self.expense_scan_merchant or False,
+            **self._expense_scan_receipt_amounts(result)))
         after['expense_scan_manual_fields'] = ','.join(sorted(keep)) or False
         # No date printed on the receipt, and none typed by the employee: the day stays, to be confirmed.
         after['expense_scan_date_state'] = 'missing' if result.value('date') is None and 'date' not in keep \
@@ -2420,11 +2421,20 @@ class HrExpense(models.Model):
         """
         labels = set()
         Product = self.env['product.product'].sudo().with_context(active_test=False)
-        for code, _name in self.env['res.lang'].get_installed():
+        for code in self._expense_scan_name_languages():
             labels.add(self.with_context(lang=code).env._("Receipt").lower())
             products = Product.with_context(lang=code).search([('can_be_expensed', '=', True)])
             labels.update(name.lower() for name in products.mapped('name') if name)
         return labels
+
+    def _expense_scan_name_languages(self):
+        """Languages an automatic description may be written in.
+
+        The installed ones, and English: Odoo writes the source name when no language is given (import, API),
+        even on a database where English is not installed.
+        """
+        codes = [code for code, _name in self.env['res.lang'].get_installed()]
+        return codes if 'en_US' in codes else codes + ['en_US']
 
     def _expense_scan_name_is_automatic(self, labels=None):
         """Tell whether the description is still the one set by Odoo or the scan.
@@ -2464,7 +2474,7 @@ class HrExpense(models.Model):
     def _expense_scan_date_name_patterns(self):
         """Patterns of an automatic description, one per installed language."""
         patterns = []
-        for code, _name in self.env['res.lang'].get_installed():
+        for code in self._expense_scan_name_languages():
             text = self.with_context(lang=code)._expense_scan_date_name('XCATEGORYX', 'XDATEX')
             pattern = re.escape(text).replace('XCATEGORYX', r'(?P<label>.+?)')
             pattern = pattern.replace('XDATEX', r'.*\d.*')

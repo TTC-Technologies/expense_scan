@@ -372,6 +372,16 @@ class HrExpense(models.Model):
         compute='_compute_expense_has_vehicles',
         help="The employee has a personal vehicle: the form then asks which one drove the trip.")
 
+    expense_scan_scale_priced = fields.Boolean(
+        string="Priced by a scale",
+        compute='_compute_expense_scan_scale_priced',
+        help="A mileage scale gives the price per kilometre: it is not typed.")
+
+    @api.depends('employee_id', 'company_id', 'date', 'product_id', 'expense_vehicle_id', 'expense_company_vehicle')
+    def _compute_expense_scan_scale_priced(self):
+        for expense in self:
+            expense.expense_scan_scale_priced = bool(expense.product_id and expense._expense_scan_scale_of())
+
     @api.depends('employee_id')
     def _compute_expense_has_vehicles(self):
         for expense in self:
