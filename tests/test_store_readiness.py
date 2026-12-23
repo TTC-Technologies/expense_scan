@@ -99,6 +99,8 @@ class TestNativeTweaks(NativeRecords):
         self.set_options(menu=True, month=True, filters=True)
         self.env.ref(native_tweaks.ROOT_MENU_XMLID).web_icon = native_tweaks.MODULE_ICON
         native_tweaks.restore(self.env)
+        self.assertEqual(self.env.ref(native_tweaks.ROOT_MENU_XMLID).sequence,
+                         native_tweaks.ORIGINAL_SEQUENCE)
         self.assertEqual(self.menu_name(), native_tweaks.ORIGINAL_MENU_NAME)
         for context in self.contexts():
             self.assertNotIn(native_tweaks.MONTH_KEY, context)

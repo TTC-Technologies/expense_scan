@@ -2,6 +2,7 @@
 
 ## 20.0.3.12.2 — 2026-12-23
 
+- Uninstalling gives the Expenses application its place back on the home screen.
 - Current Odoo 20: an expense paid by the employee stays "approved" once posted; the buttons to reimburse
   and to take an approval back follow the posting of the entry.
 - A VAT line read without a space between the label and the rate ("TVA20%") is recognised.
