@@ -5,6 +5,7 @@
 - A credit note set back to draft or cancelled after being posted: the expenses of the invoice are on it
   again. It is refused while another invoice carries them. No migration; credit notes posted before this
   version are not tracked.
+- Access rights: faults are corrected. No migration.
 
 ## 19.0.3.12.0 — 2026-12-22
 

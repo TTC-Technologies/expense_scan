@@ -1023,11 +1023,25 @@ class HrExpense(models.Model):
         main = self.message_main_attachment_id
         return bool(main) and main == self.scan_cropped_attachment_id
 
+    def _expense_scan_own_files(self, attachments):
+        """Those of ``attachments`` that are files of this expense: nothing else is changed with
+        elevated rights, whatever the fields of the expense designate."""
+        self.ensure_one()
+        own = attachments.sudo().filtered(lambda a: a.res_model == 'hr.expense' and a.res_id == self.id)
+        return attachments.browse(own.ids)
+
+    @api.constrains('scan_original_attachment_id', 'scan_cropped_attachment_id')
+    def _check_expense_scan_files(self):
+        for expense in self:
+            files = expense.sudo().scan_original_attachment_id | expense.sudo().scan_cropped_attachment_id
+            if files != expense._expense_scan_own_files(files):
+                raise ValidationError(_("The images of a receipt are files of its expense."))
+
     def _expense_scan_original(self):
         """Original photo of the displayed receipt, if it was taken from it."""
         self.ensure_one()
         if self._expense_scan_main_is_derived():
-            return self.scan_original_attachment_id
+            return self._expense_scan_own_files(self.scan_original_attachment_id)
         return self.env['ir.attachment']
 
     def _expense_scan_forget_original(self):
@@ -1044,7 +1058,7 @@ class HrExpense(models.Model):
                 'expense_scan_manual_retouch': False,
                 'expense_scan_retouch_params': False,
             })
-            original.sudo().unlink()
+            self._expense_scan_own_files(original).sudo().unlink()
 
     def _expense_scan_retouch_source(self):
         """Starting image of the retouch: the original photo, otherwise the displayed one."""
@@ -1319,7 +1333,7 @@ class HrExpense(models.Model):
             # As for the image cropped by the scan: the original becomes a
             # field attachment, left out of the list of receipts and of the
             # journal entry, reachable through "Original photo".
-            original.sudo().write({'res_field': 'scan_original_attachment_id'})
+            self._expense_scan_own_files(original).sudo().write({'res_field': 'scan_original_attachment_id'})
             values.update({
                 'scan_original_attachment_id': original.id,
                 'scan_cropped_attachment_id': retouched.id,
@@ -1668,7 +1682,8 @@ class HrExpense(models.Model):
                 ('id', '!=', own), ('employee_id', '=', self.employee_id.id), ('date', '=', date),
                 ('total_amount_currency', '=', total), ('currency_id', '=', self.currency_id.id),
                 ('state', '!=', 'refused')], limit=5)
-        checksums = (self.sudo().attachment_ids | self.sudo().scan_original_attachment_id).mapped('checksum')
+        checksums = (self.sudo().attachment_ids
+                     | self._expense_scan_own_files(self.scan_original_attachment_id).sudo()).mapped('checksum')
         if own and checksums:
             files = self.env['ir.attachment'].sudo().search([
                 ('res_model', '=', 'hr.expense'), ('res_id', '!=', own), ('checksum', 'in', checksums),
@@ -2995,7 +3010,7 @@ class HrExpense(models.Model):
         # out of its searches, so it disappears from the list of receipts and
         # is no longer copied onto the journal entry. It stays reachable in
         # full through the "Original photo" field, which points to it by id.
-        attachment.sudo().write({'res_field': 'scan_original_attachment_id'})
+        self._expense_scan_own_files(attachment).sudo().write({'res_field': 'scan_original_attachment_id'})
         return {
             'scan_original_attachment_id': attachment.id,
             'scan_cropped_attachment_id': cropped.id,

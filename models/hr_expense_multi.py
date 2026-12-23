@@ -238,7 +238,7 @@ class HrExpense(models.Model):
             pieces_attachments.unlink()
             return None
         # The original photo stays on this expense, out of the list of receipts and without being read again.
-        attachment.sudo().write({'res_field': 'scan_original_attachment_id'})
+        self._expense_scan_own_files(attachment).sudo().write({'res_field': 'scan_original_attachment_id'})
         self.write({'scan_original_attachment_id': attachment.id})
         self.sudo()._message_set_main_attachment_id(groups[0][0][0], force=True)
         self._expense_scan_apply_group(groups[0])

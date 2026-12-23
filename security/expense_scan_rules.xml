@@ -136,4 +136,10 @@
         <field name="model_id" ref="model_expense_mileage_scale_line"/>
         <field name="domain_force">[('scale_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="expense_scan_sheet_wizard_own_rule" model="ir.rule">
+        <field name="name">Expense sheet window: own</field>
+        <field name="model_id" ref="model_expense_scan_sheet_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
 </odoo>

@@ -42,3 +42,4 @@ from . import test_security_rights
 from . import test_mileage_ign
 from . import test_anomalies
 from . import test_mobile_help
+from . import test_attachment_rights
