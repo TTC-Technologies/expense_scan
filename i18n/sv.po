@@ -6589,8 +6589,8 @@ msgstr "Beloppet före skatt och skatten på kvittot ger inte summan."
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Visa fotot"
+msgid "View the receipt"
+msgstr "Visa kvittot"
 
 #. module: expense_scan
 #. odoo-python
@@ -6683,3 +6683,9 @@ msgstr "Utläggen som denna kreditnota frigjorde ligger nu på %(invoices)s: kun
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Bilderna av ett kvitto är filer i dess utgift."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Rutten har inte mätts"

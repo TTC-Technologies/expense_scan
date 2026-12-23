@@ -20,7 +20,18 @@
             <!-- A new expense without receipt: the button that attaches it, at the top of the form. -->
             <xpath expr="(//widget[@name='attach_document'])[1]" position="attributes">
                 <attribute name="string">Add the receipt</attribute>
-                <attribute name="invisible">nb_attachment &gt;= 1 or state != 'draft'</attribute>
+                <attribute name="invisible">nb_attachment &gt;= 1 or state != 'draft' or expense_scan_mileage</attribute>
+            </xpath>
+
+            <!-- "Submit" waits for the receipt to be read: the amount is still zero. A trip has no receipt to
+                 add (the picture of its route is drawn when it is saved): "Submit" is its main button. -->
+            <xpath expr="(//header/button[@name='action_submit'])[1]" position="attributes">
+                <attribute name="invisible">(nb_attachment == 0 and not expense_scan_mileage)
+                    or state != 'draft' or scan_state == 'running'</attribute>
+            </xpath>
+            <xpath expr="(//header/button[@name='action_submit'])[2]" position="attributes">
+                <attribute name="invisible">nb_attachment &gt;= 1 or expense_scan_mileage
+                    or state != 'draft' or scan_state == 'running'</attribute>
             </xpath>
 
             <!-- Delete button at the end of the bar, behind a confirmation. -->
@@ -33,7 +44,7 @@
                 <button name="action_expense_scan_drop" type="object"
                         icon="fa-trash" title="Delete" class="text-danger"
                         confirm="Delete this expense and its receipt for good?"
-                        invisible="state != 'draft'">
+                        invisible="state != 'draft' or scan_state == 'running'">
                     <span class="d-none d-md-inline ms-1">Delete</span>
                 </button>
             </xpath>

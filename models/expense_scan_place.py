@@ -53,13 +53,6 @@ class ExpenseScanPlace(models.Model):
         "A latitude lies between -90 and 90, a longitude between -180 and 180.",
     )
 
-    @api.depends('name', 'kind')
-    def _compute_display_name(self):
-        icons = {'home': "🏠", 'work': "🏢", 'customer': "🤝", 'airport': "✈", 'station': "🚆"}
-        for place in self:
-            icon = icons.get(place.kind)
-            place.display_name = "%s %s" % (icon, place.name) if icon else place.name
-
     def _expense_scan_point(self):
         """The place on the map, looked up first if needed: a ``geo.Point``."""
         self.ensure_one()

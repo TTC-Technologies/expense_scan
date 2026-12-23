@@ -6675,8 +6675,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Voir la photo"
+msgid "View the receipt"
+msgstr "Voir le justificatif"
 
 #. module: expense_scan
 #. odoo-python
@@ -6769,3 +6769,9 @@ msgstr "Les dépenses rendues par cet avoir sont maintenant sur %(invoices)s : l
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Les images d'un justificatif sont des fichiers de sa dépense."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Itinéraire non mesuré"

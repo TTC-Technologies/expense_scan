@@ -6611,8 +6611,8 @@ msgstr "Kwota netto i podatek wydrukowane na paragonie nie dają sumy."
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Zobacz zdjęcie"
+msgid "View the receipt"
+msgstr "Zobacz paragon"
 
 #. module: expense_scan
 #. odoo-python
@@ -6705,3 +6705,9 @@ msgstr "Wydatki zwolnione tą korektą są teraz na %(invoices)s: klient zapłac
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Obrazy paragonu są plikami jego wydatku."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Nie zmierzono trasy"
