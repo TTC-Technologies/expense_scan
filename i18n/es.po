@@ -3470,6 +3470,11 @@ msgid "Over expense budget"
 msgstr "Presupuesto de gastos superado"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_posted
+msgid "Entry posted"
+msgstr "Asiento publicado"
+
+#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_own
 msgid "Own expense"
 msgstr "Gasto propio"

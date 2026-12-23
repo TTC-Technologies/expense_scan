@@ -648,6 +648,15 @@ class HrExpense(models.Model):
             "decision. The expense line does not include them yet.",
             count=len(waiting))
 
+    # Recent Odoo 20 keeps an expense paid by the employee "approved" under a posted entry: the buttons
+    # that depend on the posting read it from the entry.
+    expense_scan_posted = fields.Boolean("Entry posted", compute='_compute_expense_scan_posted')
+
+    @api.depends('account_move_id.state')
+    def _compute_expense_scan_posted(self):
+        for expense in self:
+            expense.expense_scan_posted = expense.sudo().account_move_id.state == 'posted'
+
     # ------------------------------------------------------------------
     # Deciding at approval
     # ------------------------------------------------------------------

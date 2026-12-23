@@ -123,16 +123,19 @@
                 <button name="action_expense_scan_spread_days" string="Spread over days" type="object"
                         invisible="state != 'draft' or not product_has_cost or quantity &lt; 2"/>
             </xpath>
+            <xpath expr="//header" position="before">
+                <field name="expense_scan_posted" invisible="1"/>
+            </xpath>
             <xpath expr="//header/button[@name='action_refuse']" position="before">
                 <button name="action_expense_scan_unapprove" string="Unapprove" type="object"
-                        invisible="state != 'approved' or not can_approve or expense_scan_invoice_id"
+                        invisible="state != 'approved' or expense_scan_posted or not can_approve or expense_scan_invoice_id"
                         groups="hr_expense.group_hr_expense_team_approver"/>
             </xpath>
             <!-- The accountant settles an approved or posted expense from the form too. -->
             <xpath expr="//header" position="inside">
                 <button name="action_expense_scan_pay" string="Reimburse the employee" type="object"
                         class="oe_highlight"
-                        invisible="state != 'posted' or payment_mode != 'own_account'"
+                        invisible="state not in ('approved', 'posted') or not expense_scan_posted or payment_mode != 'own_account'"
                         groups="account.group_account_invoice"/>
             </xpath>
             <xpath expr="//field[@name='project_id']" position="after">

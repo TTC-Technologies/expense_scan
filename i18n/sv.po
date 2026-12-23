@@ -3453,6 +3453,11 @@ msgid "Over expense budget"
 msgstr "Utläggsbudget överskriden"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_posted
+msgid "Entry posted"
+msgstr "Verifikation bokförd"
+
+#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_own
 msgid "Own expense"
 msgstr "Eget utlägg"

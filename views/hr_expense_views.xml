@@ -57,12 +57,6 @@
                 <attribute name="string">Back to draft</attribute>
             </xpath>
 
-            <!-- A new expense without receipt: the button that attaches it, at the top of the form. -->
-            <xpath expr="//widget[@name='attach_document']" position="attributes">
-                <attribute name="string">Add the receipt</attribute>
-                <attribute name="invisible">nb_attachment &gt;= 1 or state != 'draft'</attribute>
-            </xpath>
-
             <!-- Hide the Split button in the header (still in the Actions menu). -->
             <xpath expr="(//button[@name='action_split_wizard'])[1]" position="attributes">
                 <attribute name="invisible">1</attribute>

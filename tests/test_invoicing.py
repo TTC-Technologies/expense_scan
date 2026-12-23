@@ -146,7 +146,7 @@ class TestInvoicing(common.TransactionCase):
         self.assertEqual((first | second).expense_scan_invoice_id, invoice)
         self.assertEqual(self.line.qty_invoiced, 150.0)
         for expense in first | second:
-            self.assertEqual(expense.state, 'posted', "the invoice posts the expenses it covers")
+            self.assertEqual(expense.account_move_id.state, 'posted', "the invoice posts the expenses it covers")
 
     def test_an_invoice_in_another_currency_covers_its_expenses(self):
         """100.00 invoiced 23.20 in the order currency come back 99.99: the
@@ -217,7 +217,7 @@ class TestInvoicing(common.TransactionCase):
         first = self.expense(100.0)
         self.approve(first)
         first.sudo()._expense_scan_post_entries()
-        self.assertIn(first.state, ('posted', 'in_payment', 'paid'))
+        self.assertEqual(first.account_move_id.state, 'posted')
         self.assertEqual(self.line.qty_delivered, 100.0)
         invoice = self.order._create_invoices()
         invoice.action_post()
@@ -401,10 +401,10 @@ class TestInvoicing(common.TransactionCase):
         invoiced = self.expense(60.0)
         self.approve(approved | invoiced)
         self.order._create_invoices().action_post()
-        self.assertEqual(invoiced.state, 'posted')
-        self.assertEqual(approved.state, 'approved')
+        self.assertTrue(invoiced.expense_scan_posted)
+        self.assertFalse(approved.expense_scan_posted)
         action = (approved | invoiced).sudo().action_expense_scan_pay()
-        self.assertEqual(approved.state, 'posted', "the approved one is posted on the way")
+        self.assertTrue(approved.expense_scan_posted, "the approved one is posted on the way")
         self.assertEqual(action['res_model'], 'account.payment.register')
         self.assertTrue(action['context'].get('default_group_payment'))
 

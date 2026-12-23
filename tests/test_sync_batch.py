@@ -261,7 +261,7 @@ class TestSyncBatch(common.TransactionCase):
             invoice = order._create_invoices()
             self.assertEqual((first | second).expense_scan_invoice_id, invoice)
             invoice.action_post()
-            self.assertEqual(first.state, 'posted')
+            self.assertEqual(first.account_move_id.state, 'posted')
             late = self.expense(world, "Apres facture", 12.0, submit=False)
             late.sudo().write({'approval_state': 'approved'})
             # Cancelling the invoice brings the line up to date first, as at once.

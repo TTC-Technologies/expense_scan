@@ -3478,6 +3478,11 @@ msgid "Over expense budget"
 msgstr "Orçamento de despesas excedido"
 
 #. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_posted
+msgid "Entry posted"
+msgstr "Lançamento publicado"
+
+#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_own
 msgid "Own expense"
 msgstr "Despesa própria"
