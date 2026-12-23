@@ -98,8 +98,11 @@ class AccountMove(models.Model):
                     total = Expense._expense_scan_in_currency(
                         expense, kept.order_id.currency_id, company, base=expense.total_amount)
                 else:
+                    # Odoo prices a re-invoiced line without its sign: a line without tax that is
+                    # negative in the entry (tax rounded above the rate) is taken off.
                     total = kept.price_unit * kept.product_uom_qty + sum(
-                        line.price_unit * line.product_uom_qty for line in extra)
+                        (-1 if line.balance < 0 else 1) * sale.price_unit * sale.product_uom_qty
+                        for line in lines - main for sale in line.analytic_line_ids.so_line - kept)
                 kept.price_unit = total / kept.product_uom_qty
             if extra:
                 (lines - main).analytic_line_ids.write({'so_line': False})
