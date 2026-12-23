@@ -117,7 +117,7 @@ and the system package manager for Tesseract and Poppler:
 | `pytesseract` + a `tesseract-ocr-<lang>` package | fallback engine | no, optional |
 
 ```bash
-pip install opencv-python-headless rapidocr onnxruntime pdf2image openpyxl
+pip install opencv-python-headless rapidocr onnxruntime pdf2image openpyxl phonenumbers
 sudo apt install poppler-utils
 ```
 

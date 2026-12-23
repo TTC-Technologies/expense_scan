@@ -78,6 +78,8 @@ def normalize(text):
     # "HT TUA TTC", "TUA à 5.50%": the OCR mixes up V and U in small till
     # fonts. "TUA" is not a receipt word: it is corrected to "TVA".
     text = re.sub(r"\bT\.?\s?U\.?\s?A\b", "TVA", text)
+    # "TVA20% 2,33": the space between the label and the rate is often lost.
+    text = re.sub(r"\b(TVA|VAT|IVA|MWST|BTW)(?=\d)", r"\1 ", text)
     # "10% Taxe 1,81": the tax that follows a rate is the VAT, unlike the
     # tourist tax, which follows none.
     return re.sub(r"(%\s*)TAXE\b", r"\1TVA", text)
