@@ -6799,3 +6799,29 @@ msgstr "ticket en cours de lecture"
 #: code:addons/expense_scan/models/hr_expense_ergo.py:0
 msgid "tax rate missing"
 msgstr "taux de taxe manquant"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_credited_invoice_id
+msgid "Credited invoice"
+msgstr "Facture créditée"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_credited_amount
+msgid "Credited amount"
+msgstr "Montant crédité"
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_credited_invoice_id
+msgid "Invoice whose credit note gave this expense back. Should the credit note be cancelled or go back to draft, the expense is on that invoice again."
+msgstr "Facture dont l'avoir a rendu cette dépense. Si l'avoir est annulé ou remis en brouillon, la dépense est de nouveau sur cette facture."
+
+#. module: expense_scan
+#: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_credited_amount
+msgid "Amount re-invoiced of the expense on the credited invoice."
+msgstr "Montant refacturé de la dépense sur la facture créditée."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/account_move.py:0
+msgid "The expenses this credit note gave back are now on %(invoices)s: the customer would be charged twice. Cancel that invoice first."
+msgstr "Les dépenses rendues par cet avoir sont maintenant sur %(invoices)s : le client serait facturé deux fois. Annulez d'abord cette facture."

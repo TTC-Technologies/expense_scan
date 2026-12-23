@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.0.3.12.1 — 2026-12-23
+
+- A credit note set back to draft or cancelled after being posted: the expenses of the invoice are on it
+  again. It is refused while another invoice carries them. No migration; credit notes posted before this
+  version are not tracked.
+
 ## 20.0.3.12.0 — 2026-12-22
 
 Ergonomics, mostly on a phone. No amount, price, quantity or synchronisation changes, and no migration.

@@ -14,7 +14,8 @@ The expense lines of the orders are brought up to date first when a batch of
 expenses is in progress (``hr.expense._expense_scan_batch_sync``), as they would
 be outside one.
 """
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
 from .hr_expense_invoicing import INTERNAL
@@ -58,7 +59,12 @@ class AccountMove(models.Model):
             original = refund.reversed_entry_id
             if original.expense_scan_expense_ids and original._expense_scan_refunded_expense_lines():
                 order_ids = original.expense_scan_expense_ids.sudo()._expense_scan_order_ids()
+                given_back = [(expense, expense.expense_scan_invoiced_amount)
+                              for expense in original.expense_scan_expense_ids.sudo()]
                 original._expense_scan_release_expenses()
+                for expense, amount in given_back:
+                    expense.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write(
+                        {'expense_scan_credited_invoice_id': original.id, 'expense_scan_credited_amount': amount})
                 self.env['hr.expense']._expense_scan_sync_orders(order_ids)
         return posted
 
@@ -108,16 +114,50 @@ class AccountMove(models.Model):
 
     def button_draft(self):
         self._expense_scan_release_expenses()
-        return super().button_draft()
+        result = super().button_draft()
+        self._expense_scan_take_back_expenses()
+        return result
 
     def button_cancel(self):
         self._expense_scan_release_expenses()
-        return super().button_cancel()
+        result = super().button_cancel()
+        self._expense_scan_take_back_expenses()
+        return result
+
+    def _expense_scan_take_back_expenses(self):
+        """A credit note that is no longer posted no longer gives the expenses back: they are on its
+        invoice again."""
+        refunds = self.filtered(lambda m: m.move_type == 'out_refund' and m.state != 'posted')
+        for original in refunds.reversed_entry_id.filtered(
+                lambda m: m.state == 'posted' and m.move_type == 'out_invoice'):
+            expenses = self.env['hr.expense'].sudo().search(
+                [('expense_scan_credited_invoice_id', '=', original.id)])
+            if not expenses or original._expense_scan_refunded_expense_lines():
+                continue
+            elsewhere = expenses.filtered(
+                lambda e: e.expense_scan_invoice_id and e.expense_scan_invoice_id != original)
+            if elsewhere:
+                raise UserError(_(
+                    "The expenses this credit note gave back are now on %(invoices)s: the customer would be "
+                    "charged twice. Cancel that invoice first.",
+                    invoices=", ".join(elsewhere.expense_scan_invoice_id.mapped('display_name'))))
+            for expense in expenses:
+                expense.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write({
+                    'expense_scan_invoice_id': original.id,
+                    'expense_scan_invoiced_amount': expense.expense_scan_credited_amount,
+                    'expense_scan_credited_invoice_id': False,
+                    'expense_scan_credited_amount': 0.0})
+            self.env['hr.expense']._expense_scan_sync_orders(expenses._expense_scan_order_ids())
 
     def _expense_scan_release_expenses(self):
         """An invoice that is deleted, cancelled or back to draft lets its expenses go."""
         if any(move.move_type in CUSTOMER_TYPES for move in self):
             self.env['hr.expense']._expense_scan_sync_pending()
+        # An invoice that is itself taken back has nothing to take back after a credit note.
+        credited = self.env['hr.expense'].sudo().search([('expense_scan_credited_invoice_id', 'in', self.ids)])
+        if credited:
+            credited.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write(
+                {'expense_scan_credited_invoice_id': False, 'expense_scan_credited_amount': 0.0})
         expenses = self.env['hr.expense'].sudo().search([('expense_scan_invoice_id', 'in', self.ids)])
         if expenses:
             expenses.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write(

@@ -737,6 +737,42 @@ class TestInvoicing(common.TransactionCase):
         self.assertFalse(first.expense_scan_invoice_id)
         self.assertEqual(self.line.qty_to_invoice, 100.0, "the line is to invoice again")
 
+    def test_a_credit_note_no_longer_posted_puts_the_expenses_back(self):
+        first, invoice, refund = self._mixed_invoice()
+        refund.action_post()
+        self.assertFalse(first.expense_scan_invoice_id)
+        for leave_posted in ('button_draft', 'button_cancel'):
+            refund.button_draft()
+            self.assertEqual(first.expense_scan_invoice_id, invoice)
+            self.assertEqual(first.expense_scan_invoiced_amount, 100.0)
+            if leave_posted == 'button_cancel':
+                refund.button_cancel()
+                self.assertEqual(first.expense_scan_invoice_id, invoice)
+                break
+            refund.action_post()
+            self.assertFalse(first.expense_scan_invoice_id)
+        self.assertEqual(self.line.qty_to_invoice, 0.0, "nothing to invoice twice")
+
+    def test_a_credit_note_is_kept_while_its_expenses_are_on_another_invoice(self):
+        first, invoice, refund = self._mixed_invoice()
+        refund.action_post()
+        again = self.order._create_invoices()
+        self.assertEqual(first.expense_scan_invoice_id, again)
+        with self.assertRaises(UserError):
+            refund.button_draft()
+        self.assertEqual(refund.state, 'posted')
+        self.assertEqual(first.expense_scan_invoice_id, again)
+        again.button_cancel()
+        refund.button_draft()
+        self.assertEqual(first.expense_scan_invoice_id, invoice)
+
+    def test_an_invoice_taken_back_after_its_credit_note_keeps_nothing(self):
+        first, invoice, refund = self._mixed_invoice()
+        refund.action_post()
+        invoice.button_draft()
+        refund.button_draft()
+        self.assertFalse(first.expense_scan_invoice_id)
+
     def test_a_credit_note_of_the_service_alone_keeps_the_expenses_invoiced(self):
         first, invoice, refund = self._mixed_invoice()
         refund.invoice_line_ids.filtered(lambda l: l.product_id == self.expense_product).unlink()
