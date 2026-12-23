@@ -6839,3 +6839,9 @@ msgstr "Weiterberechneter Betrag der Ausgabe auf der gutgeschriebenen Rechnung."
 #: code:addons/expense_scan/models/account_move.py:0
 msgid "The expenses this credit note gave back are now on %(invoices)s: the customer would be charged twice. Cancel that invoice first."
 msgstr "Die durch diese Gutschrift freigegebenen Ausgaben stehen jetzt auf %(invoices)s: Der Kunde würde doppelt belastet. Stornieren Sie zuerst diese Rechnung."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "The images of a receipt are files of its expense."
+msgstr "Die Bilder eines Belegs sind Dateien seiner Spesenabrechnung."

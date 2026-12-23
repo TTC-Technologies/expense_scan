@@ -4,7 +4,7 @@ access_expense_scan_export_template_user,expense.scan.export.template.user,expen
 access_expense_scan_export_template_manager,expense.scan.export.template.manager,expense.scan.export.template,hr_expense.group_hr_expense_manager,crud,
 access_expense_scan_export_column_user,expense.scan.export.column.user,expense.scan.export.column,base.group_user,r,
 access_expense_scan_export_column_manager,expense.scan.export.column.manager,expense.scan.export.column,hr_expense.group_hr_expense_manager,crud,
-access_expense_scan_sheet_wizard_user,expense.scan.sheet.wizard.user,expense.scan.sheet.wizard,base.group_user,crud,
+access_expense_scan_sheet_wizard_user,expense.scan.sheet.wizard.user,expense.scan.sheet.wizard,base.group_user,crud,"[('create_uid', '=', user.id)]"
 access_expense_scan_policy_user,expense.scan.policy.user,expense.scan.policy,base.group_user,r,
 access_expense_scan_policy_manager,expense.scan.policy.manager,expense.scan.policy,hr_expense.group_hr_expense_manager,crud,
 access_expense_scan_policy_rule_user,expense.scan.policy.rule.user,expense.scan.policy.rule,base.group_user,r,

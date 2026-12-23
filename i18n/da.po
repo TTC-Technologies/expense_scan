@@ -6759,3 +6759,9 @@ msgstr "Viderefaktureret beløb for udlægget på den krediterede faktura."
 #: code:addons/expense_scan/models/account_move.py:0
 msgid "The expenses this credit note gave back are now on %(invoices)s: the customer would be charged twice. Cancel that invoice first."
 msgstr "De udlæg, som denne kreditnota gav tilbage, står nu på %(invoices)s: kunden ville blive faktureret to gange. Annuller først den faktura."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "The images of a receipt are files of its expense."
+msgstr "Billederne af et bilag er filer på dets udgift."

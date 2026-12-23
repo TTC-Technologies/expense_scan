@@ -36,7 +36,11 @@ class IrAttachment(models.Model):
                 ('scan_state', '!=', 'none'),
                 '|', ('message_main_attachment_id', 'in', self.ids),
                 ('scan_cropped_attachment_id', 'in', self.ids)])
-        originals = expenses.scan_original_attachment_id - self
+        # Only the files of each expense go with it (see _expense_scan_own_files).
+        originals = self.browse().sudo()
+        for expense in expenses:
+            originals |= expense._expense_scan_own_files(expense.scan_original_attachment_id)
+        originals -= self
         # Fields kept by hand, measured before the receipt they were
         # compared with disappears.
         kept = {expense.id: expense._expense_scan_kept_fields() for expense in displayed}
