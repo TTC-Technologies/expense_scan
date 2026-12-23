@@ -358,6 +358,7 @@ class HrExpense(models.Model):
         return result
 
     def write(self, vals):
+        self._expense_scan_check_files(vals)
         if not self.env.su and self.EXPENSE_SCAN_LOCKED_FIELDS & set(vals):
             # The rights first: a refusal of access says nothing of an expense the user may not see.
             self.check_access('write')
@@ -1034,12 +1035,26 @@ class HrExpense(models.Model):
         own = attachments.sudo().filtered(lambda a: a.res_model == 'hr.expense' and a.res_id == self.id)
         return attachments.browse(own.ids)
 
-    @api.constrains('scan_original_attachment_id', 'scan_cropped_attachment_id')
-    def _check_expense_scan_files(self):
-        for expense in self:
-            files = expense.sudo().scan_original_attachment_id | expense.sudo().scan_cropped_attachment_id
+    def _expense_scan_check_files(self, vals):
+        """Refuse an image that is not a file of the expense. Only a value that changes is checked: an
+        expense already designating another file stays usable."""
+        for name in ('scan_original_attachment_id', 'scan_cropped_attachment_id'):
+            if not vals.get(name):
+                continue
+            attachment = self.env['ir.attachment'].browse(int(vals[name]))
+            for expense in self:
+                if expense.sudo()[name].id != attachment.id and not expense._expense_scan_own_files(attachment):
+                    raise ValidationError(_("The images of a receipt are files of its expense."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        expenses = super().create(vals_list)
+        # Given at the creation (values or defaults of the context): nothing is a file of it yet.
+        for expense in expenses.sudo():
+            files = expense.scan_original_attachment_id | expense.scan_cropped_attachment_id
             if files != expense._expense_scan_own_files(files):
                 raise ValidationError(_("The images of a receipt are files of its expense."))
+        return expenses
 
     def _expense_scan_original(self):
         """Original photo of the displayed receipt, if it was taken from it."""

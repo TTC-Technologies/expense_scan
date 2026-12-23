@@ -6,6 +6,7 @@
   again. It is refused while another invoice carries them. No migration; credit notes posted before this
   version are not tracked.
 - Access rights: faults are corrected. No migration.
+- An expense with unusual receipt images written before this version is still changed and posted.
 
 ## 20.0.3.12.0 — 2026-12-22
 

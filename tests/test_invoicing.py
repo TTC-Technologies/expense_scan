@@ -779,6 +779,46 @@ class TestInvoicing(common.TransactionCase):
         refund.action_post()
         self.assertEqual(first.expense_scan_invoice_id, invoice)
 
+    def _partial(self, refund, quantity):
+        """The draft credit note takes back ``quantity`` of the expense line only."""
+        refund.invoice_line_ids.filtered(lambda l: l.product_id == self.service).unlink()
+        refund.invoice_line_ids.filtered(lambda l: l.product_id == self.expense_product).quantity = quantity
+        return refund
+
+    def test_two_credit_notes_of_one_invoice_and_one_of_them_taken_back(self):
+        first, invoice, refund = self._mixed_invoice()
+        one = self._partial(refund, 40.0)
+        one.action_post()
+        self.assertEqual(first.expense_scan_invoice_id, invoice, "not all taken back yet")
+        two = self._partial(invoice._reverse_moves([{'invoice_date': invoice.invoice_date}]), 60.0)
+        two.action_post()
+        self.assertFalse(first.expense_scan_invoice_id)
+        self.assertEqual(self.line.qty_to_invoice, 100.0)
+        for taken_back, left in ((one, 40.0), (two, 60.0)):
+            taken_back.button_draft()
+            taken_back.button_cancel()
+            self.assertEqual(first.expense_scan_invoice_id, invoice)
+            self.assertEqual(first.expense_scan_invoiced_amount, 100.0)
+            self.assertEqual(self.line.qty_to_invoice, 100.0 - left, "what the other one credits")
+            taken_back.button_draft()
+            taken_back.action_post()
+            self.assertFalse(first.expense_scan_invoice_id)
+            self.assertEqual(self.line.qty_to_invoice, 100.0)
+        again = self.order._create_invoices()
+        self.assertEqual(first.expense_scan_invoice_id, again)
+        self.assertEqual(self.line.qty_to_invoice, 0.0)
+
+    def test_a_credit_note_beyond_the_whole_taken_back_one_at_a_time(self):
+        first, invoice, refund = self._mixed_invoice()
+        whole = self._partial(refund, 100.0)
+        whole.action_post()
+        extra = self._partial(invoice._reverse_moves([{'invoice_date': invoice.invoice_date}]), 40.0)
+        extra.action_post()
+        extra.button_draft()
+        self.assertFalse(first.expense_scan_invoice_id, "the other one still takes everything back")
+        whole.button_draft()
+        self.assertEqual(first.expense_scan_invoice_id, invoice)
+
     # -- edge cases of the amount re-invoiced ---------------------------------------------------
 
     def _partly_deductible_tax(self):
