@@ -171,7 +171,24 @@ class HrExpense(models.Model):
     def _onchange_expense_scan_route(self):
         for expense in self:
             if expense.expense_scan_route_from_id and expense.expense_scan_route_to_id:
-                expense._expense_scan_apply_route(expense._expense_scan_find_route())
+                try:
+                    route = expense._expense_scan_find_route()
+                except UserError as error:
+                    # Raised, the error would undo the choice of the place in the form. The distance of the
+                    # former places goes: saving measures again, and says the same if it still cannot.
+                    expense._expense_scan_forget_route()
+                    return {'warning': {'title': _("Route not measured"), 'message': str(error)}}
+                expense._expense_scan_apply_route(route)
+
+    def _expense_scan_forget_route(self):
+        self.ensure_one()
+        self.expense_scan_route_km = 0.0
+        self.expense_scan_route_minutes = 0.0
+        self.expense_scan_route_estimated = False
+        self.expense_scan_route_fallback = False
+        self.expense_scan_route_source = False
+        self.expense_scan_route_path = False
+        self.expense_scan_route_roads = False
 
     def _expense_scan_places(self):
         """Both places, with elevated rights: an approver does not read an employee's home."""

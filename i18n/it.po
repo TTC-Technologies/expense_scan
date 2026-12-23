@@ -6720,8 +6720,8 @@ msgstr "L'imponibile e l'imposta stampati sulla ricevuta non danno il totale."
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Vedi la foto"
+msgid "View the receipt"
+msgstr "Vedi il giustificativo"
 
 #. module: expense_scan
 #. odoo-python
@@ -6814,3 +6814,9 @@ msgstr "Le spese liberate da questa nota di credito sono ora su %(invoices)s: il
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Le immagini di un giustificativo sono file della sua spesa."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Percorso non misurato"

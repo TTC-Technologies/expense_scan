@@ -6732,8 +6732,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Foto bekijken"
+msgid "View the receipt"
+msgstr "Bon bekijken"
 
 #. module: expense_scan
 #. odoo-python
@@ -6826,3 +6826,9 @@ msgstr "De uitgaven die deze creditnota vrijgaf, staan nu op %(invoices)s: de kl
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "De afbeeldingen van een bon zijn bestanden van de onkostenpost."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Route niet gemeten"

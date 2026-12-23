@@ -27,7 +27,7 @@ export class ExpenseScanFileField extends Component {
     }
 
     get label() {
-        return _t("View the photo");
+        return _t("View the receipt");
     }
 
     async onOpen() {

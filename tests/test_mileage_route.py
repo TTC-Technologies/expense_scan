@@ -286,6 +286,28 @@ class TestMileageRoute(common.TransactionCase):
         self.assertEqual(expense.quantity, 12.0)
         self.assertFalse(first.exists(), "the old picture is replaced")
 
+    def test_an_unknown_place_keeps_what_was_picked(self):
+        unknown = self.env['expense.scan.place'].create({'name': "Lieu inconnu Zz"})
+        fake, patched = self.fake()
+        with patched:
+            expense = self.env['hr.expense'].new({
+                'employee_id': self.employee.id, 'product_id': self.mileage.id,
+                'expense_scan_route_from_id': unknown.id, 'expense_scan_route_to_id': self.albi.id,
+                'expense_scan_route_km': 75.4})
+            result = expense._onchange_expense_scan_route()
+            self.assertIn("Lieu inconnu Zz", result['warning']['message'])
+            self.assertEqual(expense.expense_scan_route_to_id.name, "Albi")
+            self.assertFalse(expense.expense_scan_route_km, "the distance of other places is not kept")
+            # Saving such a route is still refused.
+            with self.assertRaises(UserError):
+                self.env['hr.expense'].create({
+                    'name': "Trajet", 'employee_id': self.employee.id, 'product_id': self.mileage.id,
+                    'expense_scan_route_from_id': unknown.id, 'expense_scan_route_to_id': self.albi.id,
+                    'expense_scan_route_km': 0.0})
+
+    def test_places_are_listed_by_their_name_alone(self):
+        self.assertEqual(self.station.display_name, "Gare Matabiau")
+
     def test_without_a_route_service_the_distance_is_estimated(self):
         fake, patched = self.fake(down=True)
         with patched:

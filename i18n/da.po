@@ -6671,8 +6671,8 @@ msgstr "Beløbet før moms og momsen på kvitteringen giver ikke totalen."
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Se fotoet"
+msgid "View the receipt"
+msgstr "Se kvitteringen"
 
 #. module: expense_scan
 #. odoo-python
@@ -6765,3 +6765,9 @@ msgstr "De udlæg, som denne kreditnota gav tilbage, står nu på %(invoices)s: 
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Billederne af et bilag er filer på dets udgift."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Ruten er ikke målt"

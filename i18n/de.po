@@ -6751,8 +6751,8 @@ msgstr "Nettobetrag und Steuer auf dem Beleg ergeben nicht die Summe."
 #. module: expense_scan
 #. odoo-javascript
 #: code:addons/expense_scan/static/src/js/original_photo_field.js:0
-msgid "View the photo"
-msgstr "Foto ansehen"
+msgid "View the receipt"
+msgstr "Beleg ansehen"
 
 #. module: expense_scan
 #. odoo-python
@@ -6845,3 +6845,9 @@ msgstr "Die durch diese Gutschrift freigegebenen Ausgaben stehen jetzt auf %(inv
 #: code:addons/expense_scan/models/hr_expense.py:0
 msgid "The images of a receipt are files of its expense."
 msgstr "Die Bilder eines Belegs sind Dateien seiner Spesenabrechnung."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_route.py:0
+msgid "Route not measured"
+msgstr "Strecke nicht gemessen"

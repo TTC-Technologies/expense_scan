@@ -367,3 +367,16 @@ class TestLanguages(common.TransactionCase):
                      'hr.expense', 'form')
         button = arch.xpath("//button[@name='action_expense_scan_done']")[0]
         self.assertEqual(button.get('string'), "Enregistrer et fermer")
+
+
+@tagged('post_install', '-at_install')
+class TestFormHeader(common.TransactionCase):
+
+    def test_buttons_wait_for_the_reading_and_a_trip_asks_no_receipt(self):
+        arch = _arch(self.env, 'hr.expense', 'form', self.env.ref('hr_expense.hr_expense_view_form').id)
+        buttons = arch.xpath("//header/button[@name='action_submit' or @name='action_expense_scan_drop']")
+        self.assertEqual(len(buttons), 3)
+        for button in buttons:
+            self.assertIn("scan_state == 'running'", button.get('invisible'))
+        attach = arch.xpath("//header/widget[@name='attach_document']")[0]
+        self.assertIn('expense_scan_mileage', attach.get('invisible'))
