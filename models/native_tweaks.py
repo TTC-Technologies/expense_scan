@@ -30,6 +30,8 @@ MENU_NAME = "Expense follow-up"
 ORIGINAL_MENU_NAME = "My Expenses"
 ORIGINAL_ICON = 'hr_expense,static/description/icon.png'
 MODULE_ICON = 'expense_scan,static/description/icon.png'
+# Place of the Expenses application in Odoo's own menu file.
+ORIGINAL_SEQUENCE = 230
 
 
 def _enabled(env, option):
@@ -88,6 +90,8 @@ def restore(env):
     root = env.ref(ROOT_MENU_XMLID, raise_if_not_found=False)
     if root and root.web_icon == MODULE_ICON:
         root.web_icon = ORIGINAL_ICON
+    if root and root.sequence == 1:
+        root.sequence = ORIGINAL_SEQUENCE
 
 
 def keep_current_behaviour(env):

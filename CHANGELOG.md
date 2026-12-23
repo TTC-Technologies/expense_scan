@@ -2,6 +2,7 @@
 
 ## 19.0.3.12.2 — 2026-12-23
 
+- Uninstalling gives the Expenses application its place back on the home screen.
 - A VAT line read without a space between the label and the rate ("TVA20%") is recognised.
 - Expense form: the buttons follow the reading of the receipt and fit trips; clearer place names and file
   label.
