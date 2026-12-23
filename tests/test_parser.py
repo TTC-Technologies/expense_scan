@@ -175,6 +175,10 @@ ARTICLE B 3,50
         result = self.parse("KIOSQUE@DATE 15.09@TOTAL 4,50@HT 3,75 TVA 0,75".replace("@", "\n"), today=today)
         self.assertEqual(result.value('date'), date(2026, 9, 15))
 
+    def test_a_vat_label_glued_to_its_rate(self):
+        result = self.parse("BOULANGERIE\nTOTAL 14,00\nTVA20% 2,33")
+        self.assertEqual((result.value('tax_amount'), result.value('tax_rate')), (2.33, 20.0))
+
     def test_the_item_lines_of_a_till_receipt(self):
         text = "\n".join([
             "BOULANGERIE DU COIN", "12 rue Haute 31000 TOULOUSE", "Ticket 0045  le 12/09/2026 12:31",
