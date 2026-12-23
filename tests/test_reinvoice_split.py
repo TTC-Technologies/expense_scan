@@ -143,3 +143,17 @@ class TestReinvoiceSplit(common.TransactionCase):
         credit.action_post()
         self.assertEqual(line.qty_invoiced, 0.0)
         self.assertOneLine(12.0)
+
+    def test_cost_with_a_tax_rounded_above_the_rate(self):
+        """The line without tax is then negative: it is taken off, not added."""
+        self.company.expense_scan_reinvoice_base = 'cost'
+        expense = self.post('cost', tax=2.01)
+        untaxed = expense.account_move_id.line_ids.filtered(
+            lambda l: l.display_type == 'product' and not l.tax_ids)
+        self.assertLess(untaxed.balance, 0.0)
+        self.assertOneLine(9.99)
+
+    def test_cost_left_to_odoo_with_a_tax_rounded_above_the_rate(self):
+        self.company.expense_scan_reinvoice = False
+        self.post('cost', tax=2.01)
+        self.assertOneLine(9.99)
