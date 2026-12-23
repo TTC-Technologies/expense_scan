@@ -14,7 +14,7 @@ The expense lines of the orders are brought up to date first when a batch of
 expenses is in progress (``hr.expense._expense_scan_batch_sync``), as they would
 be outside one.
 """
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
@@ -49,6 +49,7 @@ class AccountMove(models.Model):
         if any(move.move_type in CUSTOMER_TYPES for move in self):
             self.env['hr.expense']._expense_scan_sync_pending()
         posted = super()._post(soft=soft)
+        posted._expense_scan_one_order_line_per_expense()
         for move in posted.filtered(lambda m: m.move_type == 'out_invoice'):
             # The lines may have changed since the draft was made.
             covered = move._expense_scan_reserve_expenses()
@@ -67,6 +68,46 @@ class AccountMove(models.Model):
                         {'expense_scan_credited_invoice_id': original.id, 'expense_scan_credited_amount': amount})
                 self.env['hr.expense']._expense_scan_sync_orders(order_ids)
         return posted
+
+    def _expense_scan_one_order_line_per_expense(self):
+        """What Odoo re-invoices for an expense ("Customer to reinvoice"): one order line.
+
+        The line without tax that the receipt tax splits off the base is re-invoiced by Odoo as
+        an expense of its own: a second order line, charged twice at the sales price. It is set
+        to zero. At cost, the line kept carries the whole cost; when the company re-invoices
+        expenses on the amount paid, that is the amount paid, VAT included.
+
+        Done once the entry is posted: Sales overrides the re-invoicing methods, and may be
+        loaded after this module, which does not depend on it.
+        """
+        if 'so_line' not in self.env['account.analytic.line']._fields:
+            return
+        Expense = self.env['hr.expense']
+        product_lines = self.sudo().line_ids.filtered(lambda l: l.expense_id and l.display_type == 'product')
+        for (move, expense), lines in product_lines.grouped(lambda l: (l.move_id, l.expense_id)).items():
+            taxed = lines.filtered('tax_ids')[:1]
+            main = taxed or lines[:1]
+            kept = main.analytic_line_ids.so_line[:1]
+            if not kept:
+                continue
+            extra = (lines - main).analytic_line_ids.so_line - kept
+            at_cost = expense.product_id.expense_policy == 'cost' and kept.product_uom_qty
+            if at_cost:
+                company = expense.company_id
+                if company.expense_scan_reinvoice and company.expense_scan_reinvoice_base != 'cost':
+                    total = Expense._expense_scan_in_currency(
+                        expense, kept.order_id.currency_id, company, base=expense.total_amount)
+                else:
+                    total = kept.price_unit * kept.product_uom_qty + sum(
+                        line.price_unit * line.product_uom_qty for line in extra)
+                kept.price_unit = total / kept.product_uom_qty
+            if extra:
+                (lines - main).analytic_line_ids.write({'so_line': False})
+                # A line of a confirmed order cannot be deleted: at zero, as Odoo leaves the
+                # lines of an expense that is reset.
+                extra.write({'expense_ids': [Command.clear()], 'product_uom_qty': 0.0, 'qty_delivered': 0.0})
+                # One order line per expense: the one Odoo resets with the expense.
+                kept.expense_ids = [Command.set(expense.ids)]
 
     def _expense_scan_refunded_expense_lines(self):
         """True when the posted credit notes take back every expense line of this invoice."""
