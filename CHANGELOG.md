@@ -2,6 +2,10 @@
 
 ## 20.0.3.12.1 — 2026-12-23
 
+- Re-invoicing by Odoo ("Customer to reinvoice"): an expense whose receipt tax splits the accounting entry was
+  put on two lines of the sales order, and charged twice at the sales price. It is now on one. Lines made
+  before this version are kept as they are: check the orders. At cost, a company that re-invoices
+  expenses on the amount paid now charges it there too, VAT included.
 - A credit note set back to draft or cancelled after being posted: the expenses of the invoice are on it
   again. It is refused while another invoice carries them. No migration; credit notes posted before this
   version are not tracked.
