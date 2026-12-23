@@ -40,23 +40,32 @@ class TestReinvoiceSplit(common.TransactionCase):
         partner = cls.env['res.partner'].create({'name': "Client Découpe"})
         service = cls.env['product.product'].create(
             {'name': "Mission découpe", 'type': 'service', 'list_price': 500.0})
-        cls.order = cls.env['sale.order'].create({
-            'partner_id': partner.id,
-            'order_line': [Command.create({'product_id': service.id, 'product_uom_qty': 1.0})]})
-        cls.order.action_confirm()
+        cls.partner, cls.service = partner, service
+        cls.order = cls.new_order()
         plan = cls.env['account.analytic.plan'].create({'name': "Plan découpe"})
         cls.analytic = cls.env['account.analytic.account'].create(
             {'name': "Affaire découpe", 'plan_id': plan.id})
 
-    def post(self, policy, total=12.0, tax=1.0, taxed=True):
-        product = self.env['product.product'].create({
-            'name': "Repas %s" % policy, 'type': 'service', 'can_be_expensed': True,
-            'standard_price': 0.0, 'list_price': 20.0, 'expense_policy': policy,
-            'supplier_taxes_id': [Command.clear()]})
+    @classmethod
+    def new_order(cls):
+        order = cls.env['sale.order'].create({
+            'partner_id': cls.partner.id,
+            'order_line': [Command.create({'product_id': cls.service.id, 'product_uom_qty': 1.0})]})
+        order.action_confirm()
+        return order
+
+    def new_product(self, policy, invoicing='order'):
+        return self.env['product.product'].create({
+            'name': "Repas %s %s" % (policy, invoicing), 'type': 'service', 'can_be_expensed': True,
+            'standard_price': 0.0, 'list_price': 20.0, 'expense_policy': policy, 'invoice_policy': invoicing,
+            'taxes_id': [Command.clear()], 'supplier_taxes_id': [Command.clear()]})
+
+    def post(self, policy, total=12.0, tax=1.0, taxed=True, order=None, product=None):
+        product = product or self.new_product(policy)
         expense = self.env['hr.expense'].create({
             'name': "Déjeuner", 'employee_id': self.employee.id, 'product_id': product.id,
             'total_amount_currency': total, 'reinvoice_mode': 'none',
-            'sale_order_id': self.order.id, 'analytic_distribution': {str(self.analytic.id): 100},
+            'sale_order_id': (order or self.order).id, 'analytic_distribution': {str(self.analytic.id): 100},
             'tax_ids': [Command.set(self.tax.ids if taxed else [])]})
         expense.scan_tax_amount = tax
         expense.action_submit()
@@ -157,3 +166,48 @@ class TestReinvoiceSplit(common.TransactionCase):
         self.company.expense_scan_reinvoice = False
         self.post('cost', tax=2.01)
         self.assertOneLine(9.99)
+
+    def test_every_rounding_of_the_receipt_tax(self):
+        """One order line per expense, at its amount, whatever the policies and the side the
+        receipt tax is rounded to, and the same after a credit note."""
+        self.company.expense_scan_reinvoice = False
+        # total, receipt tax at 20 %: as the rate gives, one cent above, one below, several rates
+        taxes = {'equal': 2.07, 'above': 2.08, 'below': 2.06, 'several rates': 1.13}
+        for policy in ('cost', 'sales_price'):
+            for invoicing in ('order', 'delivery'):
+                for side, tax in taxes.items():
+                    with self.subTest(policy=policy, invoicing=invoicing, side=side):
+                        order = self.new_order()
+                        product = self.new_product(policy, invoicing)
+                        amounts = []
+                        for unused in range(2):  # the second one may reuse the line of the first
+                            self.post(policy, total=12.41, tax=tax, order=order, product=product)
+                            amounts.append(20.0 if policy == 'sales_price' else round(12.41 - tax, 2))
+                            self.assertCharged(order, sum(amounts))
+                        invoice = order._create_invoices()
+                        self.assertAlmostEqual(self.charged_on(invoice), sum(amounts), 2)
+                        invoice.action_post()
+                        credit = invoice._reverse_moves([{'invoice_date': invoice.invoice_date}])
+                        credit.action_post()
+                        self.assertAlmostEqual(self.charged_on(credit), sum(amounts), 2)
+                        self.assertCharged(order, sum(amounts))
+
+    def charged_on(self, move):
+        return sum(move.invoice_line_ids.filtered(lambda l: any(l.sale_line_ids.mapped('is_expense'))).mapped(
+            'price_subtotal'))
+
+    def assertCharged(self, order, amount):
+        lines = order.order_line.filtered('is_expense')
+        self.assertAlmostEqual(sum(l.price_unit * l.qty_delivered for l in lines), amount, 2)
+        self.assertEqual(sum(lines.mapped('qty_delivered')), sum(lines.mapped('product_uom_qty')))
+
+    def test_price_corrected_by_hand_is_kept(self):
+        """How a line made by an earlier version is put right: its price, before invoicing."""
+        self.company.expense_scan_reinvoice = False
+        order = self.new_order()
+        self.post('cost', total=12.41, tax=2.08, order=order)
+        line = order.order_line.filtered(lambda l: l.is_expense and l.qty_delivered)
+        line.price_unit = 10.0
+        line._compute_price_unit()
+        self.assertEqual(line.price_unit, 10.0)
+        self.assertAlmostEqual(self.charged_on(order._create_invoices()), 10.0, 2)
