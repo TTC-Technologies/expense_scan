@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.12.2 — 2026-12-23
+
+- Expense form: the buttons follow the reading of the receipt and fit trips; clearer place names and file
+  label.
+
 ## 20.0.3.12.1 — 2026-12-23
 
 - Re-invoicing by Odoo ("Customer to reinvoice"): an expense whose receipt tax splits the accounting entry was
