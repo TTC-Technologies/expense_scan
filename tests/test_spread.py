@@ -4,6 +4,8 @@
 """A flat-rate expense entered for several days, spread one line per day."""
 from datetime import date, datetime
 
+from lxml import etree
+
 from odoo.exceptions import UserError
 from odoo.tests import common, tagged
 
@@ -78,3 +80,19 @@ class TestSpread(common.TransactionCase):
         spread = first.action_expense_scan_spread_days()
         days = sorted(self.env['hr.expense'].search(spread['domain']).mapped('date'))
         self.assertEqual(days, [date(2031, 3, d) for d in (3, 4, 5, 6, 7)])
+
+    def test_a_distance_is_not_spread_over_days(self):
+        """Its quantity is kilometres: 10 km must not become 10 expenses of 1 km on other days."""
+        mileage = self.env['product.product'].create({
+            'name': "Trajet de test", 'can_be_expensed': True, 'standard_price': 0.5,
+            'uom_id': self.env.ref('uom.product_uom_km').id})
+        trip = self.env['hr.expense'].create({
+            'name': "Trajet", 'employee_id': self.employee.id, 'product_id': mileage.id,
+            'date': date(2031, 3, 3), 'quantity': 10})
+        with self.assertRaises(UserError):
+            trip.action_expense_scan_spread_days()
+        self.assertEqual(trip.quantity, 10)
+        arch = etree.fromstring(self.env['hr.expense'].get_view(
+            self.env.ref('hr_expense.hr_expense_view_form').id, 'form')['arch'])
+        button = arch.xpath("//button[@name='action_expense_scan_spread_days']")[0]
+        self.assertIn('expense_scan_mileage', button.get('invisible'))

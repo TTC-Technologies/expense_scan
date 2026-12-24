@@ -128,7 +128,7 @@ class ExpenseMileageScale(models.Model):
     vehicle_id = fields.Many2one('expense.mileage.vehicle', required=True, ondelete='cascade', index=True)
     company_id = fields.Many2one(related='vehicle_id.company_id', store=True, index=True)
     year = fields.Integer(
-        required=True, default=lambda self: fields.Date.context_today(self).year,
+        required=True, default=lambda self: fields.Date.context_today(self).year, aggregator=None,
         help="The scale applies from this year, until a more recent one.")
     method = fields.Selection(
         [('formula', "Yearly formula (distance x rate + fixed part of the bracket)"),

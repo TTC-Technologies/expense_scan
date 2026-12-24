@@ -96,8 +96,9 @@
         <field name="arch" type="xml">
             <!-- A flat-rate expense entered for several days becomes one line per day. -->
             <xpath expr="//header" position="inside">
+                <!-- Not for a distance: its quantity is kilometres or miles, not days. -->
                 <button name="action_expense_scan_spread_days" string="Spread over days" type="object"
-                        invisible="state != 'draft' or not product_has_cost or quantity &lt; 2"/>
+                        invisible="state != 'draft' or not product_has_cost or quantity &lt; 2 or expense_scan_mileage"/>
             </xpath>
             <xpath expr="//header/button[@name='action_refuse']" position="before">
                 <button name="action_expense_scan_unapprove" string="Unapprove" type="object"

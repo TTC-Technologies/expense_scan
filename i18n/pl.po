@@ -6711,3 +6711,14 @@ msgstr "Obrazy paragonu są plikami jego wydatku."
 #: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route not measured"
 msgstr "Nie zmierzono trasy"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "A distance cannot be spread over days: its quantity is a distance, not a number of days."
+msgstr "Przejazdu nie można rozłożyć na dni: jego ilość to odległość, a nie liczba dni."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
+msgid "to (0: no limit)"
+msgstr "do (0: bez limitu)"

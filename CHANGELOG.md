@@ -2,6 +2,12 @@
 
 ## 19.0.3.12.2 — 2026-12-23
 
+- "Spread over days" is no longer offered, and is refused, on a mileage expense.
+- The year of a mileage scale is no longer summed, and the year of the distance already driven is shown only with a distance.
+- Lists of expenses: the badge "Date to enter" no longer sits under a column titled "Date of the receipt".
+- At 1440 px, the list of expenses shows its status again (activities are an optional column) and the table of
+  expense rules no longer cuts its headers and names.
+- Settings: the help links are one under the other. Vehicle categories: the column of the upper limit says that 0 means no limit, and both headers of the range are whole.
 - An expense re-invoiced through its project, or already on a customer invoice, no longer adds an order
   line of Odoo when it is posted, even with a "Customer to Reinvoice" left on it: it cannot be billed twice.
 - Uninstalling gives the Expenses application its place back on the home screen.

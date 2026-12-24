@@ -89,8 +89,8 @@
                 <field name="name"/>
                 <field name="vehicle_type"/>
                 <field name="electric"/>
-                <field name="power_from"/>
-                <field name="power_to"/>
+                <field name="power_from" width="170px"/>
+                <field name="power_to" string="to (0: no limit)" width="140px"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
