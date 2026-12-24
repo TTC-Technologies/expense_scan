@@ -207,9 +207,8 @@ class HrExpense(models.Model):
              "expense and of the journal entry take this value, whatever the "
              "rate shown next to it. This is what lets a receipt mixing 5.5%, "
              "10% and 20% produce exactly its tax.\n\n"
-             "Empty: the tax follows the rate, as in standard Odoo. A receipt "
-             "without deductible tax (card slip, tax not readable) has no tax "
-             "selected.\n\n"
+             "Set it to 0 on screen when there is no tax to deduct (card slip, "
+             "tax not readable): the rate is removed with it.\n\n"
              "The rate only does two things: carry the tax tags of the entry, "
              "and cap this amount. A tax higher than the rate applied to the "
              "receipt total is necessarily an error, and choosing a lower "
@@ -627,6 +626,16 @@ class HrExpense(models.Model):
                 expense.scan_tax_amount = amount
                 expense.expense_scan_auto_tax = amount
 
+    @api.onchange('scan_tax_amount')
+    def _onchange_expense_scan_no_receipt_tax(self):
+        """A receipt tax set to 0 by the user means "no tax": the rate is removed, otherwise its tax
+        would be posted. Only a change on screen: a field never filled, and 0 written by code, keep the
+        rate."""
+        for expense in self:
+            if not expense.scan_tax_amount and expense.tax_ids and expense.total_amount_currency:
+                expense.tax_ids = [Command.clear()]
+                expense.expense_scan_auto_tax = 0.0
+
     def _expense_scan_rate_tax(self):
         """Tax the single percentage rate gives on the total, ``0.0`` otherwise.
 
@@ -811,7 +820,7 @@ class HrExpense(models.Model):
                 "The receipt tax (%(amount)s) cannot yet be carried on an "
                 "expense paid by the company. Set the expense back to "
                 "\"Employee (to reimburse)\", or empty the \"Receipt tax\" field "
-                "to let Odoo compute it from the rate.",
+                "if there is no tax to deduct.",
                 amount=self._expense_scan_money(self.scan_tax_amount)))
         self._expense_scan_refresh_company_tax()
         return super()._prepare_payments_vals()

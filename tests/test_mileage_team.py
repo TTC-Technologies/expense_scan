@@ -246,9 +246,13 @@ class TestExpenseScanCategories(common.TransactionCase):
             form.product_id = general
             form.total_amount_currency = 24.50
             self.assertAlmostEqual(form.scan_tax_amount, 4.08)
-            form.scan_tax_amount = 0.0
             form.total_amount_currency = 24.60
             self.assertAlmostEqual(form.scan_tax_amount, 4.10)
+            # Set to 0 by the user: no tax, and a new total does not bring it back.
+            form.scan_tax_amount = 0.0
+            form.total_amount_currency = 24.70
+            self.assertAlmostEqual(form.scan_tax_amount, 0.0)
+            self.assertFalse(form.tax_ids[:])
 
     def test_a_tax_that_follows_the_rate_can_be_paid_by_the_company(self):
         general = self.env['product.product'].create({

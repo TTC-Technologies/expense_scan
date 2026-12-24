@@ -4647,18 +4647,8 @@ msgstr "Podatek (odczyt niezgodny ze stawką)"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__scan_tax_amount
-msgid ""
-"Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n"
-"\n"
-"Empty: the tax follows the rate, as in standard Odoo. A receipt without deductible tax (card slip, tax not readable) has no tax selected.\n"
-"\n"
-"The rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
-msgstr ""
-"Kwota podatku wydrukowana na paragonie. Rozstrzyga: podatek wydatku i zapisu księgowego przyjmują tę wartość, bez względu na stawkę obok. Dzięki temu paragon łączący 5,5 %, 10 % i 20 % daje dokładnie swój podatek.\n"
-"\n"
-"Puste: podatek wynika ze stawki, jak w standardowym Odoo. Paragon bez podatku do odliczenia (potwierdzenie z karty, nieczytelny podatek) nie ma wybranego podatku.\n"
-"\n"
-"Stawka służy tylko do dwóch rzeczy: niesie znaczniki podatkowe zapisu i ogranicza tę kwotę. Podatek wyższy niż stawka zastosowana do sumy paragonu to na pewno błąd, a wybór niższej stawki odpowiednio obniża kwotę."
+msgid "Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n\nSet it to 0 on screen when there is no tax to deduct (card slip, tax not readable): the rate is removed with it.\n\nThe rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
+msgstr "Kwota podatku wydrukowana na paragonie. Rozstrzyga: podatek wydatku i zapisu księgowego przyjmują tę wartość, bez względu na stawkę obok. Dzięki temu paragon łączący 5,5 %, 10 % i 20 % daje dokładnie swój podatek.\n\nUstaw na 0 na ekranie, gdy nie ma podatku do odliczenia (potwierdzenie z karty, podatek nieczytelny): stawka zostanie usunięta razem z nim.\n\nStawka służy tylko do dwóch rzeczy: niesie znaczniki podatkowe zapisu i ogranicza tę kwotę. Podatek wyższy niż stawka zastosowana do sumy paragonu to na pewno błąd, a wybór niższej stawki odpowiednio obniża kwotę."
 
 #. module: expense_scan
 #. odoo-python
@@ -5104,14 +5094,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the"
-" company. Set the expense back to \"Employee (to reimburse)\", or empty the "
-"\"Receipt tax\" field to let Odoo compute it from the rate."
-msgstr ""
-"Podatku z paragonu (%(amount)s) nie można jeszcze przenieść na wydatek "
-"opłacony przez firmę. Przywróć wydatek do \"Pracownik (do zwrotu)\" albo "
-"wyczyść pole \"Podatek z paragonu\", aby Odoo obliczyło go ze stawki."
+msgid "The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the company. Set the expense back to \"Employee (to reimburse)\", or empty the \"Receipt tax\" field if there is no tax to deduct."
+msgstr "Podatku z paragonu (%(amount)s) nie można jeszcze przenieść na wydatek opłacony przez firmę. Ustaw wydatek z powrotem na \"Pracownik (do zwrotu)\" albo wyczyść pole \"Podatek z paragonu\", jeśli nie ma podatku do odliczenia."
 
 #. module: expense_scan
 #. odoo-python

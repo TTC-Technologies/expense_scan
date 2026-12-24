@@ -49,3 +49,4 @@ from . import test_screen_details
 from . import test_employee_once
 from . import test_flat_rate_tax
 from . import test_currency_tax
+from . import test_phone_menu

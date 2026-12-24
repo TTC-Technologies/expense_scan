@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Copyright 2026 T.T.C. SAS
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
-"""Receipt tax of an expense in a foreign currency."""
+"""Receipt tax of an expense in a foreign currency, and receipt tax set to 0."""
 from odoo import Command
 from odoo.tests import Form, common, tagged
 
@@ -129,3 +129,26 @@ class TestCurrencyReceiptTax(common.TransactionCase):
         expense = self.new_form(9.0).save()
         expense.reinvoice_mode = 'project'
         self.assertAlmostEqual(expense._expense_scan_charged(), 92.31)
+
+    def test_tax_set_to_zero_on_screen_means_no_tax(self):
+        form = Form(self.env['hr.expense'])
+        form.employee_id = self.employee
+        form.name = "Sans TVA"
+        form.product_id = self.train
+        form.total_amount_currency = 110.0
+        self.assertAlmostEqual(form.scan_tax_amount, 10.0)
+        form.scan_tax_amount = 0.0
+        self.assertFalse(form.tax_ids[:])
+        expense = form.save()
+        self.check(expense, 0.0, total=110.0)
+        self.assertFalse(expense.tax_ids)
+        expense.name = "Renamed"
+        self.check(expense, 0.0, total=110.0)
+        move = self.post(expense)
+        self.assertFalse(move.line_ids.filtered('tax_line_id'))
+
+    def test_zero_written_by_code_keeps_the_rate(self):
+        expense = self.new_expense(currency_id=self.env.company.currency_id.id, product_id=self.train.id,
+                                   total_amount_currency=110.0, scan_tax_amount=0.0)
+        self.assertEqual(expense.tax_ids, self.tax10)
+        self.check(expense, 10.0, total=110.0)
