@@ -45,3 +45,4 @@ from . import test_mobile_help
 from . import test_attachment_rights
 from . import test_reinvoice_split
 from . import test_screen_details
+from . import test_flat_rate_tax

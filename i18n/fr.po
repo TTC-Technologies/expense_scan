@@ -6786,3 +6786,14 @@ msgstr "Un trajet ne peut pas être réparti sur des jours : sa quantité est un
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
 msgid "to (0: no limit)"
 msgstr "à (0 : sans limite)"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_auto_tax
+msgid "Tax filled from the rate"
+msgstr "TVA remplie d’après le taux"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
+msgstr "Seulement %(found)s jour(s) de mission libre(s) trouvé(s) à partir du %(date)s pour %(count)s : seuls les jours de mission du salarié comptent. Diminuez la quantité ou changez la date."

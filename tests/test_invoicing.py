@@ -75,6 +75,12 @@ class TestInvoicing(common.TransactionCase):
 
     # ------------------------------------------------------------------
 
+    def test_an_added_line_takes_the_general_category(self):
+        general = self.env['product.product'].create(
+            {'name': "Frais généraux", 'can_be_expensed': True, 'type': 'service', 'expense_policy': 'cost'})
+        self.company.expense_scan_product_id = general
+        self.assertEqual(self.env['hr.expense']._expense_scan_line_product(self.company), general)
+
     def test_approved_expenses_add_up_on_one_line(self):
         first, second = self.expense(100.0), self.expense(50.0)
         self.assertEqual(self.line.qty_delivered, 0.0, "waiting for the manager: nothing moves")

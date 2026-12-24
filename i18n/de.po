@@ -6800,3 +6800,14 @@ msgstr "Eine Strecke kann nicht auf Tage verteilt werden: Ihre Menge ist eine En
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
 msgid "to (0: no limit)"
 msgstr "bis (0: ohne Obergrenze)"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_auto_tax
+msgid "Tax filled from the rate"
+msgstr "Aus dem Satz ausgefüllte Steuer"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
+msgstr "Nur %(found)s freie(r) Einsatztag(e) ab %(date)s für %(count)s gefunden: Nur die Tage der Einsätze des Mitarbeiters zählen. Verringern Sie die Menge oder ändern Sie das Datum."

@@ -2,6 +2,14 @@
 
 ## 19.0.3.12.3 — 2026-12-24
 
+- Flat-rate category with VAT: the "Receipt tax" filled from the rate follows the quantity (it stayed the tax of one
+  unit, and that amount was posted). A tax typed or read on a receipt is kept. Expense read only without a receipt
+  tax: the tax of the rate is shown instead of 0.00.
+- Expense line added to an order: the general expense category, else a product with a sales tax, no longer the
+  first category created.
+- "Spread over days": the message says when only mission days count.
+- At 1440 px: employee and description of the list of expenses have their room (the badge "Date to enter" is an
+  optional column, the date is coloured instead); the column "Words" of the rules no longer cuts words.
 - "Spread over days" is no longer offered, and is refused, on a mileage expense.
 - The year of a mileage scale is no longer summed, and the year of the distance already driven is shown only with a distance.
 - Lists of expenses: the badge "Date to enter" no longer sits under a column titled "Date of the receipt".

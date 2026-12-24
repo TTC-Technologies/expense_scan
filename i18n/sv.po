@@ -6700,3 +6700,14 @@ msgstr "En sträcka kan inte fördelas på dagar: dess antal är ett avstånd, i
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
 msgid "to (0: no limit)"
 msgstr "till (0: ingen gräns)"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_auto_tax
+msgid "Tax filled from the rate"
+msgstr "Moms ifylld enligt satsen"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
+msgstr "Endast %(found)s ledig(a) uppdragsdag(ar) hittades från %(date)s för %(count)s: endast dagarna i den anställdes uppdrag räknas. Minska antalet eller flytta datumet."
