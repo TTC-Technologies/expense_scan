@@ -2,6 +2,9 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- Receipt tax: its origin is now recorded. A tax filled from the rate follows quantity, total, rate and category,
+  on screen and by code; a tax typed, imported or read on a receipt is kept while the rate allows it, else brought
+  down to the maximum of the rate.
 - Flat-rate category with VAT: the "Receipt tax" filled from the rate follows the quantity (it stayed the tax of one
   unit, and that amount was posted). The same when the rate of a saved expense is changed. A tax typed or read on a receipt is kept. Expense read only without a receipt
   tax: the tax of the rate is shown instead of 0.00.
