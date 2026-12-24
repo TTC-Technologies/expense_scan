@@ -2,6 +2,8 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- On a phone, the actions on a selection ("Expense Sheet" among them) are offered in the cards view too.
+- "Correct VAT" is offered on a posted expense still waiting for its reimbursement.
 - Expense in a foreign currency: the receipt tax was divided by the exchange rate instead of multiplied, and the
   tax of the rate replaced it when the expense was created from a form or its amount in company currency typed. Tax
   and amount before tax in company currency are now the receipt tax at the rate of the expense. An expense already

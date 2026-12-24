@@ -44,3 +44,20 @@ class TestPhoneMenu(common.BaseCase):
                                 timeout=60).stdout
         # The bar with the button loses the action; the cog menu, the only one of a phone, keeps it.
         self.assertEqual(json.loads(output), [[8], [7, 8]])
+
+
+@tagged('post_install', '-at_install')
+class TestSelectionActionsOnCards(common.TransactionCase):
+
+    def test_actions_are_bound_to_the_cards_too(self):
+        """A phone shows cards: an action bound to the list alone is out of reach there."""
+        bound = self.env['ir.actions.actions'].get_bindings('hr.expense')
+        ours = [action for actions in bound.values() for action in actions
+                if 'list' in action.get('binding_view_types', '')
+                and self.env['ir.model.data'].search_count([
+                    ('module', '=', 'expense_scan'), ('res_id', '=', action['id']),
+                    ('model', 'like', 'ir.actions.')])]
+        self.assertTrue(ours)
+        for action in ours:
+            self.assertIn('kanban', action['binding_view_types'], action['name'])
+

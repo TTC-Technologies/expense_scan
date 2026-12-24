@@ -60,8 +60,9 @@
         <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
+                <field name="expense_scan_posted" invisible="1"/>
                 <button name="action_expense_scan_correct_vat" string="Correct VAT" type="object"
-                        invisible="state not in ('posted', 'in_payment', 'paid')"
+                        invisible="state not in ('posted', 'in_payment', 'paid') and not expense_scan_posted"
                         groups="account.group_account_manager"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
@@ -99,7 +100,7 @@
         <field name="name">Correct VAT</field>
         <field name="model_id" ref="hr_expense.model_hr_expense"/>
         <field name="binding_model_id" ref="hr_expense.model_hr_expense"/>
-        <field name="binding_view_types">list</field>
+        <field name="binding_view_types">list,kanban</field>
         <field name="group_ids" eval="[(4, ref('account.group_account_manager'))]"/>
         <field name="state">code</field>
         <field name="code">action = records.action_expense_scan_correct_vat()</field>
