@@ -431,7 +431,14 @@ class HrExpense(models.Model):
         domain = [('can_be_expensed', '=', True), ('type', '=', 'service'),
                   ('reinvoice_policy', 'in', ('cost', 'sales_price')),
                   ('company_id', 'in', [False, company.id])]
-        return self.env['product.product'].sudo().search(domain, order='id', limit=1)
+        products = self.env['product.product'].sudo().search(domain, order='id')
+        # The general category of expenses before whichever category was created first (meals,
+        # for a hotel); then a product that carries a sales tax.
+        generic = company._expense_scan_default_product()
+        if generic in products:
+            return generic
+        return (products.filtered(lambda p: p.taxes_id.filtered(
+            lambda t: t.company_id in company.parent_ids)) or products)[:1]
 
     @api.model
     def _expense_scan_flag_waiting(self, order, waiting):

@@ -6818,3 +6818,14 @@ msgstr "Un trayecto no se puede repartir en días: su cantidad es una distancia,
 #: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
 msgid "to (0: no limit)"
 msgstr "hasta (0: sin límite)"
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_auto_tax
+msgid "Tax filled from the rate"
+msgstr "Impuesto rellenado a partir del tipo"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
+msgstr "Solo se han encontrado %(found)s día(s) de misión libre(s) a partir del %(date)s para %(count)s: solo cuentan los días de las misiones del empleado. Reduzca la cantidad o cambie la fecha."

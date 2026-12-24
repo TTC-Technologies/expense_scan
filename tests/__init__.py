@@ -47,3 +47,4 @@ from . import test_reinvoice_split
 from . import test_icons
 from . import test_screen_details
 from . import test_employee_once
+from . import test_flat_rate_tax
