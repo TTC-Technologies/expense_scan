@@ -482,17 +482,44 @@ class HrExpense(models.Model):
                 expense.untaxed_amount_currency = (
                     expense.total_amount_currency - expense.scan_tax_amount)
 
-    @api.depends('total_amount', 'currency_rate', 'tax_ids', 'is_multiple_currency',
-                 'scan_tax_amount')
+    @api.depends('total_amount', 'total_amount_currency', 'currency_rate', 'tax_ids',
+                 'is_multiple_currency', 'scan_tax_amount')
     def _compute_tax_amount(self):
         super()._compute_tax_amount()
+        self._expense_scan_apply_company_tax()
+
+    def _inverse_total_amount(self):
+        """Odoo sets the tax of the rate here: at the creation from a form (the total in company currency
+        is sent with it) and when that total is typed (rate changed by hand). The receipt tax prevails."""
+        super()._inverse_total_amount()
+        self._expense_scan_apply_company_tax()
+
+    def _expense_scan_company_tax(self):
+        """The receipt tax in the company currency, at the rate of the expense itself.
+
+        The two totals give that rate (company currency per unit of the receipt's): ``currency_rate``
+        is computed from them and may not be up to date yet.
+        """
+        self.ensure_one()
+        if not self.is_multiple_currency:
+            return self.scan_tax_amount
+        return self.company_currency_id.round(
+            self.scan_tax_amount * self.total_amount / self.total_amount_currency)
+
+    def _expense_scan_apply_company_tax(self):
         for expense in self:
-            if not (expense.scan_tax_amount and expense.tax_ids):
-                continue
-            rate = expense.currency_rate or 1.0
-            company_tax = expense.company_currency_id.round(expense.scan_tax_amount / rate)
-            expense.tax_amount = company_tax
-            expense.untaxed_amount = expense.total_amount - company_tax
+            if expense.scan_tax_amount and expense.tax_ids and expense.total_amount_currency:
+                company_tax = expense._expense_scan_company_tax()
+                expense.tax_amount = company_tax
+                expense.untaxed_amount = expense.total_amount - company_tax
+
+    def _expense_scan_refresh_company_tax(self):
+        """Before posting: an expense saved by an earlier version may still hold a wrong tax in the
+        company currency, which nothing recomputes on update."""
+        stale = self.sudo().filtered(
+            lambda e: e.is_multiple_currency and e.scan_tax_amount and e.tax_ids and e.total_amount_currency
+            and e.company_currency_id.compare_amounts(e.tax_amount, e._expense_scan_company_tax()))
+        stale._expense_scan_apply_company_tax()
 
     @api.depends_context('uid')
     def _compute_expense_scan_expense_manager(self):
@@ -701,6 +728,7 @@ class HrExpense(models.Model):
         The entry stays balanced, the deductible tax is the receipt's and
         the tax tags are set by the usual tax engine.
         """
+        self._expense_scan_refresh_company_tax()
         vals_list = super()._prepare_receipts_vals()
         # _prepare_receipts_vals groups by employee and creates one line per
         # expense, in that order: the same grouping is done again here to
@@ -781,6 +809,7 @@ class HrExpense(models.Model):
                 "\"Employee (to reimburse)\", or empty the \"Receipt tax\" field "
                 "to let Odoo compute it from the rate.",
                 amount=self._expense_scan_money(self.scan_tax_amount)))
+        self._expense_scan_refresh_company_tax()
         return super()._prepare_payments_vals()
 
     # ------------------------------------------------------------------

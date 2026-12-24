@@ -46,3 +46,4 @@ from . import test_attachment_rights
 from . import test_reinvoice_split
 from . import test_screen_details
 from . import test_flat_rate_tax
+from . import test_currency_tax
