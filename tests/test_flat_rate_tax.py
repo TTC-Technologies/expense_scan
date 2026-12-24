@@ -95,3 +95,25 @@ class TestFlatRateTax(common.TransactionCase):
         for day in days:
             self.assertAlmostEqual(day.total_amount_currency, 19.4)
             self.assertAlmostEqual(day.tax_amount, 3.23)
+
+    def test_rate_changed_on_a_saved_expense(self):
+        form = self.new_form()
+        form.quantity = 6
+        expense = form.save()
+        with Form(expense) as edit:
+            edit.tax_ids.clear()
+            edit.tax_ids.add(self.tax10)
+            self.assertAlmostEqual(edit.scan_tax_amount, 10.58)
+        self.assertAlmostEqual(expense.tax_amount, 10.58)
+        expense.write({'tax_ids': [Command.set(self.tax20.ids)]})
+        self.assertAlmostEqual(expense.scan_tax_amount, 19.4)
+        self.assertAlmostEqual(expense.tax_amount, 19.4)
+
+    def test_a_tax_of_its_own_survives_a_new_rate(self):
+        form = self.new_form()
+        form.scan_tax_amount = 1.5
+        expense = form.save()
+        with Form(expense) as edit:
+            edit.tax_ids.clear()
+            edit.tax_ids.add(self.tax10)
+        self.assertAlmostEqual(expense.scan_tax_amount, 1.5)

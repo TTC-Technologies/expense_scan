@@ -378,7 +378,7 @@ class HrExpense(models.Model):
         # Changed by code (import, "Spread over days"): the tax of the rate on a flat-rate category
         # stays the tax of the rate. A receipt tax of its own is not touched.
         followers = self.browse()
-        if 'scan_tax_amount' not in vals and {'quantity', 'product_id'} & set(vals):
+        if 'scan_tax_amount' not in vals and {'quantity', 'product_id', 'tax_ids'} & set(vals):
             followers = self.filtered(
                 lambda e: e.scan_tax_amount and e.product_has_cost and e._expense_scan_tax_follows_rate())
         if followers:
@@ -603,7 +603,7 @@ class HrExpense(models.Model):
         """Tell whether the receipt tax on screen is the one the rate gave, not a figure of its own.
 
         Either the form filled it itself, or the saved expense carried the tax
-        of its rate and only the total has changed since.
+        of its rate and only the total or the rate has changed since.
         """
         self.ensure_one()
         currency = self.currency_id
@@ -616,7 +616,8 @@ class HrExpense(models.Model):
         return bool(
             saved and saved.scan_tax_amount
             and not currency.compare_amounts(self.scan_tax_amount, saved.scan_tax_amount)
-            and currency.compare_amounts(self.total_amount_currency, saved.total_amount_currency)
+            and (currency.compare_amounts(self.total_amount_currency, saved.total_amount_currency)
+                 or self.tax_ids._origin != saved.tax_ids)
             and saved._expense_scan_tax_follows_rate())
 
     def _expense_scan_clamp_tax(self):
