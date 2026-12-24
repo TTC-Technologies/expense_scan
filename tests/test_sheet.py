@@ -441,6 +441,15 @@ class TestExpenseSheet(common.TransactionCase):
             evening | morning | noon | day_before).ids)])
         self.assertEqual(found.mapped('name'), ["Soir", "Midi", "Matin", "Veille"])
 
+    def test_the_mission_filter_never_drops_part_of_the_selection(self):
+        mission = self.env['project.project'].create({'name': "Mission fiche"})
+        with_mission = self.expense("Avec", 1, reinvoice_mode="none", project_id=mission.id)
+        without = self.expense("Sans", 2, reinvoice_mode="none")
+        Sheet = self.env['expense.scan.sheet.wizard'].with_context(active_model='hr.expense', active_ids=(with_mission | without).ids)
+        self.assertFalse(Sheet.default_get(['expense_ids', 'project_ids']).get('project_ids'))
+        alone = Sheet.with_context(active_ids=with_mission.ids)
+        self.assertEqual(alone.default_get(['expense_ids', 'project_ids'])['project_ids'], [(6, 0, mission.ids)])
+
     def test_not_reinvoiced_expense_keeps_its_mission(self):
         expense = self.expense("Suivi", 1, reinvoice_mode="none")
         values = expense._expense_scan_project_values(self.project, reinvoice=False)

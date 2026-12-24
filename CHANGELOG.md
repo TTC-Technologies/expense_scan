@@ -2,6 +2,10 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- Expense report: the "Missions" filter is no longer prefilled when it would leave out selected expenses without
+  a mission.
+- Expense line added to an order with a category other than the general one: it is named "Re-invoiced expenses".
+- Columns whose header was cut are wider.
 - Receipt tax: its origin is now recorded. A tax filled from the rate follows quantity, total, rate and category,
   on screen and by code; a tax typed, imported or read on a receipt is kept while the rate allows it, else brought
   down to the maximum of the rate.
