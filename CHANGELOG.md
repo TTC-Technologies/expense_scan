@@ -1,6 +1,6 @@
 # Changelog
 
-## 20.0.3.12.2 — 2026-12-23
+## 20.0.3.12.3 — 2026-12-24
 
 - Odoo 20: "Employee" is written once on the form of an expense.
 - "Spread over days" is no longer offered, and is refused, on a mileage expense.
