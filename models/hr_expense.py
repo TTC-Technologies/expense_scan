@@ -199,6 +199,8 @@ class HrExpense(models.Model):
     #: receipt, which empties this field) is the expense's own and is kept while the rate allows it.
     expense_scan_auto_tax = fields.Monetary(
         currency_field='currency_id', copy=False, string="Tax filled from the rate")
+    #: Set on screen when our own code empties the receipt tax: the 0 is then not the user's.
+    expense_scan_tax_emptied = fields.Boolean(store=False, copy=False, string="Tax emptied by the screen")
     scan_tax_amount = fields.Monetary(
         string="Receipt tax",
         currency_field='currency_id',
@@ -615,6 +617,7 @@ class HrExpense(models.Model):
             if expense._expense_scan_tax_was_filled():
                 # Emptied first: without a single rate, Odoo's computation applies.
                 expense.scan_tax_amount = 0.0
+                expense.expense_scan_tax_emptied = True
             if expense._expense_scan_clamp_tax():
                 if expense.scan_tax_amount and expense._expense_scan_tax_follows_rate():
                     expense.expense_scan_auto_tax = expense.scan_tax_amount
@@ -629,10 +632,11 @@ class HrExpense(models.Model):
     @api.onchange('scan_tax_amount')
     def _onchange_expense_scan_no_receipt_tax(self):
         """A receipt tax set to 0 by the user means "no tax": the rate is removed, otherwise its tax
-        would be posted. Only a change on screen: a field never filled, and 0 written by code, keep the
-        rate."""
+        would be posted. Only a 0 of the user: a field never filled, 0 written by code, and the field our
+        own code empties on screen (several taxes, rate of 0 %) keep the taxes."""
         for expense in self:
-            if not expense.scan_tax_amount and expense.tax_ids and expense.total_amount_currency:
+            if not expense.scan_tax_amount and not expense.expense_scan_tax_emptied \
+                    and expense.tax_ids and expense.total_amount_currency:
                 expense.tax_ids = [Command.clear()]
                 expense.expense_scan_auto_tax = 0.0
 
@@ -673,6 +677,7 @@ class HrExpense(models.Model):
         if self.currency_id.compare_amounts(
                 abs(self.scan_tax_amount), abs(ceiling) + TAX_ROUNDING_MARGIN) > 0:
             self.scan_tax_amount = self.currency_id.round(ceiling)
+            self.expense_scan_tax_emptied = not self.scan_tax_amount
             return True
         return False
 

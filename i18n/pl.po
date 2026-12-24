@@ -6784,3 +6784,8 @@ msgstr "Podatek uzupełniony według stawki"
 #: code:addons/expense_scan/models/hr_expense_spread.py:0
 msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
 msgstr "Od %(date)s znaleziono tylko %(found)s wolnych dni misji na %(count)s: liczą się tylko dni misji pracownika. Zmniejsz ilość lub zmień datę."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
+msgid "Tax emptied by the screen"
+msgstr "Podatek wyczyszczony przez ekran"

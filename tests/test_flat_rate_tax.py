@@ -320,3 +320,40 @@ class TestReceiptTaxOrigin(common.TransactionCase):
         (rate + own).expense_scan_auto_tax = 0.0  # as stored before this version
         script.migrate(self.env.cr, '19.0.3.12.3')
         self.assertEqual([e._expense_scan_tax_was_filled() for e in (rate, own, read)], [True, False, False])
+
+    def test_taxes_stay_when_our_code_empties_the_receipt_tax(self):
+        """Several taxes, a rate of 0 %, a fixed tax added: the field is emptied by us, not by the user."""
+        zero, fixed = (self.env['account.tax'].create({
+            'name': "Forfait %s" % kind, 'amount': amount, 'amount_type': kind, 'type_tax_use': 'purchase',
+        }) for kind, amount in (('percent', 0.0), ('fixed', 2.0)))
+        both = self.category("Deux taxes", 0.0, self.tax10 | self.tax20)
+        free = self.category("Montant libre simple", 0.0, self.tax10)
+        for saved in (False, True):
+            for case, extra in (("rate", self.tax20), ("zero", zero), ("fixed", fixed), ("category", None)):
+                with self.subTest(saved=saved, case=case):
+                    form = self.new_form(free)
+                    form.total_amount_currency = 110.0
+                    if saved:
+                        form = Form(form.save())
+                    if extra:
+                        form.tax_ids.add(extra)
+                    else:
+                        form.product_id = both
+                    self.assertEqual(len(form.tax_ids), 2)
+                    self.assertFalse(form.scan_tax_amount)
+                    form.total_amount_currency = 220.0
+                    self.assertEqual(len(form.tax_ids), 2)
+                    expense = form.save()
+                    self.assertEqual(len(expense.tax_ids), 2)
+                    self.assertFalse(expense.scan_tax_amount)
+                    self.assertGreater(expense.tax_amount, 0.0)
+
+    def test_a_single_rate_of_zero_stays(self):
+        zero = self.env['account.tax'].create({'name': "Forfait nul", 'amount': 0.0, 'type_tax_use': 'purchase'})
+        form = self.new_form(self.category("Montant libre nul", 0.0, self.tax10))
+        form.total_amount_currency = 110.0
+        self.set_taxes(form, zero)
+        form.total_amount_currency = 220.0
+        expense = form.save()
+        self.assertEqual(expense.tax_ids, zero)
+

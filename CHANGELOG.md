@@ -2,6 +2,7 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- Only a 0 typed by the user removes the rate: several taxes or a rate of 0 % are no longer emptied by the screen.
 - On a phone, the actions on a selection ("Expense Sheet" among them) are offered in the cards view too.
 - "Correct VAT" is offered on a posted expense still waiting for its reimbursement.
 - Expense in a foreign currency: the receipt tax was divided by the exchange rate instead of multiplied, and the
