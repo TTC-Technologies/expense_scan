@@ -517,7 +517,13 @@ class HrExpense(models.Model):
             if not product:
                 return
             last = max(order.order_line.mapped('sequence') or [0])
+            # A category other than the general one would give the line its name ("Meals" for a hotel).
+            naming = {}
+            if product != company._expense_scan_default_product():
+                lang = order.partner_id.lang or self.env.lang
+                naming['name'] = self.with_context(lang=lang).env._("Re-invoiced expenses")
             line = self.env['sale.order.line'].sudo().create({
+                **naming,
                 'order_id': order.id,
                 'product_id': product.id,
                 'product_uom_qty': amount,

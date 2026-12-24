@@ -81,6 +81,23 @@ class TestInvoicing(common.TransactionCase):
         self.company.expense_scan_product_id = general
         self.assertEqual(self.env['hr.expense']._expense_scan_line_product(self.company), general)
 
+    def test_an_added_line_is_not_named_after_a_category(self):
+        meals = self.env['product.product'].create({
+            'name': "Meals", 'default_code': "FOOD", 'can_be_expensed': True, 'type': 'service',
+            'expense_policy': 'cost'})
+        self.company.expense_scan_product_id = False
+        self.env['res.lang']._activate_lang('en_US')
+        self.partner.lang = 'en_US'
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({'product_id': self.service.id, 'product_uom_qty': 1.0})]})
+        order.action_confirm()
+        self.project.reinvoiced_sale_order_id = order
+        with patch.object(type(self.env['hr.expense']), '_expense_scan_line_product', lambda *args: meals):
+            self.approve(self.expense(40.0))
+        added = order.order_line.filtered(lambda line: line.product_id == meals)
+        self.assertEqual(added.mapped('name'), ["Re-invoiced expenses"])
+
     def test_approved_expenses_add_up_on_one_line(self):
         first, second = self.expense(100.0), self.expense(50.0)
         self.assertEqual(self.line.qty_delivered, 0.0, "waiting for the manager: nothing moves")

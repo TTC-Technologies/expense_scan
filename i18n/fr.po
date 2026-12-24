@@ -3763,6 +3763,8 @@ msgid "Re-invoiced amount"
 msgstr "Montant refacturé"
 
 #. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_invoicing.py:0
 #: model:ir.model.fields,field_description:expense_scan.field_account_bank_statement_line__expense_scan_expense_ids
 #: model:ir.model.fields,field_description:expense_scan.field_account_move__expense_scan_expense_ids
 msgid "Re-invoiced expenses"

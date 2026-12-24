@@ -455,6 +455,10 @@
             <xpath expr="//list" position="attributes">
                 <attribute name="sample">0</attribute>
             </xpath>
+            <!-- "Date de la dépense" whole at 1440 px. -->
+            <xpath expr="//field[@name='date']" position="attributes">
+                <attribute name="width">150px</attribute>
+            </xpath>
         </field>
     </record>
 

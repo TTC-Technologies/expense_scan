@@ -853,8 +853,11 @@ class ExpenseScanSheetWizard(models.TransientModel):
         if self.env.context.get('active_model') == 'hr.expense':
             ids = self.env.context.get('active_ids') or []
             values['expense_ids'] = [(6, 0, ids)]
-            projects = self.env['hr.expense'].browse(ids).project_id
-            if len(projects) == 1 and 'project_ids' in fields_list:
+            expenses = self.env['hr.expense'].browse(ids)
+            projects = expenses.project_id
+            # A filter that would leave part of the selection out is not prefilled.
+            if len(projects) == 1 and len(expenses.filtered('project_id')) == len(expenses) \
+                    and 'project_ids' in fields_list:
                 values['project_ids'] = [(6, 0, projects.ids)]
         elif values.get('period'):
             date_from, date_to = self._period_dates(values['period'])
