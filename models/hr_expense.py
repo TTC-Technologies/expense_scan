@@ -190,10 +190,11 @@ class HrExpense(models.Model):
     expense_scan_mixed_rates = fields.Boolean(
         string="Several tax rates", readonly=True, copy=False,
         help="The receipt prints several tax rates: none of them holds for the whole expense.")
-    #: The receipt tax the form last filled from the rate: still equal to it, the amount is not the
-    #: receipt's nor typed by hand, and follows the total. Only lives the time of the screen.
+    #: Where the receipt tax comes from: the amount the rate last filled. While "scan_tax_amount" is
+    #: equal to it, it follows the total and the rate; any other figure (typed, imported, or read on a
+    #: receipt, which empties this field) is the expense's own and is kept while the rate allows it.
     expense_scan_auto_tax = fields.Monetary(
-        currency_field='currency_id', store=False, copy=False, string="Tax filled from the rate")
+        currency_field='currency_id', copy=False, string="Tax filled from the rate")
     scan_tax_amount = fields.Monetary(
         string="Receipt tax",
         currency_field='currency_id',
@@ -371,20 +372,22 @@ class HrExpense(models.Model):
         if 'date' in vals and 'expense_scan_date_state' not in vals:
             self.filtered(lambda e: e.expense_scan_date_state == 'missing').write(
                 {'expense_scan_date_state': 'confirmed'})
-        # Changed by code (import, "Spread over days"): the tax of the rate on a flat-rate category
-        # stays the tax of the rate. A receipt tax of its own is not touched.
+        # Changed by code (import, "Spread over days"): a tax filled from the rate keeps following
+        # it. A receipt tax of its own is not touched.
         followers = self.browse()
-        if 'scan_tax_amount' not in vals and {'quantity', 'product_id', 'tax_ids'} & set(vals):
-            followers = self.filtered(
-                lambda e: e.scan_tax_amount and e.product_has_cost and e._expense_scan_tax_follows_rate())
+        if not {'scan_tax_amount', 'expense_scan_auto_tax'} & set(vals) \
+                and {'quantity', 'price_unit', 'total_amount_currency', 'currency_id',
+                     'product_id', 'tax_ids'} & set(vals):
+            followers = self.filtered(lambda e: e._expense_scan_tax_was_filled())
         if followers:
-            # Emptied before the change: the ceiling check would refuse a lowered quantity.
+            # Emptied before the change: the ceiling check would refuse a lowered total.
             super(HrExpense, followers).write({'scan_tax_amount': 0.0})
         result = super().write(vals)
         for expense in followers:
-            ceiling = expense._expense_scan_tax_ceiling()
-            if expense.product_has_cost and ceiling and len(expense.tax_ids) == 1:
-                super(HrExpense, expense).write({'scan_tax_amount': expense.currency_id.round(ceiling)})
+            amount = expense._expense_scan_rate_tax()
+            if amount:
+                super(HrExpense, expense).write(
+                    {'scan_tax_amount': amount, 'expense_scan_auto_tax': amount})
         if {'approval_state', 'date', 'total_amount_currency', 'currency_id', 'employee_id'} & set(vals):
             self._expense_scan_check_duplicates_again(self._expense_scan_flagged_duplicates())
         return result
@@ -555,7 +558,7 @@ class HrExpense(models.Model):
                     and expense._expense_scan_name_is_automatic():
                 expense.name = expense._expense_scan_auto_name(expense.product_id, expense.date)
 
-    @api.onchange('tax_ids', 'product_id', 'total_amount_currency', 'quantity')
+    @api.onchange('tax_ids', 'product_id', 'total_amount_currency', 'quantity', 'currency_id')
     def _onchange_expense_scan_taxes(self):
         """A rate, a category or a total caps the tax, or fills it when empty.
 
@@ -575,46 +578,42 @@ class HrExpense(models.Model):
         a single rate would spoil.
 
         An amount filled here from the rate is another matter: it follows the
-        total (quantity of a flat-rate category, for one) and the rate.
+        total (quantity of a flat-rate category, for one) and the rate. So does
+        an amount the ceiling had to bring down: the figure it replaces is gone.
         """
         for expense in self:
             if expense._expense_scan_tax_was_filled():
                 # Emptied first: without a single rate, Odoo's computation applies.
                 expense.scan_tax_amount = 0.0
             if expense._expense_scan_clamp_tax():
+                if expense.scan_tax_amount and expense._expense_scan_tax_follows_rate():
+                    expense.expense_scan_auto_tax = expense.scan_tax_amount
                 continue
             if expense.scan_tax_amount or not expense.currency_id:
                 continue
-            # Several taxes: Odoo can combine them, a single rate cannot.
-            # Odoo's computation then applies.
-            percent = expense.tax_ids.filtered(lambda tax: tax.amount_type == 'percent')
-            if len(percent) != 1 or len(expense.tax_ids) != 1:
-                continue
-            ceiling = expense._expense_scan_tax_ceiling()
-            if ceiling:
-                expense.scan_tax_amount = expense.currency_id.round(ceiling)
-                expense.expense_scan_auto_tax = expense.scan_tax_amount
+            amount = expense._expense_scan_rate_tax()
+            if amount:
+                expense.scan_tax_amount = amount
+                expense.expense_scan_auto_tax = amount
 
-    def _expense_scan_tax_was_filled(self):
-        """Tell whether the receipt tax on screen is the one the rate gave, not a figure of its own.
+    def _expense_scan_rate_tax(self):
+        """Tax the single percentage rate gives on the total, ``0.0`` otherwise.
 
-        Either the form filled it itself, or the saved expense carried the tax
-        of its rate and only the total or the rate has changed since.
+        Several taxes: Odoo can combine them, a single rate cannot. Odoo's
+        computation then applies.
         """
         self.ensure_one()
-        currency = self.currency_id
-        if not currency or not self.scan_tax_amount:
-            return False
-        if self.expense_scan_auto_tax \
-                and not currency.compare_amounts(self.scan_tax_amount, self.expense_scan_auto_tax):
-            return True
-        saved = self._origin
+        percent = self.tax_ids.filtered(lambda tax: tax.amount_type == 'percent')
+        if len(percent) != 1 or len(self.tax_ids) != 1 or not self.currency_id:
+            return 0.0
+        return self.currency_id.round(self._expense_scan_tax_ceiling())
+
+    def _expense_scan_tax_was_filled(self):
+        """Tell whether the receipt tax is the one the rate gave, not a figure of its own."""
+        self.ensure_one()
         return bool(
-            saved and saved.scan_tax_amount
-            and not currency.compare_amounts(self.scan_tax_amount, saved.scan_tax_amount)
-            and (currency.compare_amounts(self.total_amount_currency, saved.total_amount_currency)
-                 or self.tax_ids._origin != saved.tax_ids)
-            and saved._expense_scan_tax_follows_rate())
+            self.currency_id and self.scan_tax_amount and self.expense_scan_auto_tax
+            and not self.currency_id.compare_amounts(self.scan_tax_amount, self.expense_scan_auto_tax))
 
     def _expense_scan_clamp_tax(self):
         """Bring the receipt tax down to the rate ceiling when above it.
@@ -2861,6 +2860,7 @@ class HrExpense(models.Model):
             elif tax_amount and self._expense_scan_tax_fits(
                     tax_amount, values.get('total_amount_currency'), effective_rate):
                 values['scan_tax_amount'] = tax_amount
+                values['expense_scan_auto_tax'] = 0.0  # read on the receipt, even if equal to the rate's
             else:
                 # No usable VAT: the receipt carries none (card slip) or the
                 # reading is inconsistent. In both cases, keeping the
@@ -2873,6 +2873,8 @@ class HrExpense(models.Model):
         for name in ('tax_ids', 'scan_tax_amount'):
             if name in keep:
                 values.pop(name, None)
+        if 'scan_tax_amount' in keep:
+            values.pop('expense_scan_auto_tax', None)
 
         if company.expense_scan_reinvoice and not keep & set(self.REINVOICE_FIELDS):
             # The project is looked up at the date of the receipt, not of the
