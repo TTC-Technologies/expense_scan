@@ -3,7 +3,7 @@
 ## 19.0.3.12.4 — 2026-12-24
 
 - Flat-rate category with VAT: the "Receipt tax" filled from the rate follows the quantity (it stayed the tax of one
-  unit, and that amount was posted). A tax typed or read on a receipt is kept. Expense read only without a receipt
+  unit, and that amount was posted). The same when the rate of a saved expense is changed. A tax typed or read on a receipt is kept. Expense read only without a receipt
   tax: the tax of the rate is shown instead of 0.00.
 - Expense line added to an order: the general expense category, else a product with a sales tax, no longer the
   first category created.
