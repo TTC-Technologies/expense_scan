@@ -48,6 +48,7 @@ class AccountMove(models.Model):
     def _post(self, soft=True):
         if any(move.move_type in CUSTOMER_TYPES for move in self):
             self.env['hr.expense']._expense_scan_sync_pending()
+        self._expense_scan_never_billed_twice()
         posted = super()._post(soft=soft)
         posted._expense_scan_one_order_line_per_expense()
         for move in posted.filtered(lambda m: m.move_type == 'out_invoice'):
@@ -68,6 +69,26 @@ class AccountMove(models.Model):
                         {'expense_scan_credited_invoice_id': original.id, 'expense_scan_credited_amount': amount})
                 self.env['hr.expense']._expense_scan_sync_orders(order_ids)
         return posted
+
+    def _expense_scan_never_billed_twice(self):
+        """One way to re-invoice an expense, never both.
+
+        An expense re-invoiced through its project reaches the order on the expense line, and one
+        already on a customer invoice is billed there. With a "Customer to Reinvoice" left on it
+        (older data, import), posting it would make Odoo add an order line as well, billing it a
+        second time. That field is emptied before the entry is posted.
+        """
+        lines = self.sudo().line_ids
+        Expense = self.env['hr.expense'].sudo()
+        if 'expense_id' not in lines._fields or 'sale_order_id' not in Expense._fields:
+            return
+        twice = lines.expense_id.filtered(lambda e: e.sale_order_id and (
+            e.expense_scan_invoice_id
+            or (e.company_id.expense_scan_reinvoice and e.reinvoice_mode == 'project'
+                and Expense._expense_scan_orders_of(e.project_id))))
+        if twice:
+            twice.with_context(expense_scan_free=INTERNAL, expense_scan_no_sync=INTERNAL).write(
+                {'sale_order_id': False})
 
     def _expense_scan_one_order_line_per_expense(self):
         """What Odoo re-invoices for an expense ("Customer to reinvoice"): one order line.
