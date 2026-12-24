@@ -1,6 +1,6 @@
 # Changelog
 
-## 19.0.3.12.2 — 2026-12-23
+## 19.0.3.12.3 — 2026-12-24
 
 - "Spread over days" is no longer offered, and is refused, on a mileage expense.
 - The year of a mileage scale is no longer summed, and the year of the distance already driven is shown only with a distance.
