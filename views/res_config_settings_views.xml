@@ -103,7 +103,7 @@
                         <div>
                             <button name="%(expense_scan.expense_mileage_scale_action)d"
                                     type="action" string="Mileage scale"
-                                    class="btn-link ps-0" icon="oi-arrow-right"/>
+                                    class="btn-link ps-0" icon="east"/>
                         </div>
                         <div class="text-muted small ps-4">
                             Employees with a vehicle (set on their record) are paid by the scale of the year,
@@ -112,7 +112,7 @@
                         <div>
                             <button name="%(expense_scan.expense_scan_place_action)d"
                                     type="action" string="Places"
-                                    class="btn-link ps-0" icon="oi-arrow-right"/>
+                                    class="btn-link ps-0" icon="east"/>
                         </div>
                         <div class="text-muted small ps-4">
                             Airports, stations, sites: the places offered as start or end.
@@ -127,7 +127,7 @@
                         <div>
                             <button name="%(expense_scan.expense_scan_policy_action)d"
                                     type="action" string="Expense Rules"
-                                    class="btn-link ps-0" icon="oi-arrow-right"/>
+                                    class="btn-link ps-0" icon="east"/>
                         </div>
                         <div class="text-muted small ps-4">
                             The delivered "Good practice" rules are on: open the list to adjust them or to switch them off.
@@ -135,7 +135,7 @@
                         <div>
                             <button name="%(expense_scan.expense_scan_export_template_action)d"
                                     type="action" string="Excel export templates"
-                                    class="btn-link ps-0" icon="oi-arrow-right"/>
+                                    class="btn-link ps-0" icon="east"/>
                         </div>
                         <div class="text-muted small ps-4">
                             The expense sheet is produced from the expense

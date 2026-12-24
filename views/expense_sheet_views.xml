@@ -148,7 +148,7 @@
                     <button name="action_generate" type="object" string="Generate"
                             class="btn-primary" data-hotkey="q"/>
                     <button name="action_send" type="object" string="Send by e-mail"
-                            icon="fa-envelope" data-hotkey="w"/>
+                            icon="mail" data-hotkey="w"/>
                     <button special="cancel" string="Cancel" data-hotkey="x"/>
                 </footer>
             </form>
@@ -206,14 +206,14 @@
             <form create="0">
                 <header>
                     <button name="action_expense_scan_send" type="object" string="Send by e-mail"
-                            icon="fa-envelope" class="btn-primary"/>
+                            icon="mail" class="btn-primary"/>
                     <button name="action_expense_scan_complete_formats" type="object" string="Create the missing formats"
-                            icon="fa-plus" invisible="not has_missing_formats"/>
+                            icon="add" invisible="not has_missing_formats"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_expense_scan_open_expenses" type="object"
-                                class="oe_stat_button" icon="fa-file-text-o">
+                                class="oe_stat_button" icon="description">
                             <field name="expense_count" widget="statinfo" string="Expenses"/>
                         </button>
                     </div>

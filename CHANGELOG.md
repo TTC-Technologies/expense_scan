@@ -2,6 +2,8 @@
 
 ## 20.0.3.12.2 — 2026-12-23
 
+- Current Odoo 20: the icons of the buttons are drawn again, "Total" is written once on the expense
+  and the amount of a trip is shown.
 - Uninstalling gives the Expenses application its place back on the home screen.
 - Current Odoo 20: an expense paid by the employee stays "approved" once posted; the buttons to reimburse
   and to take an approval back follow the posting of the entry.

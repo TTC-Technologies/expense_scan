@@ -44,3 +44,4 @@ from . import test_anomalies
 from . import test_mobile_help
 from . import test_attachment_rights
 from . import test_reinvoice_split
+from . import test_icons

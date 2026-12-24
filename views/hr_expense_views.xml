@@ -35,7 +35,7 @@
             <!-- Delete button at the end of the bar, behind a confirmation. -->
             <xpath expr="//header" position="inside">
                 <button name="action_expense_scan_same_route" type="object" string="Same route"
-                        icon="fa-repeat"
+                        icon="autorenew"
                         invisible="not expense_scan_mileage or not expense_scan_route_from_id
                                    or not expense_scan_route_to_id or not id or not expense_scan_own"
                         help="A new expense for the same trip, dated today"/>
@@ -122,20 +122,14 @@
                 <widget name="expense_scan_receipt"/>
             </xpath>
 
-            <!-- Amount and currency on one line, with fixed widths (see expense_scan.scss). -->
-            <!-- Amount and currency on one line (two separate rows of the group in the standard form). -->
+            <!-- Amount and currency on one line, with fixed widths (see expense_scan.scss). Odoo 20
+                 already puts both on the "Total" line: only the widths are set. -->
             <xpath expr="//field[@name='total_amount_currency']/following-sibling::field[@name='currency_id']"
-                   position="replace"/>
-            <xpath expr="//field[@name='total_amount_currency']" position="replace">
-                <label for="total_amount_currency" string="Total" invisible="product_has_cost"/>
-                <div class="o_row" invisible="product_has_cost">
-                    <field name="total_amount_currency" widget="monetary"
-                           options="{'currency_field': 'currency_id'}" readonly="not is_editable"
-                           class="oe_inline me-2 o_expense_scan_amount"/>
-                    <field name="currency_id" groups="base.group_multi_currency"
-                           options="{'no_create': True, 'no_open': True}" readonly="not is_editable"
-                           class="oe_inline ms-0 o_expense_scan_currency"/>
-                </div>
+                   position="attributes">
+                <attribute name="class">oe_inline ms-0 o_expense_scan_currency</attribute>
+            </xpath>
+            <xpath expr="//field[@name='total_amount_currency']" position="attributes">
+                <attribute name="class">oe_inline me-2 o_expense_scan_amount</attribute>
             </xpath>
 
             <!-- Mileage by route: from a place to another, the distance from the road. -->
@@ -182,7 +176,7 @@
                      invisible="not expense_scan_mileage or not expense_scan_route_summary">
                     <field name="expense_scan_route_summary" class="d-inline"/>
                     <button name="action_expense_scan_route_map" type="object" string="View the map"
-                            class="btn-link p-0 ms-2 align-baseline" icon="fa-map-o"
+                            class="btn-link p-0 ms-2 align-baseline" icon="map"
                             invisible="not id"/>
                 </div>
             </xpath>
