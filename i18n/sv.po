@@ -6696,3 +6696,8 @@ msgstr "Moms ifylld enligt satsen"
 #: code:addons/expense_scan/models/hr_expense_spread.py:0
 msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
 msgstr "Endast %(found)s ledig(a) uppdragsdag(ar) hittades från %(date)s för %(count)s: endast dagarna i den anställdes uppdrag räknas. Minska antalet eller flytta datumet."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
+msgid "Tax emptied by the screen"
+msgstr "Momsen tömd av skärmen"

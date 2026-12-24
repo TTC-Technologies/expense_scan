@@ -6705,3 +6705,8 @@ msgstr "Mva. utfylt fra satsen"
 #: code:addons/expense_scan/models/hr_expense_spread.py:0
 msgid "Only %(found)s free mission day(s) found from %(date)s for %(count)s: only the days of the employee's missions count. Lower the quantity or move the date."
 msgstr "Bare %(found)s ledig(e) oppdragsdag(er) funnet fra %(date)s for %(count)s: bare dagene i den ansattes oppdrag teller. Reduser antallet eller flytt datoen."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
+msgid "Tax emptied by the screen"
+msgstr "Avgift tømt av skjermbildet"

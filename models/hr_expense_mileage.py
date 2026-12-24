@@ -108,6 +108,7 @@ class HrExpense(models.Model):
                 # applies: rate and amount are cleared.
                 expense.tax_ids = [Command.clear()]
                 expense.scan_tax_amount = 0.0
+                expense.expense_scan_tax_emptied = True
             if not expense.product_has_cost:
                 continue  # not a fixed-cost category
             expense.price_unit = expense._expense_scan_default_unit_price()
