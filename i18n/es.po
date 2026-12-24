@@ -6807,3 +6807,14 @@ msgstr "Las imágenes de un justificante son archivos de su gasto."
 #: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route not measured"
 msgstr "Recorrido no medido"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "A distance cannot be spread over days: its quantity is a distance, not a number of days."
+msgstr "Un trayecto no se puede repartir en días: su cantidad es una distancia, no un número de días."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
+msgid "to (0: no limit)"
+msgstr "hasta (0: sin límite)"

@@ -58,7 +58,8 @@
                     </group>
                     <group string="Distance already driven this year">
                         <field name="start_km"/>
-                        <field name="start_year" options="{'format': 0}"/>
+                        <field name="start_year" options="{'enable_formatting': False}"
+                               invisible="not start_km and not start_year"/>
                     </group>
                 </sheet>
             </form>

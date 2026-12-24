@@ -110,17 +110,17 @@
                         </form>
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
-                            <field name="name"/>
-                            <field name="family" placeholder="all"/>
+                            <field name="name" class="text-wrap"/>
+                            <field name="family" placeholder="all" width="130px"/>
                             <field name="product_ids" widget="many2many_tags" optional="hide"/>
-                            <field name="rule_type"/>
+                            <field name="rule_type" width="230px"/>
                             <field name="meal_period"
                                    invisible="rule_type not in ('max_amount', 'daily_max')"/>
                             <field name="amount"
                                    invisible="rule_type not in ('max_amount', 'daily_max')"/>
-                            <field name="per_night" invisible="rule_type != 'max_amount'"/>
+                            <field name="per_night" width="90px" invisible="rule_type != 'max_amount'"/>
                             <field name="extra_amount" invisible="rule_type != 'max_amount'"/>
-                            <field name="extra_cities" invisible="rule_type != 'max_amount'"
+                            <field name="extra_cities" width="140px" invisible="rule_type != 'max_amount'"
                                    placeholder="Paris, Lyon, Marseille"/>
                             <field name="words" invisible="rule_type != 'forbidden_words'"
                                    placeholder="One word per line"/>
@@ -186,13 +186,18 @@
         <field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
         <field name="arch" type="xml">
             <field name="name" position="after">
-                <field name="expense_scan_date_state" widget="badge" optional="show"
+                <!-- Not a date: it only says "Date to enter". A header would read as an empty date column. -->
+                <field name="expense_scan_date_state" widget="badge" nolabel="1" optional="show" width="110px"
                        decoration-warning="expense_scan_date_state == 'missing'"
                        invisible="expense_scan_date_state != 'missing'"/>
-                <field name="expense_scan_policy_status" nolabel="1" readonly="1"
+                <field name="expense_scan_policy_status" nolabel="1" readonly="1" width="40px"
                        optional="show" class="o_expense_scan_policy_sign"
                        decoration-warning="expense_scan_policy_status == 'breach'"
                        decoration-info="expense_scan_policy_status == 'check'"/>
+            </field>
+            <!-- On demand: at 1440 px, the status left the screen. -->
+            <field name="activity_ids" position="attributes">
+                <attribute name="optional">hide</attribute>
             </field>
         </field>
     </record>

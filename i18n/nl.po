@@ -6837,3 +6837,14 @@ msgstr "De afbeeldingen van een bon zijn bestanden van de onkostenpost."
 #: code:addons/expense_scan/models/hr_expense_route.py:0
 msgid "Route not measured"
 msgstr "Route niet gemeten"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense_spread.py:0
+msgid "A distance cannot be spread over days: its quantity is a distance, not a number of days."
+msgstr "Een afstand kan niet over dagen worden verdeeld: het aantal is een afstand, geen aantal dagen."
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.expense_mileage_vehicle_view_list
+msgid "to (0: no limit)"
+msgstr "tot (0: geen bovengrens)"

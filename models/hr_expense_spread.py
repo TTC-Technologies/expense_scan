@@ -49,6 +49,8 @@ class HrExpense(models.Model):
             raise UserError(_("Only a draft expense can be spread over days."))
         if not self.product_has_cost:
             raise UserError(_("Only an expense of a flat-rate category can be spread over days."))
+        if self._expense_scan_is_distance():
+            raise UserError(_("A distance cannot be spread over days: its quantity is a distance, not a number of days."))
         count = int(round(self.quantity))
         if count < 2 or not float_is_zero(self.quantity - count, precision_digits=2):
             raise UserError(_("Enter a whole number of days of at least 2 in the quantity."))

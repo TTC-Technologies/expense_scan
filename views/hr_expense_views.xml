@@ -338,6 +338,10 @@
                 <xpath expr="//field[@name='employee_id'][@groups='hr.group_hr_user']"
                        position="move"/>
             </xpath>
+            <!-- Odoo 20 puts a label and a block around these fields: left behind, they read "Employee"
+                 with no value. -->
+            <xpath expr="//label[@for='employee_id']/following-sibling::div[1]" position="replace"/>
+            <xpath expr="//label[@for='employee_id']" position="replace"/>
             <xpath expr="//field[@name='employee_id'][@groups='!hr.group_hr_user']"
                    position="attributes">
                 <attribute name="invisible">expense_scan_own</attribute>
