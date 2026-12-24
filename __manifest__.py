@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 {
     'name': "Expense Receipt Scanner",
-    'version': '19.0.3.12.3',
+    'version': '19.0.3.12.4',
     # The store search reads only the name and the summary, as exact phrases (receipt OCR, expense OCR, note de frais, expense scanner,
     # local OCR, mileage, rebilling, expense). The store asks for a name of 25 characters at most.
     'summary': "Receipt OCR and expense OCR: an expense scanner that fills your note de frais from a photo. Mileage, rebilling. Local OCR, no API key, no fee per scan.",

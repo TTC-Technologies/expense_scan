@@ -1,6 +1,6 @@
 # Changelog
 
-## 19.0.3.12.3 — 2026-12-24
+## 19.0.3.12.4 — 2026-12-24
 
 - Flat-rate category with VAT: the "Receipt tax" filled from the rate follows the quantity (it stayed the tax of one
   unit, and that amount was posted). A tax typed or read on a receipt is kept. Expense read only without a receipt
