@@ -4663,18 +4663,8 @@ msgstr "Imposto (leitura incoerente com a taxa)"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__scan_tax_amount
-msgid ""
-"Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n"
-"\n"
-"Empty: the tax follows the rate, as in standard Odoo. A receipt without deductible tax (card slip, tax not readable) has no tax selected.\n"
-"\n"
-"The rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
-msgstr ""
-"Valor do imposto impresso no recibo. Prevalece: o imposto da despesa e o do lançamento contabilístico assumem este valor, seja qual for a taxa indicada ao lado. É o que permite que um recibo que mistura 5,5 %, 10 % e 20 % produza exatamente o seu imposto.\n"
-"\n"
-"Vazio: o imposto segue a taxa, como no Odoo padrão. Um recibo sem imposto dedutível (talão de cartão, imposto ilegível) não tem imposto selecionado.\n"
-"\n"
-"A taxa só serve para duas coisas: levar as etiquetas fiscais do lançamento e limitar este valor. Um imposto superior à taxa aplicada ao total do recibo é necessariamente um erro, e escolher uma taxa mais baixa reduz o valor em conformidade."
+msgid "Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n\nSet it to 0 on screen when there is no tax to deduct (card slip, tax not readable): the rate is removed with it.\n\nThe rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
+msgstr "Valor do imposto impresso no recibo. Prevalece: o imposto da despesa e o do lançamento contabilístico assumem este valor, seja qual for a taxa indicada ao lado. É o que permite que um recibo que mistura 5,5 %, 10 % e 20 % produza exatamente o seu imposto.\n\nColoque-o a 0 no ecrã quando não houver imposto a deduzir (talão de cartão, imposto ilegível): a taxa é retirada com ele.\n\nA taxa só serve para duas coisas: levar as etiquetas fiscais do lançamento e limitar este valor. Um imposto superior à taxa aplicada ao total do recibo é necessariamente um erro, e escolher uma taxa mais baixa reduz o valor em conformidade."
 
 #. module: expense_scan
 #. odoo-python
@@ -5124,15 +5114,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the"
-" company. Set the expense back to \"Employee (to reimburse)\", or empty the "
-"\"Receipt tax\" field to let Odoo compute it from the rate."
-msgstr ""
-"O imposto do recibo (%(amount)s) ainda não pode ser transportado para uma "
-"despesa paga pela empresa. Volte a pôr a despesa em \"Funcionário (a "
-"reembolsar)\", ou esvazie o campo \"Imposto do recibo\" para que o Odoo o "
-"calcule a partir da taxa."
+msgid "The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the company. Set the expense back to \"Employee (to reimburse)\", or empty the \"Receipt tax\" field if there is no tax to deduct."
+msgstr "O imposto do recibo (%(amount)s) ainda não pode ser transposto para uma despesa paga pela empresa. Volte a pôr a despesa em \"Funcionário (a reembolsar)\", ou esvazie o campo \"Imposto do recibo\" se não houver imposto a deduzir."
 
 #. module: expense_scan
 #. odoo-python

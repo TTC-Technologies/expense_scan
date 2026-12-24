@@ -6,6 +6,8 @@
   tax of the rate replaced it when the expense was created from a form or its amount in company currency typed. Tax
   and amount before tax in company currency are now the receipt tax at the rate of the expense. An expense already
   saved is corrected when posted or when its receipt tax or amounts change; posted entries are not changed.
+- A receipt tax set to 0 on screen removes the tax rate: the tax of the rate is no longer posted instead.
+- On a phone, "Expense Sheet" is back in the menu of the selected expenses.
 - Expense report: the "Missions" filter is no longer prefilled when it would leave out selected expenses without
   a mission.
 - Expense line added to an order with a category other than the general one: it is named "Re-invoiced expenses".

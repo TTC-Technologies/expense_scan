@@ -4628,18 +4628,8 @@ msgstr "Avgift (lesingen stemmer ikke med satsen)"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__scan_tax_amount
-msgid ""
-"Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n"
-"\n"
-"Empty: the tax follows the rate, as in standard Odoo. A receipt without deductible tax (card slip, tax not readable) has no tax selected.\n"
-"\n"
-"The rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
-msgstr ""
-"Avgiftsbeløp trykt på kvitteringen. Det gjelder: avgiften på utlegget og på bilaget får denne verdien, uansett satsen som vises ved siden av. Det gjør at en kvittering som blander 5,5 %, 10 % og 20 % gir nøyaktig sin avgift.\n"
-"\n"
-"Tomt: avgiften følger satsen, som i standard Odoo. En kvittering uten fradragsberettiget avgift (kortkvittering, uleselig avgift) har ingen avgift valgt.\n"
-"\n"
-"Satsen brukes bare til to ting: bære bilagets avgiftsmerker og begrense dette beløpet. En avgift høyere enn satsen brukt på kvitteringens sum er nødvendigvis en feil, og å velge en lavere sats reduserer beløpet tilsvarende."
+msgid "Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n\nSet it to 0 on screen when there is no tax to deduct (card slip, tax not readable): the rate is removed with it.\n\nThe rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
+msgstr "Avgiftsbeløp trykt på kvitteringen. Det gjelder: avgiften på utlegget og på bilaget får denne verdien, uansett satsen som vises ved siden av. Det gjør at en kvittering som blander 5,5 %, 10 % og 20 % gir nøyaktig sin avgift.\n\nSett den til 0 på skjermen når det ikke er noen avgift å trekke fra (kortkvittering, uleselig avgift): satsen fjernes med den.\n\nSatsen brukes bare til to ting: bære bilagets avgiftsmerker og begrense dette beløpet. En avgift høyere enn satsen brukt på kvitteringens sum er nødvendigvis en feil, og å velge en lavere sats reduserer beløpet tilsvarende."
 
 #. module: expense_scan
 #. odoo-python
@@ -5087,15 +5077,8 @@ msgstr "Skanningen av kvitteringen mislyktes: start den på nytt fra skjemaet."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the"
-" company. Set the expense back to \"Employee (to reimburse)\", or empty the "
-"\"Receipt tax\" field to let Odoo compute it from the rate."
-msgstr ""
-"Kvitteringsavgiften (%(amount)s) kan ennå ikke føres over på et utlegg "
-"betalt av firmaet. Sett utlegget tilbake til \"Ansatt (skal refunderes)\", "
-"eller tøm feltet \"Avgift på kvitteringen\" så Odoo beregner den ut fra "
-"satsen."
+msgid "The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the company. Set the expense back to \"Employee (to reimburse)\", or empty the \"Receipt tax\" field if there is no tax to deduct."
+msgstr "Kvitteringsavgiften (%(amount)s) kan ennå ikke føres over på et utlegg betalt av firmaet. Sett utlegget tilbake til \"Ansatt (skal refunderes)\", eller tøm feltet \"Avgift på kvitteringen\" hvis det ikke er noen avgift å trekke fra."
 
 #. module: expense_scan
 #. odoo-python

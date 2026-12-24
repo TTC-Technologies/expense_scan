@@ -4671,18 +4671,8 @@ msgstr "TVA (lecture incompatible avec le taux)"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__scan_tax_amount
-msgid ""
-"Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n"
-"\n"
-"Empty: the tax follows the rate, as in standard Odoo. A receipt without deductible tax (card slip, tax not readable) has no tax selected.\n"
-"\n"
-"The rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
-msgstr ""
-"Montant de TVA imprimé sur le justificatif. C'est lui qui fait foi : la TVA de la dépense et celle de l'écriture comptable prennent cette valeur, quel que soit le taux affiché à côté. C'est ce qui permet à un ticket mêlant 5,5 %, 10 % et 20 % de produire exactement sa TVA.\n"
-"\n"
-"Vide : la TVA suit le taux, comme dans Odoo standard. Un justificatif sans TVA déductible (ticket de carte bancaire, TVA illisible) n'a pas de taxe sélectionnée.\n"
-"\n"
-"Le taux ne sert qu'à deux choses : porter les tags fiscaux de l'écriture, et plafonner ce montant — une TVA supérieure au taux appliqué au total du ticket est forcément une erreur, et choisir un taux plus bas rabote le montant d'autant."
+msgid "Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n\nSet it to 0 on screen when there is no tax to deduct (card slip, tax not readable): the rate is removed with it.\n\nThe rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
+msgstr "Montant de TVA imprimé sur le justificatif. C'est lui qui fait foi : la TVA de la dépense et celle de l'écriture comptable prennent cette valeur, quel que soit le taux affiché à côté. C'est ce qui permet à un ticket mêlant 5,5 %, 10 % et 20 % de produire exactement sa TVA.\n\nMettez-la à 0 à l'écran quand il n'y a pas de taxe à déduire (ticket de carte, taxe illisible) : le taux est retiré avec elle.\n\nLe taux ne sert qu'à deux choses : porter les tags fiscaux de l'écriture, et plafonner ce montant — une TVA supérieure au taux appliqué au total du ticket est forcément une erreur, et choisir un taux plus bas rabote le montant d'autant."
 
 #. module: expense_scan
 #. odoo-python
@@ -5141,15 +5131,8 @@ msgstr "L'analyse du ticket a échoué : relancez-la depuis la fiche."
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the"
-" company. Set the expense back to \"Employee (to reimburse)\", or empty the "
-"\"Receipt tax\" field to let Odoo compute it from the rate."
-msgstr ""
-"La TVA du ticket (%(amount)s) ne peut pas encore être reportée sur une "
-"dépense payée par la société. Repassez la dépense en « Employé (à "
-"rembourser) », ou videz le champ « TVA du ticket » pour laisser Odoo la "
-"calculer depuis le taux."
+msgid "The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the company. Set the expense back to \"Employee (to reimburse)\", or empty the \"Receipt tax\" field if there is no tax to deduct."
+msgstr "La TVA du ticket (%(amount)s) ne peut pas encore être reportée sur une dépense payée par la société. Repassez la dépense en \"Employé (à rembourser)\", ou videz le champ \"TVA du ticket\" s'il n'y a pas de taxe à déduire."
 
 #. module: expense_scan
 #. odoo-python

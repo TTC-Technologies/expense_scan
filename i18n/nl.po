@@ -4670,18 +4670,8 @@ msgstr "Belasting (lezing strijdig met het tarief)"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__scan_tax_amount
-msgid ""
-"Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n"
-"\n"
-"Empty: the tax follows the rate, as in standard Odoo. A receipt without deductible tax (card slip, tax not readable) has no tax selected.\n"
-"\n"
-"The rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
-msgstr ""
-"Belastingbedrag gedrukt op de bon. Het is bepalend: de belasting van de declaratie en die van de boeking nemen deze waarde over, ongeacht het tarief ernaast. Zo levert een bon met 5,5 %, 10 % en 20 % precies zijn belasting op.\n"
-"\n"
-"Leeg: de belasting volgt het tarief, zoals in standaard Odoo. Een bon zonder aftrekbare belasting (kaartbon, belasting onleesbaar) heeft geen belasting geselecteerd.\n"
-"\n"
-"Het tarief dient maar voor twee dingen: de belastinglabels van de boeking dragen en dit bedrag begrenzen. Een belasting hoger dan het tarief toegepast op het totaal van de bon is noodzakelijk een fout, en een lager tarief kiezen verlaagt het bedrag navenant."
+msgid "Tax amount printed on the receipt. It prevails: the tax of the expense and of the journal entry take this value, whatever the rate shown next to it. This is what lets a receipt mixing 5.5%, 10% and 20% produce exactly its tax.\n\nSet it to 0 on screen when there is no tax to deduct (card slip, tax not readable): the rate is removed with it.\n\nThe rate only does two things: carry the tax tags of the entry, and cap this amount. A tax higher than the rate applied to the receipt total is necessarily an error, and choosing a lower rate trims the amount accordingly."
+msgstr "Belastingbedrag gedrukt op de bon. Het is bepalend: de belasting van de declaratie en die van de boeking nemen deze waarde over, ongeacht het tarief ernaast. Zo levert een bon met 5,5 %, 10 % en 20 % precies zijn belasting op.\n\nZet ze op het scherm op 0 wanneer er geen belasting af te trekken is (kaartbon, belasting onleesbaar): het tarief wordt er samen mee verwijderd.\n\nHet tarief dient maar voor twee dingen: de belastinglabels van de boeking dragen en dit bedrag begrenzen. Een belasting hoger dan het tarief toegepast op het totaal van de bon is noodzakelijk een fout, en een lager tarief kiezen verlaagt het bedrag navenant."
 
 #. module: expense_scan
 #. odoo-python
@@ -5140,15 +5130,8 @@ msgstr ""
 #. module: expense_scan
 #. odoo-python
 #: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the"
-" company. Set the expense back to \"Employee (to reimburse)\", or empty the "
-"\"Receipt tax\" field to let Odoo compute it from the rate."
-msgstr ""
-"De bonbelasting (%(amount)s) kan nog niet worden overgenomen op een door het"
-" bedrijf betaalde declaratie. Zet de declaratie terug op \"Werknemer (terug "
-"te betalen)\", of maak het veld \"Belasting op de bon\" leeg zodat Odoo ze "
-"uit het tarief berekent."
+msgid "The receipt tax (%(amount)s) cannot yet be carried on an expense paid by the company. Set the expense back to \"Employee (to reimburse)\", or empty the \"Receipt tax\" field if there is no tax to deduct."
+msgstr "De bonbelasting (%(amount)s) kan nog niet worden overgenomen op een door het bedrijf betaalde declaratie. Zet de declaratie terug op \"Werknemer (terug te betalen)\", of maak het veld \"Belasting op de bon\" leeg als er geen belasting af te trekken is."
 
 #. module: expense_scan
 #. odoo-python
