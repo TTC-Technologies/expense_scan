@@ -1295,3 +1295,50 @@ class TestInvoicing(common.TransactionCase):
         self.assertIn("kept at 100.0 instead of 120.0", logs.output[0])
         self.assertIn("(draft)", logs.output[0])
         self.assertNotIn(self.employee.name, logs.output[0])
+
+    # ------------------------------------------------------------------
+    # One way to re-invoice an expense, never both
+    # ------------------------------------------------------------------
+
+    def _reinvoiceable(self, **values):
+        """An expense that Odoo could re-invoice on a line of its own ("Customer to Reinvoice")."""
+        if 'sale_order_id' not in self.env['hr.expense']._fields:
+            self.skipTest("sale_expense is not installed")
+        self.category.reinvoice_policy = 'cost'
+        expense = self.expense(100.0, **values)
+        self.approve(expense)
+        return expense
+
+    def _odoo_lines(self):
+        return self.order.order_line.filtered(lambda l: l.product_id == self.category and l.qty_to_invoice)
+
+    def test_posting_after_the_invoice_adds_no_order_line(self):
+        """"Customer to Reinvoice" left on a project expense (older data, import, RPC)."""
+        expense = self._reinvoiceable(sale_order_id=self.order.id)
+        self.assertEqual(expense.sale_order_id, self.order)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+        invoice.action_post()
+        self.assertEqual(expense.account_move_id.state, 'posted')
+        self.assertFalse(expense.sale_order_line_id)
+        self.assertFalse(self._odoo_lines(), "already on the invoice: nothing left to bill")
+
+    def test_posting_by_hand_between_draft_and_validation_adds_no_order_line(self):
+        expense = self._reinvoiceable()
+        invoice = self.order._create_invoices()
+        expense.sudo().sale_order_id = self.order
+        expense.sudo()._expense_scan_post_entries()
+        self.assertEqual(expense.account_move_id.state, 'posted')
+        self.assertFalse(self._odoo_lines())
+        invoice.action_post()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+
+    def test_posting_before_the_invoice_adds_no_order_line_either(self):
+        expense = self._reinvoiceable(sale_order_id=self.order.id)
+        expense.sudo()._expense_scan_post_entries()
+        self.assertFalse(self._odoo_lines(), "only the expense line carries it")
+        self.assertEqual(self.line.qty_delivered, 100.0)
+        invoice = self.order._create_invoices()
+        self.assertEqual(expense.expense_scan_invoice_id, invoice)
+        invoice.action_post()
+        self.assertFalse(self._odoo_lines())

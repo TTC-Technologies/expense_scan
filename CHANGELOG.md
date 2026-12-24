@@ -2,6 +2,8 @@
 
 ## 20.0.3.12.2 — 2026-12-23
 
+- An expense re-invoiced through its project, or already on a customer invoice, no longer adds an order
+  line of Odoo when it is posted, even with a "Customer to Reinvoice" left on it: it cannot be billed twice.
 - Current Odoo 20: the icons of the buttons are drawn again, "Total" is written once on the expense
   and the amount of a trip is shown.
 - Uninstalling gives the Expenses application its place back on the home screen.
