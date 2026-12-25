@@ -6710,3 +6710,8 @@ msgstr "Bare %(found)s ledig(e) oppdragsdag(er) funnet fra %(date)s for %(count)
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
 msgid "Tax emptied by the screen"
 msgstr "Avgift tømt av skjermbildet"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "On the receipt:"
+msgstr "På bilaget:"

@@ -212,11 +212,14 @@
             <!-- Tax amount and rate on one line; fixed width amount to avoid overflow. -->
             <xpath expr="//field[@name='tax_ids']" position="before">
                 <field name="expense_scan_auto_tax" invisible="1"/>
-                <!-- Read only and no receipt tax: the tax of the rate, not 0.00. -->
+                <!-- No receipt tax: show the tax that will be posted (of the rate or rates), not only 0.00.
+                     The field stays, to enter the amount of the receipt. -->
                 <field name="tax_amount_currency" widget="monetary"
                        options="{'currency_field': 'currency_id'}"
                        readonly="1" nolabel="1" class="oe_inline me-2 o_expense_scan_rate_tax"
-                       invisible="is_editable or scan_tax_amount or not tax_amount_currency"/>
+                       invisible="scan_tax_amount or not tax_amount_currency"/>
+                <div class="text-muted text-nowrap me-1 o_expense_scan_receipt_caption"
+                      invisible="not is_editable or scan_tax_amount or not tax_amount_currency">On the receipt:</div>
                 <field name="scan_tax_amount" widget="monetary"
                        invisible="not is_editable and not scan_tax_amount and tax_amount_currency"
                        options="{'currency_field': 'currency_id'}"

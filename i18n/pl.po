@@ -6724,3 +6724,8 @@ msgstr "Od %(date)s znaleziono tylko %(found)s wolnych dni misji na %(count)s: l
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
 msgid "Tax emptied by the screen"
 msgstr "Podatek wyczyszczony przez ekran"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "On the receipt:"
+msgstr "Na dowodzie:"
