@@ -227,10 +227,6 @@
             <xpath expr="//field[@name='tax_ids']/parent::div" position="attributes">
                 <attribute name="invisible">expense_scan_no_vat</attribute>
             </xpath>
-            <!-- Rate required when a tax amount is entered (flat rates without VAT). -->
-            <xpath expr="//field[@name='tax_ids']" position="attributes">
-                <attribute name="required">scan_tax_amount and not expense_scan_no_vat</attribute>
-            </xpath>
 
             <!-- Categories ordered by sequence; full list without "Search more". -->
             <xpath expr="//field[@name='product_id']" position="attributes">
