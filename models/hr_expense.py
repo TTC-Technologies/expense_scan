@@ -200,6 +200,9 @@ class HrExpense(models.Model):
     expense_scan_auto_tax = fields.Monetary(
         currency_field='currency_id', copy=False, string="Tax filled from the rate")
     #: Set on screen when our own code empties the receipt tax: the 0 is then not the user's.
+    expense_scan_tax_unusable = fields.Boolean(
+        string="Receipt tax that cannot be posted", compute='_compute_expense_scan_tax_unusable',
+        compute_sudo=True)
     expense_scan_tax_emptied = fields.Boolean(store=False, copy=False, string="Tax emptied by the screen")
     scan_tax_amount = fields.Monetary(
         string="Receipt tax",
@@ -685,6 +688,47 @@ class HrExpense(models.Model):
             return True
         return False
 
+    def _expense_scan_usable_tax(self):
+        """Whether the taxes can carry a receipt tax: one tax only, a percentage with a rate.
+
+        The entry can then book exactly the amount shown. With two taxes, a fixed amount or a group,
+        it could not, short of inventing how to share the amount.
+        """
+        self.ensure_one()
+        tax = self.tax_ids
+        return len(tax) == 1 and tax.amount_type == 'percent' and bool(tax.amount)
+
+    def _expense_scan_check_receipt_tax(self):
+        """Before posting: a receipt tax is booked as shown, or the posting is refused."""
+        for expense in self:
+            if expense.scan_tax_amount and not expense._expense_scan_usable_tax():
+                raise UserError(_(
+                    "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with "
+                    "exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" "
+                    "field and choose the taxes again to post the tax of their rates.",
+                    name=expense.name, amount=expense._expense_scan_money(expense.scan_tax_amount)))
+
+    def _expense_scan_check_fixed_tax(self):
+        """Before posting: Odoo shows a fixed tax once, in the currency of the company, whatever the
+        entry books for another currency or for a quantity. Refused where the two would differ."""
+        for expense in self:
+            taxes = expense.tax_ids.flatten_taxes_hierarchy()
+            if 'fixed' in taxes.mapped('amount_type') and (
+                    expense.is_multiple_currency
+                    or (expense.payment_mode != 'company_account' and expense.quantity not in (0, 1))):
+                raise UserError(_(
+                    "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or "
+                    "on a quantity, the entry would not carry the tax shown. Choose a percentage tax.",
+                    expense.name))
+
+    @api.depends('scan_tax_amount', 'tax_ids', 'state')
+    def _compute_expense_scan_tax_unusable(self):
+        for expense in self:
+            expense.expense_scan_tax_unusable = bool(
+                expense.scan_tax_amount and expense.state in ('draft', 'submitted', 'approved')
+                and not expense._origin.account_move_id
+                and not expense._expense_scan_usable_tax())
+
     @api.constrains('tax_ids', 'scan_state')
     def _check_expense_scan_single_tax(self):
         """A scanned expense carries a single tax.
@@ -751,6 +795,8 @@ class HrExpense(models.Model):
         The entry stays balanced, the deductible tax is the receipt's and
         the tax tags are set by the usual tax engine.
         """
+        self.sudo()._expense_scan_check_receipt_tax()
+        self.sudo()._expense_scan_check_fixed_tax()
         self._expense_scan_refresh_company_tax()
         vals_list = super()._prepare_receipts_vals()
         # _prepare_receipts_vals groups by employee and creates one line per
@@ -816,17 +862,8 @@ class HrExpense(models.Model):
         self.ensure_one()
         if not self.scan_tax_amount:
             return None
-        rate = self._expense_scan_max_rate()
-        if not rate:
-            # A missing rate blocks here: without a rate, the receipt tax
-            # cannot go into the entry, and posting without it would lose it
-            # without warning.
-            raise UserError(_(
-                "Expense \"%(name)s\" carries a receipt tax of %(amount)s, "
-                "but no tax with a usable rate. Select the matching tax on the "
-                "expense (or on its category, for the next ones), or empty "
-                "the \"Receipt tax\" field.",
-                name=self.name, amount=self._expense_scan_money(self.scan_tax_amount)))
+        # One percentage tax, checked before.
+        rate = self.tax_ids.amount
 
         line_vals = command[2]
         currency = self.company_currency_id
@@ -871,6 +908,8 @@ class HrExpense(models.Model):
         balances, without the base split above. It would post the tax of the
         rate instead of the receipt's without warning.
         """
+        self._expense_scan_check_receipt_tax()
+        self._expense_scan_check_fixed_tax()
         if self.scan_tax_amount and not self._expense_scan_tax_follows_rate():
             raise UserError(_(
                 "The receipt tax (%(amount)s) cannot yet be carried on an "
@@ -879,7 +918,23 @@ class HrExpense(models.Model):
                 "if there is no tax to deduct.",
                 amount=self._expense_scan_money(self.scan_tax_amount)))
         self._expense_scan_refresh_company_tax()
-        return super()._prepare_payments_vals()
+        move_vals, payment_vals = super()._prepare_payments_vals()
+        self._expense_scan_book_shown_tax(move_vals['line_ids'])
+        return move_vals, payment_vals
+
+    def _expense_scan_book_shown_tax(self, commands):
+        """Paid by the company in another currency: Odoo takes the tax from the amount in company
+        currency, a cent away at times from the receipt tax converted, which is the one shown."""
+        if not (self.scan_tax_amount and self.is_multiple_currency):
+            return
+        lines = [command[2] for command in commands]
+        tax_lines = [line for line in lines if line.get('tax_repartition_line_id')]
+        base_line = next(line for line in lines if line.get('expense_id') and line.get('tax_ids'))
+        difference = self.company_currency_id.round(
+            self.tax_amount - sum(line['balance'] for line in tax_lines))
+        if tax_lines and difference:
+            tax_lines[0]['balance'] += difference
+            base_line['balance'] -= difference
 
     # ------------------------------------------------------------------
     # Entry point: receipt uploaded from the expense list

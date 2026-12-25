@@ -1789,19 +1789,6 @@ msgid "Expense"
 msgstr "Spesa"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"La spesa \"%(name)s\" porta un'imposta della ricevuta di %(amount)s, ma "
-"nessuna imposta con un'aliquota utilizzabile. Selezionate l'imposta "
-"corrispondente sulla spesa (o sulla sua categoria, per le prossime) oppure "
-"svuotate il campo \"Imposta della ricevuta\"."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Numero di spese"
@@ -6842,3 +6829,25 @@ msgstr "Imposta svuotata dalla schermata"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "Sul giustificativo:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Spesa \"%(name)s\": l'imposta dello scontrino di %(amount)s può essere registrata solo con esattamente un'imposta percentuale. Mantenere solo quell'imposta, oppure svuotare il campo \"Imposta dello scontrino\" e scegliere di nuovo le imposte per registrare l'imposta delle loro aliquote."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Spesa \"%s\": un'imposta a importo fisso non può essere registrata in valuta estera né su una quantità, la registrazione non riporterebbe l'imposta mostrata. Scegliere un'imposta percentuale."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Imposta dello scontrino non registrabile"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "L'imposta dello scontrino può essere registrata solo con esattamente un'imposta percentuale."

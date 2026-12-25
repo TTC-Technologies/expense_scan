@@ -1783,19 +1783,6 @@ msgid "Expense"
 msgstr "Gasto"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"El gasto \"%(name)s\" lleva un impuesto de recibo de %(amount)s, pero ningún"
-" impuesto con un tipo utilizable. Seleccione el impuesto correspondiente en "
-"el gasto (o en su categoría, para los siguientes) o vacíe el campo "
-"\"Impuesto del recibo\"."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Número de gastos"
@@ -6824,3 +6811,25 @@ msgstr "Impuesto vaciado por la pantalla"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "En el justificante:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Gasto «%(name)s»: el impuesto del ticket de %(amount)s solo puede contabilizarse con exactamente un impuesto porcentual. Deje solo ese impuesto, o vacíe el campo «Impuesto del ticket» y elija de nuevo los impuestos para contabilizar el impuesto de sus tipos."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Gasto «%s»: un impuesto de importe fijo no puede contabilizarse en moneda extranjera ni sobre una cantidad, el asiento no llevaría el impuesto mostrado. Elija un impuesto porcentual."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Impuesto del ticket no contabilizable"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "El impuesto del ticket solo puede contabilizarse con exactamente un impuesto porcentual."

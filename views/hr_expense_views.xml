@@ -82,6 +82,9 @@
                         invisible="not expense_scan_mission_label">
                     <field name="expense_scan_mission_label" nolabel="1" readonly="1"/>
                 </button>
+                <field name="expense_scan_tax_unusable" invisible="1"/>
+                <div class="alert alert-warning" role="alert" name="expense_scan_tax_unusable"
+                     invisible="not expense_scan_tax_unusable">The receipt tax can only be posted with exactly one percentage tax.</div>
                 <div class="alert alert-warning d-flex align-items-center gap-2"
                      role="alert" name="expense_scan_todo"
                      invisible="not expense_scan_todo_unplaced or state != 'draft'">

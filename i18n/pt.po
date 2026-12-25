@@ -1790,19 +1790,6 @@ msgid "Expense"
 msgstr "Despesa"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"A despesa \"%(name)s\" tem um imposto de recibo de %(amount)s, mas nenhum "
-"imposto com uma taxa utilizável. Selecione o imposto correspondente na "
-"despesa (ou na sua categoria, para as seguintes) ou esvazie o campo "
-"\"Imposto do recibo\"."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Número de despesas"
@@ -6828,3 +6815,25 @@ msgstr "Imposto esvaziado pelo ecrã"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "No comprovativo:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Despesa \"%(name)s\": o imposto do recibo de %(amount)s só pode ser lançado com exatamente um imposto percentual. Mantenha apenas esse imposto, ou esvazie o campo \"Imposto do recibo\" e escolha novamente os impostos para lançar o imposto das respetivas taxas."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Despesa \"%s\": um imposto de valor fixo não pode ser lançado em moeda estrangeira nem sobre uma quantidade, o lançamento não teria o imposto apresentado. Escolha um imposto percentual."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Imposto do recibo que não pode ser lançado"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "O imposto do recibo só pode ser lançado com exatamente um imposto percentual."

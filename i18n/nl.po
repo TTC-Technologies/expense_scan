@@ -1798,19 +1798,6 @@ msgid "Expense"
 msgstr "Declaratie"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"De declaratie \"%(name)s\" draagt een bonbelasting van %(amount)s, maar geen"
-" belasting met een bruikbaar tarief. Kies de passende belasting op de "
-"declaratie (of op haar categorie, voor de volgende) of maak het veld "
-"\"Belasting op de bon\" leeg."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Aantal declaraties"
@@ -6854,3 +6841,25 @@ msgstr "Btw leeggemaakt door het scherm"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "Op het bewijsstuk:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Uitgave \"%(name)s\": de btw van de bon van %(amount)s kan alleen worden geboekt met precies één percentagebelasting. Houd alleen die belasting, of maak het veld \"Btw van de bon\" leeg en kies de belastingen opnieuw om de btw van hun tarieven te boeken."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Uitgave \"%s\": een belasting met een vast bedrag kan niet worden geboekt in vreemde valuta of op een aantal, de boeking zou niet de getoonde btw bevatten. Kies een percentagebelasting."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Btw van de bon die niet geboekt kan worden"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "De btw van de bon kan alleen worden geboekt met precies één percentagebelasting."

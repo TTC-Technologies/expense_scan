@@ -1779,18 +1779,6 @@ msgid "Expense"
 msgstr "Udlæg"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"Udlægget \"%(name)s\" har en kvitteringsafgift på %(amount)s, men ingen "
-"afgift med en brugbar sats. Vælg den rette afgift på udlægget (eller på dets"
-" kategori, for de næste), eller tøm feltet \"Afgift på kvitteringen\"."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Antal udlæg"
@@ -6793,3 +6781,25 @@ msgstr "Momsen tømt af skærmen"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "På bilaget:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Udgiften \"%(name)s\": kvitteringens moms på %(amount)s kan kun bogføres med præcis én procentmoms. Behold kun den moms, eller tøm feltet \"Kvitteringsmoms\", og vælg momserne igen for at bogføre momsen efter deres satser."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Udgiften \"%s\": en moms med fast beløb kan ikke bogføres i fremmed valuta eller på en mængde, posteringen ville ikke have den viste moms. Vælg en procentmoms."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Kvitteringsmoms, der ikke kan bogføres"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "Kvitteringens moms kan kun bogføres med præcis én procentmoms."
