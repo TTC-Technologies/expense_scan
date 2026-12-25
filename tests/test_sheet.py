@@ -306,6 +306,19 @@ class TestExpenseSheet(common.TransactionCase):
         self.assertEqual(sorted(seen(other)), ["other"])
         self.assertEqual(sorted(seen(boss)), ["boss", "mine"])
 
+    def test_file_name_of_several_months_and_of_one_person_in_two_companies(self):
+        first = self.expense("Juin", 1)
+        first.date = date(2026, 6, 30)
+        last = self.expense("Août", 2)
+        company = self.env['res.company'].create({'name': "Seconde société (fiche)"})
+        twin = self.env['hr.employee'].create({'name': "Léon Fiche", 'company_id': company.id})
+        other = self.env['hr.expense'].with_company(company).create({
+            'name': "Ailleurs", 'employee_id': twin.id, 'company_id': company.id,
+            'date': date(2026, 8, 3), 'total_amount_currency': 5.0})
+        stem = self.Sheet._file_stem(first | last | other, "Report")
+        self.assertEqual(stem, "Report_Léon Fiche_06-2026_08-2026")
+        self.assertEqual(self.Sheet._file_stem(last, "Report"), "Report_Léon Fiche_08-2026")
+
     def test_the_internal_and_the_client_sheets_are_told_apart(self):
         Archive = self.env["expense.scan.sheet.archive"]
         expense = self.expense("Les deux", 1, reinvoice_mode="project", project_id=self.project.id)

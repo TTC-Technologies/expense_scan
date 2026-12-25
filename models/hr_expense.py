@@ -737,7 +737,8 @@ class HrExpense(models.Model):
         read on the receipt would not appear. Adjusting the tax line
         afterwards is fragile (it is recomputed on every change). The base
         is therefore split in two: the part that produces exactly the wanted
-        amount at the chosen rate, and the rest without tax.
+        amount at the chosen rate, and the rest without tax. No split when the
+        rate applied to the total already gives that amount.
 
         The entry stays balanced, the deductible tax is the receipt's and
         the tax tags are set by the usual tax engine.
@@ -749,15 +750,60 @@ class HrExpense(models.Model):
         # match each line with its expense.
         for vals, expenses in zip(vals_list, self.sudo().grouped('employee_id').values()):
             extra_lines = []
+            whole = expenses._expense_scan_unsplit(vals.get('line_ids') or [])
             for command, expense in zip(vals.get('line_ids') or [], expenses):
-                remainder = expense._expense_scan_split_base(command)
+                remainder = expense._expense_scan_split_base(command, whole=expense in whole)
                 if remainder is not None:
                     extra_lines.append(remainder)
             if extra_lines:
                 vals['line_ids'] = list(vals['line_ids']) + extra_lines
         return vals_list
 
-    def _expense_scan_split_base(self, command):
+    def _expense_scan_unsplit(self, commands):
+        """Expenses of one entry whose base stays whole, the rate giving the receipt tax.
+
+        With the tax rounded per line this is a matter of each expense. Rounded per tax
+        (Odoo's default), the entry rounds the sum of the unrounded amounts: two receipts
+        of 95.00 at 10 % would give 17.27 instead of 8.64 + 8.64. A base is then left
+        whole only if the tax of the entry, and of each of its lines, stays the same.
+        """
+        currency = self.company_currency_id
+        per_line = self.company_id.tax_calculation_rounding_method == 'round_per_line'
+        #: per tax, the amount (tax included) of each line, as the entry would be with the splits
+        amounts = defaultdict(dict)
+        mixed, candidates = set(), []
+        for command, expense in zip(commands, self):
+            taxes = expense.tax_ids
+            if len(taxes) != 1 or taxes.amount_type != 'percent':
+                mixed.update(taxes.ids + taxes.children_tax_ids.ids)
+                continue
+            rate = taxes.amount
+            if expense.scan_tax_amount and rate:
+                amounts[taxes][expense] = currency.round(expense.tax_amount * (100.0 + rate) / rate)
+                if not currency.compare_amounts(
+                        currency.round(expense.total_amount * rate / (100.0 + rate)), expense.tax_amount):
+                    candidates.append(expense)
+            else:
+                line = command[2]
+                amounts[taxes][expense] = line['price_unit'] * line['quantity']
+        whole = self.browse()
+        for expense in candidates:
+            tax = expense.tax_ids
+            if not per_line:
+                if tax.id in mixed:
+                    continue
+                share = tax.amount / (100.0 + tax.amount)
+                trial = {**amounts[tax], expense: expense.total_amount}
+                total = currency.round(sum(trial.values()) * share)
+                if currency.compare_amounts(total, currency.round(sum(amounts[tax].values()) * share)) \
+                        or currency.compare_amounts(
+                            total, sum(currency.round(amount * share) for amount in trial.values())):
+                    continue
+                amounts[tax] = trial
+            whole |= expense
+        return whole
+
+    def _expense_scan_split_base(self, command, whole=False):
         """Adjust the base line and return the remainder line if there is one."""
         self.ensure_one()
         if not self.scan_tax_amount:
@@ -781,7 +827,8 @@ class HrExpense(models.Model):
         # hr_expense/models/account_move_line.py). It must therefore get the
         # tax-included amount of the taxed part, not its base, otherwise the
         # tax would be removed a second time.
-        taxed_total = currency.round(self.tax_amount * (100.0 + rate) / rate)
+        taxed_total = self.total_amount if whole \
+            else currency.round(self.tax_amount * (100.0 + rate) / rate)
         remainder = currency.round(self.total_amount - taxed_total)
 
         line_vals['quantity'] = 1
