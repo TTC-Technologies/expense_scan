@@ -6837,3 +6837,8 @@ msgstr "Trovati solo %(found)s giorno/i di missione liberi dal %(date)s per %(co
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
 msgid "Tax emptied by the screen"
 msgstr "Imposta svuotata dalla schermata"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "On the receipt:"
+msgstr "Sul giustificativo:"

@@ -439,6 +439,7 @@ class HrExpense(models.Model):
     @api.depends('expense_scan_hints', 'expense_scan_todo_codes', 'expense_scan_read_values',
                  'reinvoice_mode', 'tax_ids', 'scan_tax_amount', 'total_amount_currency',
                  'date', 'product_id', 'currency_id', 'state', 'description')
+    @api.depends_context('uid')
     def _compute_expense_scan_field_hints(self):
         """A hint under each field to check, as long as it needs checking.
 
@@ -446,6 +447,9 @@ class HrExpense(models.Model):
         the user corrects and goes away with the correction. The form
         recomputes these fields on every change, before saving.
         """
+        # Odoo shows the tax line to approvers and accountants only: nothing to say of it to the others.
+        has_tax_line = self.env.user.has_group('hr_expense.group_hr_expense_team_approver') \
+            or self.env.user.has_group('account.group_account_invoice')
         for expense in self:
             texts = {}
             if expense.state == 'draft':
@@ -455,7 +459,7 @@ class HrExpense(models.Model):
                     hints = {}
                 for code in expense._expense_scan_open_codes():
                     place = self.HINT_PLACES.get(code)
-                    if place and hints.get(code):
+                    if place and hints.get(code) and (has_tax_line or code not in ('tax_amount', 'tax_category')):
                         texts.setdefault(place, []).append(hints[code])
             for place in ('date', 'total', 'tax', 'category', 'reinvoice', 'notes'):
                 expense['expense_scan_hint_%s' % place] = " ".join(texts.get(place, [])) or False

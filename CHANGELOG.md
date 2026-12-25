@@ -2,6 +2,9 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- Expense without a receipt tax of its own (entered by an employee who has no tax field, by code or import, or
+  with several taxes): the form shows the tax that will be posted beside the field, not only 0.00. No amount changes.
+- The hint asking to enter the receipt tax is no longer shown to an employee who has no tax field.
 - Expense paid by the employee whose receipt tax is the one of the rate: the base of the entry is no longer split
   into a line and a cents "without tax" line. With the tax rounded per tax, a split is kept where needed so that
   the tax of each receipt is unchanged. Posted entries are not changed.

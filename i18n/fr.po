@@ -6854,3 +6854,8 @@ msgstr "Seulement %(found)s jour(s) de mission libre(s) trouvé(s) à partir du 
 #: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_emptied
 msgid "Tax emptied by the screen"
 msgstr "TVA vidée par l’écran"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "On the receipt:"
+msgstr "Sur le justificatif :"
