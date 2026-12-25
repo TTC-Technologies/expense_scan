@@ -1,5 +1,14 @@
 # Changelog
 
+## 19.0.3.12.5 — 2026-12-25
+
+- A receipt tax is posted as shown, or the posting is refused: it needs exactly one percentage tax. With two
+  taxes, the screen showed the receipt tax while the entry carried another amount; the form now warns. Expenses
+  with two taxes and no receipt tax are posted as before. Posted entries are not changed.
+- Paid by the company in another currency: the tax of the entry could be a cent away from the one shown.
+- A tax of a fixed amount is refused on a foreign currency or, paid by the employee, on a quantity: the entry
+  did not carry the tax shown.
+
 ## 19.0.3.12.4 — 2026-12-24
 
 - Expense without a receipt tax of its own (entered by an employee who has no tax field, by code or import, or

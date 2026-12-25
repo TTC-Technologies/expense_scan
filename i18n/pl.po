@@ -1786,18 +1786,6 @@ msgid "Expense"
 msgstr "Wydatek"
 
 #. module: expense_scan
-#. odoo-python
-#: code:addons/expense_scan/models/hr_expense.py:0
-msgid ""
-"Expense \"%(name)s\" carries a receipt tax of %(amount)s, but no tax with a "
-"usable rate. Select the matching tax on the expense (or on its category, for"
-" the next ones), or empty the \"Receipt tax\" field."
-msgstr ""
-"Wydatek \"%(name)s\" ma podatek z paragonu %(amount)s, ale żadnego podatku z"
-" użyteczną stawką. Wybierz odpowiedni podatek w wydatku (lub w jego "
-"kategorii, dla kolejnych) albo wyczyść pole \"Podatek z paragonu\"."
-
-#. module: expense_scan
 #: model:ir.model.fields,field_description:expense_scan.field_expense_scan_vat_wizard__expense_count
 msgid "Expense Count"
 msgstr "Liczba wydatków"
@@ -6729,3 +6717,25 @@ msgstr "Podatek wyczyszczony przez ekran"
 #: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
 msgid "On the receipt:"
 msgstr "Na dowodzie:"
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%(name)s\": the receipt tax of %(amount)s can only be posted with exactly one percentage tax. Keep that tax only, or empty the \"Receipt tax\" field and choose the taxes again to post the tax of their rates."
+msgstr "Wydatek „%(name)s”: podatek z paragonu w kwocie %(amount)s można zaksięgować tylko z dokładnie jednym podatkiem procentowym. Zostaw tylko ten podatek albo wyczyść pole „Podatek z paragonu” i wybierz ponownie podatki, aby zaksięgować podatek według ich stawek."
+
+#. module: expense_scan
+#. odoo-python
+#: code:addons/expense_scan/models/hr_expense.py:0
+msgid "Expense \"%s\": a tax of a fixed amount cannot be posted on a foreign currency or on a quantity, the entry would not carry the tax shown. Choose a percentage tax."
+msgstr "Wydatek „%s”: podatku o stałej kwocie nie można zaksięgować w walucie obcej ani od ilości, zapis nie zawierałby wyświetlanego podatku. Wybierz podatek procentowy."
+
+#. module: expense_scan
+#: model:ir.model.fields,field_description:expense_scan.field_hr_expense__expense_scan_tax_unusable
+msgid "Receipt tax that cannot be posted"
+msgstr "Podatek z paragonu niemożliwy do zaksięgowania"
+
+#. module: expense_scan
+#: model_terms:ir.ui.view,arch_db:expense_scan.hr_expense_view_form_scan
+msgid "The receipt tax can only be posted with exactly one percentage tax."
+msgstr "Podatek z paragonu można zaksięgować tylko z dokładnie jednym podatkiem procentowym."
