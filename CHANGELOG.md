@@ -2,6 +2,7 @@
 
 ## 19.0.3.12.5 — 2026-12-25
 
+- A receipt tax typed without a rate no longer blocks saving: the warning stays and posting is refused.
 - A receipt tax is posted as shown, or the posting is refused: it needs exactly one percentage tax. With two
   taxes, the screen showed the receipt tax while the entry carried another amount; the form now warns. Expenses
   with two taxes and no receipt tax are posted as before. Posted entries are not changed.

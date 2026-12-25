@@ -4,6 +4,7 @@
 """What is booked is what is shown: screen, tax of the expense and tax of the journal entry."""
 from unittest.mock import patch
 
+from lxml import etree
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import Form, common, tagged
@@ -196,3 +197,14 @@ class TestReceiptTaxLedger(common.TransactionCase):
         other.scan_tax_amount = 7.5
         with self.assertRaises(UserError):
             (other | expense).sudo()._prepare_receipts_vals()
+
+
+@tagged('post_install', '-at_install')
+class TestReceiptTaxWithoutRate(common.TransactionCase):
+
+    def test_the_form_still_saves(self):
+        """A required rate without a mark left the form impossible to save."""
+        arch = self.env['hr.expense'].get_views([(False, 'form')])['views']['form']['arch']
+        for node in etree.fromstring(arch).xpath("//field[@name='tax_ids']"):
+            self.assertNotIn('scan_tax_amount', node.get('required') or '')
+
