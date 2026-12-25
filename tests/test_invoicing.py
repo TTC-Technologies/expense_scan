@@ -321,7 +321,7 @@ class TestInvoicing(common.TransactionCase):
         invoice.action_post()
         self.assertEqual(self.line.qty_invoiced, cost)
         self.assertEqual(expense.expense_scan_invoice_id, invoice)
-        self.assertEqual(expense.state, 'posted', "the invoice posts the expense it covers")
+        self.assertEqual(expense.account_move_id.state, 'posted', "the invoice posts the expense it covers")
 
     def test_an_invoice_covers_expenses_with_and_without_vat_together(self):
         """A hotel with VAT and a train ticket without: one invoice covers both, at their cost."""
@@ -333,7 +333,8 @@ class TestInvoicing(common.TransactionCase):
         invoice = self.order._create_invoices()
         self.assertEqual((hotel | train).expense_scan_invoice_id, invoice)
         invoice.action_post()
-        self.assertEqual((hotel | train).mapped('state'), ['posted', 'posted'])
+        self.assertEqual((hotel | train).account_move_id.mapped('state'), ['posted'] * len((hotel | train).account_move_id))
+        self.assertEqual(len((hotel | train).account_move_id), 2)
 
     def test_the_next_invoice_covers_a_new_expense_with_recoverable_vat(self):
         self.base('cost')
@@ -1061,7 +1062,7 @@ class TestInvoicing(common.TransactionCase):
         self.assertAlmostEqual(expense_line.price_subtotal, 120.0, places=2,
                                msg="the invoice line is the amount paid; its own tax comes on top")
         invoice.action_post()
-        self.assertEqual(expense.state, 'posted')
+        self.assertEqual(expense.account_move_id.state, 'posted')
         self.assertEqual(expense.expense_scan_reinvoiced_amount, 120.0)
 
     def test_the_amount_paid_whatever_the_share_of_the_vat_the_company_recovers(self):
@@ -1197,7 +1198,8 @@ class TestInvoicing(common.TransactionCase):
         self.assertAlmostEqual(self.line.qty_invoiced, 651.58, places=2)
         self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
         self.assertEqual((train | hotel).expense_scan_invoice_id, invoice, "both are covered")
-        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.assertEqual((train | hotel).account_move_id.mapped('state'), ['posted'] * len((train | hotel).account_move_id))
+        self.assertEqual(len((train | hotel).account_move_id), 2)
         self.assertEqual(hotel.expense_scan_reinvoiced_amount, 68.28, "covered at the amount paid")
         self.env['hr.expense']._expense_scan_sync_all()
         self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
@@ -1217,7 +1219,8 @@ class TestInvoicing(common.TransactionCase):
         self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
         self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
         self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
-        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.assertEqual((train | hotel).account_move_id.mapped('state'), ['posted'] * len((train | hotel).account_move_id))
+        self.assertEqual(len((train | hotel).account_move_id), 2)
         self.env['hr.expense']._expense_scan_sync_all()
         self.assertAlmostEqual(self.line.product_uom_qty, 651.58, places=2)
 
@@ -1232,7 +1235,8 @@ class TestInvoicing(common.TransactionCase):
         self.base('paid')
         invoice.action_post()
         self.assertEqual((train | hotel).expense_scan_invoice_id, invoice)
-        self.assertEqual((train | hotel).mapped('state'), ['posted', 'posted'])
+        self.assertEqual((train | hotel).account_move_id.mapped('state'), ['posted'] * len((train | hotel).account_move_id))
+        self.assertEqual(len((train | hotel).account_move_id), 2)
         self.assertAlmostEqual(hotel.expense_scan_reinvoiced_amount, 56.90, places=2)
         self.assertAlmostEqual(self.line.product_uom_qty, 640.20, places=2)
         self.assertAlmostEqual(self.line.qty_to_invoice, 0.0, places=2)
