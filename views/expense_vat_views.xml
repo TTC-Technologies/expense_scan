@@ -62,7 +62,7 @@
             <xpath expr="//header" position="inside">
                 <field name="expense_scan_posted" invisible="1"/>
                 <button name="action_expense_scan_correct_vat" string="Correct VAT" type="object"
-                        invisible="state not in ('posted', 'in_payment', 'paid') and not expense_scan_posted"
+                        invisible="not expense_scan_posted"
                         groups="account.group_account_manager"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
