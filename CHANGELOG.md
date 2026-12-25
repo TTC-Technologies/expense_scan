@@ -2,6 +2,11 @@
 
 ## 20.0.3.12.4 — 2026-12-24
 
+- Expense paid by the employee whose receipt tax is the one of the rate: the base of the entry is no longer split
+  into a line and a cents "without tax" line. With the tax rounded per tax, a split is kept where needed so that
+  the tax of each receipt is unchanged. Posted entries are not changed.
+- A sheet over several months is named with its first and last months; a person with one employee record per
+  company is named once in the file name.
 - Only a 0 typed by the user removes the rate: several taxes or a rate of 0 % are no longer emptied by the screen.
 - On a phone, the actions on a selection ("Expense Sheet" among them) are offered in the cards view too.
 - "Correct VAT" is offered on a posted expense still waiting for its reimbursement.

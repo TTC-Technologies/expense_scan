@@ -731,13 +731,16 @@ class ExpenseScanSheet(models.AbstractModel):
     def _file_stem(self, expenses, prefix):
         lines = self._lines(expenses)
         header = self._header(expenses, lines)
-        start = header['date_debut']
-        period = start.strftime('%m-%Y') if start else ''
+        # A sheet over several months is named with its first and last ones.
+        months = [day.strftime('%m-%Y') for day in (header['date_debut'], header['date_fin']) if day]
+        period = "_".join(dict.fromkeys(months))
+        # One person has one employee record per company: named once.
+        names = ", ".join(dict.fromkeys(expenses.employee_id.mapped('name')))
         # The internal sheet (every expense, to reimburse the employee) and the client one (re-invoiced expenses)
         # carry their kind in their name, so that one is not sent for the other.
         kind = {'internal': _("internal"), 'client': _("client")}.get(
             self.env.context.get('expense_scan_sheet_kind'), '')
-        stem = "_".join(part for part in (prefix, kind, header['salarie'], period) if part)
+        stem = "_".join(part for part in (prefix, kind, names, period) if part)
         return re.sub(r'[\\/:*?"<>|]+', '-', stem)
 
     @api.model
