@@ -1,5 +1,10 @@
 # Changelog
 
+## 20.0.3.12.6 — 2026-12-27
+
+- Receipt reading: a line of totals that adds up (before tax, tax, total) now gives the VAT, rather than one
+  row of the VAT table read alone, and the total when the amount before tax had been taken for it.
+
 ## 20.0.3.12.5 — 2026-12-25
 
 - A receipt tax typed without a rate no longer blocks saving: the warning stays and posting is refused.
