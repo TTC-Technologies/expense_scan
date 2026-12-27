@@ -640,13 +640,13 @@ msgstr "Un solo progetto"
 
 #. module: expense_scan
 #: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_engine__rapidocr
-msgid "AI RapidOCR / PP-OCR (recommended)"
-msgstr "IA RapidOCR / PP-OCR (consigliato)"
+msgid "RapidOCR / PP-OCR (recommended)"
+msgstr "RapidOCR / PP-OCR (consigliato)"
 
 #. module: expense_scan
 #: model:ir.model.fields.selection,name:expense_scan.selection__res_company__expense_scan_engine__tesseract
-msgid "AI Tesseract"
-msgstr "IA Tesseract"
+msgid "Tesseract"
+msgstr "Tesseract"
 
 #. module: expense_scan
 #: model:ir.model.fields,help:expense_scan.field_hr_expense__expense_scan_policy_breach

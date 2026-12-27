@@ -6,10 +6,10 @@
     'version': '19.0.3.12.6',
     # The store search reads only the name and the summary, as exact phrases (receipt OCR, expense OCR, note de frais, expense scanner,
     # local OCR, mileage, rebilling, expense). The store asks for a name of 25 characters at most.
-    'summary': "Receipt OCR and expense OCR: an expense scanner that fills your note de frais from a photo. Mileage, rebilling. Local OCR, no API key, no fee per scan.",
+    'summary': "Receipt OCR and expense OCR: an expense scanner that fills your note de frais from a photo. Mileage, rebilling. Local OCR, no generative AI, no API key, no fee per scan.",
     'description': """
-Expense Receipt Scanner: scan receipts with local OCR and AI
-============================================================
+Expense Receipt Scanner: local OCR, no generative AI
+====================================================
 
 Receipt scanner for Odoo expenses. Photograph a receipt with your phone, or upload a
 photo or a PDF, and the expense is filled in: merchant, date, total, currency, VAT and
@@ -17,7 +17,8 @@ category. The employee reviews the expense side by side with the image of the re
 
 The scan runs on your own Odoo server. A neural network for optical character
 recognition (PP-OCR, run by ONNX Runtime) reads the text, and a parser written for this
-module turns it into an expense. No API key, no account, no fee per scan, and the
+module turns it into an expense. No generative AI: no language model writes or
+completes your amounts. No API key, no account, no fee per scan, and the
 receipts never leave the server.
 
 * One button ("Scan" on a phone, "Upload" on a computer) opens the camera or the photo

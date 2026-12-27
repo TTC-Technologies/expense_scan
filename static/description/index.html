@@ -1,7 +1,7 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
         <h2 class="oe_slogan" style="color:#875A7B;">Expense Receipt Scanner</h2>
-        <h3 class="oe_slogan">A local AI reads your receipts.<br/>
+        <h3 class="oe_slogan">Receipt reading without generative AI.<br/>
             Photograph one, get a filled-in expense.</h3>
     </div>
 </section>
@@ -15,7 +15,7 @@
             </div>
             <div lang="fr" style="margin-top:16px; padding:16px; border-radius:8px; background:#f5f0f4; color:#333;">
                 <h4 style="margin:0 0 8px 0; color:#875A7B;">En français</h4>
-                <p style="margin:0;">Scanner de reçus et notes de frais pour Odoo : une photo du ticket remplit la note de frais (commerçant, date, montant, TVA, catégorie). OCR local sur votre serveur, sans clé API ni coût par lecture. Frais kilométriques et refacturation au client (avec l'application Ventes). Interface en français. Module gratuit (LGPL-3), pour un Odoo hébergé par vos soins ou sur Odoo.sh, pas pour Odoo Online.</p>
+                <p style="margin:0;">Scanner de reçus et notes de frais pour Odoo : une photo du ticket remplit la note de frais (commerçant, date, montant, TVA, catégorie). Sans IA générative : aucun modèle de langage n'écrit vos montants. OCR local sur votre serveur, sans clé API ni coût par lecture. Frais kilométriques et refacturation au client (avec l'application Ventes). Interface en français. Module gratuit (LGPL-3), pour un Odoo hébergé par vos soins ou sur Odoo.sh, pas pour Odoo Online.</p>
             </div>
         </div>
     </div>
@@ -28,6 +28,9 @@
                 ONNX Runtime) reads the text, and a parser written for this module turns it into an expense:
                 merchant, date, total, currency, tax, category. No API key, no account, no fee per scan, and no
                 receipt ever leaves your server.</p>
+            <p class="text-center"><b>No generative AI:</b> no language model writes or completes your amounts, and the
+                same photo gives the same reading. A reading can still be wrong: doubtful fields are flagged, and you
+                check the expense before submitting it.</p>
             <div class="text-center mt16 mb16">
                 <img src="main_screenshot.png" alt="Before and after: a receipt photo is attached to an expense, then read: date, total, tax, category and merchant are filled in" class="img-fluid shadow" style="max-width:100%; border-radius:6px"/>
             </div>
@@ -44,9 +47,10 @@
             <ul>
                 <li><b>One module, open source (LGPL-3).</b> It installs on its own, on Odoo Community, and it does
                     not depend on any outside service, paid or free.</li>
-                <li><b>Local AI, small footprint.</b> The OCR models weigh about 30 MB. The parser is plain code,
-                    not a language model: it was written and tuned on a large set of real receipts from several
-                    countries, and checked against known amounts.</li>
+                <li><b>No generative AI, small footprint.</b> The OCR models weigh about 30 MB. The amounts are picked out
+                    by written rules, not by a language model: the rules were written and tuned on a large set of
+                    real receipts from several countries, and checked against known amounts. Categories are also
+                    learnt from the expenses your team has already filed.</li>
                 <li><b>It tells you what it is not sure about.</b> A doubtful field carries a hint under it, so you
                     check one field rather than the whole receipt. The module never approves an expense by itself.</li>
                 <li><b>Eleven languages</b> for the interface: English, French, Spanish, German, Italian, Dutch,
