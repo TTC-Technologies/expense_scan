@@ -23,8 +23,8 @@ class ResCompany(models.Model):
     expense_scan_engine = fields.Selection(
         selection=[
             ('auto', "Automatic (best available)"),
-            ('rapidocr', "AI RapidOCR / PP-OCR (recommended)"),
-            ('tesseract', "AI Tesseract"),
+            ('rapidocr', "RapidOCR / PP-OCR (recommended)"),
+            ('tesseract', "Tesseract"),
         ],
         string="OCR engine",
         default='auto',

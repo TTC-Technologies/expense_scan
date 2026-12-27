@@ -17,7 +17,7 @@ token, no document sent to a third party.
 | **One tap** | The **Scan** (mobile) / **Upload** (desktop) button of the expense list opens the camera or the photo library directly. |
 | **Crop** | The edges of the receipt are detected in the photo, the perspective is corrected, the image is cut out. |
 | **Straighten** | The remaining tilt of the lines is measured and cancelled; a photo taken sideways (quarter turn) is turned upright. |
-| **Read** | AI reads the receipt: the PP-OCR neural networks (text area detection + recognition), on your own server, in about 0.65 s (median, 4 threads) to 1.2 s (1 thread) on a recent processor. |
+| **Read** | OCR reads the receipt, without generative AI: the PP-OCR neural networks (text area detection + recognition), on your own server, in about 0.65 s (median, 4 threads) to 1.2 s (1 thread) on a recent processor. |
 | **Extract** | Merchant, date, time, total, currency and tax are extracted, each with a confidence score. |
 | **Review** | The form opens at once, receipt on one side, fields on the other: the scan runs in the background, shows its progress and fills the fields as it goes. A hint appears under each field to check (date, total, tax, category...) and goes away once it is corrected. |
 
@@ -176,7 +176,7 @@ are gathered under *Receipt scanner: advanced options*.
 Under *Receipt scanner: advanced options*:
 
 - **Reading engine**: `Automatic` uses RapidOCR (the PP-OCR neural networks,
-  the more accurate of the two) if available, otherwise AI Tesseract, its
+  the more accurate of the two) if available, otherwise Tesseract, its
   neural-network fallback. *Reading models*: "Precise" (default) or "Fast",
   the smallest PP-OCRv6 models, about three times faster for a few more
   receipts to correct (3 to 7 totals in 100 on the module's test receipts).
