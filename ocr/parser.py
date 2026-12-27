@@ -2290,6 +2290,7 @@ def parse(words, today=None, max_age_days=730, default_currency="EUR", buyers=()
     _total_from_tax(fields)
     _tax_from_total_line(fields, lines)
     _tax_not_total(fields)
+    _from_totals_line(fields, lines)
     return ScanResult(lines=lines, fields=fields)
 
 
@@ -2455,6 +2456,66 @@ def _tax_not_total(fields):
     if len(others) == 1:
         fields["tax_amount"] = ExtractedField(
             value=others.pop(), confidence=min(tax.confidence, 0.6), source=tax.source)
+
+
+#: A line of totals under its label, and the two bare columns "75.99 8.21" that close some VAT tables.
+TOTALS_LABEL_RE = re.compile(r"^\s*(?:TOTAUX|TOTALS?)\b")
+BARE_PAIR_RE = re.compile(r"^\s*(?:(?:TOTAUX|TOTALS?)\b\D*)?\d+[.,]\d{2}\D{1,4}\d+[.,]\d{2}\D{0,4}$")
+
+
+def _is_vat_of(tax, net):
+    return net > 0 and 0.015 <= tax / net <= 0.28
+
+
+def _totals_line(fields, lines):
+    """``(before tax, tax, including tax, line)`` of the line that sums the VAT table, or ``None``.
+
+    Three amounts under "Totaux" where two make the third; or a line of two amounts alone whose sum is
+    printed elsewhere on the receipt. Nothing when two such lines disagree.
+    """
+    printed = [(index, value) for index, line in enumerate(lines)
+               for value, _position in find_amounts(line.text)]
+    found = {}
+    for index, line in enumerate(lines):
+        text = normalize(line.text)
+        values = [value for value, _position in find_amounts(line.text)]
+        if len(values) == 3 and TOTALS_LABEL_RE.search(text):
+            first, second, gross = sorted(values)
+            tax, net = first, second
+            if abs(net + tax - gross) > 0.015 or not _is_vat_of(tax, net):
+                continue
+        elif len(values) == 2 and BARE_PAIR_RE.search(text) and values[0] > values[1]:
+            net, tax = values
+            gross = round(net + tax, 2)
+            if not _is_vat_of(tax, net) or not any(
+                    abs(value - gross) < 0.005 for other, value in printed if other != index):
+                continue
+        else:
+            continue
+        found[(round(tax, 2), round(gross, 2))] = (net, tax, gross, line.text)
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def _from_totals_line(fields, lines):
+    """A consistent line of totals gives the VAT, and the total when the amount before tax took its place.
+
+    It prevails over one row of the table read alone. A total larger than the line's stays: a receipt can
+    add amounts without tax (deposit, tip).
+    """
+    totals = _totals_line(fields, lines)
+    if not totals:
+        return
+    net, tax, gross, source = totals
+    total = fields["total"]
+    if total.value is None or abs(total.value - net) < 0.015:
+        fields["total"] = ExtractedField(value=gross, confidence=0.8, source=source)
+    elif total.value < gross - 0.015:
+        return  # the line does not sum this receipt
+    fields["tax_amount"] = ExtractedField(value=tax, confidence=0.9, source=source)
+    rate = fields["tax_rate"].value
+    if rate and abs(gross * rate / (100.0 + rate) - tax) > 0.02:
+        # One rate was read, the line shows there are others.
+        fields["tax_rate"] = ExtractedField(value=None, confidence=0.0, source=source)
 
 
 def fields_to_check(result, names=("date", "total")):

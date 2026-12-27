@@ -232,6 +232,62 @@ TOTAL 3,20
 
     # -- VAT and currency ------------------------------------------------
 
+    def test_the_total_before_tax_gives_way_to_the_sum_of_the_two_columns(self):
+        result = self.parse("""
+            STATION DES TILLEULS
+            Lavage complet 84.20
+            JUSTIFICATIF 84.20
+            Taux HT TVA
+            10% 69.88 6.99
+            20% 6.11 1.22
+            75.99 8.21
+        """)
+        self.assertEqual(result.fields["total"].value, 84.20)
+        self.assertEqual(result.fields["tax_amount"].value, 8.21)
+
+    def test_the_line_of_totals_prevails_over_one_row_of_the_table(self):
+        result = self.parse("""
+            BRASSERIE DU PARC
+            Menu du jour 31,14
+            Soda 1,56
+            TOTAL 32,70
+            TVA 20% TVA 10% 0,26 2,83 28,31 1,30 31,14 1,56
+            Totaux 3,09 29,61 32,70
+        """)
+        self.assertEqual(result.fields["total"].value, 32.70)
+        self.assertEqual(result.fields["tax_amount"].value, 3.09)
+        self.assertFalse(result.fields["tax_rate"].value)
+
+    def test_the_vat_of_two_and_three_rates_is_their_sum(self):
+        two = self.parse("""
+            BOULANGERIE LES PINS
+            TOTAL 9.70
+            TVA 5.5% 1.90 0.10
+            TVA 10% 7.00 0.70
+            8.90 0.80
+        """)
+        self.assertEqual((two.fields["total"].value, two.fields["tax_amount"].value), (9.70, 0.80))
+        three = self.parse("""
+            MARCHE DU CENTRE
+            TOTAL 15.21
+            TVA HT TVA TTC
+            5.5% 2.73 0.15 2.88
+            10% 9.30 0.93 10.23
+            20% 1.75 0.35 2.10
+            TOTAUX 13.78 1.43 15.21
+        """)
+        self.assertEqual((three.fields["total"].value, three.fields["tax_amount"].value), (15.21, 1.43))
+
+    def test_an_amount_without_tax_stays_in_the_total(self):
+        result = self.parse("""
+            BRASSERIE DU PARC
+            TOTAL 37,70
+            Consigne 5,00
+            TVA 10% 29,73 2,97
+            Totaux 2,97 29,73 32,70
+        """)
+        self.assertEqual(result.fields["total"].value, 37.70)
+
     def test_single_vat_rate(self):
         result = self.parse("""
 RESTAURANT
