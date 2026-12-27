@@ -14,8 +14,8 @@
                 <p style="margin:6px 0 0 0;">Not available on Odoo Online.</p>
             </div>
             <div lang="fr" style="margin-top:16px; padding:16px; border-radius:8px; background:#f5f0f4; color:#333;">
-                <h4 style="margin:0 0 8px 0; color:#875A7B;">En français</h4>
-                <p style="margin:0;">Scanner de reçus et notes de frais pour Odoo : une photo du ticket remplit la note de frais (commerçant, date, montant, TVA, catégorie). Sans IA générative : aucun modèle de langage n'écrit vos montants. OCR local sur votre serveur, sans clé API ni coût par lecture. Frais kilométriques et refacturation au client (avec l'application Ventes). Interface en français. Module gratuit (LGPL-3), pour un Odoo hébergé par vos soins ou sur Odoo.sh, pas pour Odoo Online.</p>
+                <h4 style="margin:0 0 8px 0; color:#875A7B;">En fran&#231;ais</h4>
+                <p style="margin:0;">Scanner de re&#231;us et notes de frais pour Odoo&nbsp;: une photo du ticket remplit la note de frais (commer&#231;ant, date, montant, TVA, cat&#233;gorie). Sans IA g&#233;n&#233;rative&nbsp;: aucun mod&#232;le de langage n'&#233;crit vos montants. OCR local sur votre serveur, sans cl&#233; API ni co&#251;t par lecture. Frais kilom&#233;triques et refacturation au client (avec l'application Ventes). Interface en fran&#231;ais. Module gratuit (LGPL-3), pour un Odoo h&#233;berg&#233; par vos soins ou sur Odoo.sh, pas pour Odoo Online.</p>
             </div>
         </div>
     </div>
@@ -144,7 +144,7 @@
                     till receipt and its card slip kept together.</li>
                 <li><b>Receipt batch</b>: on a phone, photograph a week of receipts in a row, then read them
                     together and review them one by one.</li>
-                <li><b>Dates that are not guessed</b>: a receipt without a printed date keeps the day, and says so until
+                <li><b>Dates that are not guessed</b>: a receipt without a printed date keeps today's date, and says so until
                     the date is typed or confirmed; it cannot be submitted before.</li>
                 <li><b>Lines of the receipt</b>: what was bought, line by line, shown when the lines add up to the total.
                     Read afterwards, so the scan stays as quick.</li>
@@ -155,11 +155,11 @@
                 <li><b>Projects</b>: re-invoice an expense to a project, or charge it to the project budget only;
                     the analytic account follows the project. Approved expenses add up on one line of the sales
                     order (with the Sales app), and an expense budget can be followed on the project.</li>
-                <li><b>Same route</b> button for the trips you make again.</li>
                 <li><b>Mileage by route</b>: from one place to another (home, office, customer, station, airport or
                     any address), the road distance is measured, doubled for a return trip, and a map of the route
                     is attached as the receipt. An employee's home comes from the HR file; others see only its
                     town.</li>
+                <li><b>Same route</b> button for the trips you make again.</li>
                 <li><b>Mileage scales</b>: record the personal vehicles of an employee (fiscal power) and each mileage expense
                     is paid by the scale of the year, applied cumulatively. Two methods: a yearly formula, or each
                     kilometre at the rate of its bracket. Scales are tables you edit, with "Copy to next year". France 2026
@@ -319,7 +319,7 @@ sudo apt install poppler-utils</pre>
                 <li>More threads shorten the wait for the person: the work is shared between the cores of the server. They also
                     keep more cores busy at the same moment, so on a busy server set one or two threads in the
                     settings.</li>
-                <li>Memory: the Odoo process peaked at about 1.2 GB of working set after the 150 scans of the test
+                <li>Memory: the Odoo process peaked at about 1.2 GB of working set during the test
                     (491 MB at rest afterwards).</li>
                 <li>The first scan after a restart takes longer (the models load). The button
                     <b>Test and preload the engine</b> does it in advance, and tells you how long a scan takes on
